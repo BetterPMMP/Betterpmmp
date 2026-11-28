@@ -1,5 +1,3 @@
-# Generator preset values are validated by PlotGenerator.
-# This specification does not automatically create a world.
 worlds:
   plots:
     generator: betterplots

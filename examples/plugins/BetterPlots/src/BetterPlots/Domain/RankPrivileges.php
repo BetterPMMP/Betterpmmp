@@ -7,10 +7,14 @@ use pocketmine\item\StringToItemParser;
 use BetterPlots\Domain\PlotStyles;
 
 final class RankPrivileges{
-    public static function mergeLimit(CommandSender $sender,bool $admin):int{return $admin?256:1;}
-    public static function checkMerge(CommandSender $sender,bool $admin,int $cells):void{
-        if($cells>self::mergeLimit($sender,$admin)){
-            throw new \RuntimeException('Mergen ist vorübergehend nur für OPs möglich.');
+    public static function mergeLimit(CommandSender $sender,bool $admin,int $players=2):int{
+        if($admin||$sender->hasPermission('plots.merge.large')){return 256;}
+        return $sender->hasPermission('plots.merge')?max(1,$players):1;
+    }
+    public static function checkMerge(CommandSender $sender,bool $admin,int $cells,int $players=2):void{
+        $limit=self::mergeLimit($sender,$admin,$players);
+        if($cells>$limit){
+            throw new \RuntimeException($limit<2?'Du darfst keine Plots verbinden.':'Du darfst höchstens '.$limit.' Plots verbinden.');
         }
     }
     public static function allowed(CommandSender $sender,bool $admin,string $kind,string $block):bool{

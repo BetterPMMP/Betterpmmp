@@ -1,0 +1,46 @@
+name: BetterMoneyAPI
+main: leondev\bettermoneyapi\Main
+src-namespace-prefix: leondev\bettermoneyapi
+version: 1.0.0
+api: 5.0.0
+load: STARTUP
+author: Leon Development
+description: Money for your server with /money, /pay, /payall, /topmoney and an API for other plugins.
+
+commands:
+  money:
+    description: Show or manage money
+    usage: "/money [set|add|remove] [player] [amount]"
+    aliases: [balance, bal]
+    permission: bettermoneyapi.money
+  seemoney:
+    description: Show the money of a player
+    usage: "/seemoney <player>"
+    permission: bettermoneyapi.seemoney
+  topmoney:
+    description: Show the richest players
+    usage: "/topmoney [page]"
+    aliases: [moneytop, baltop]
+    permission: bettermoneyapi.topmoney
+  pay:
+    description: Give money to a player
+    usage: "/pay <player> <amount>"
+    permission: bettermoneyapi.pay
+  payall:
+    description: Give money to every online player
+    usage: "/payall <amount>"
+    permission: bettermoneyapi.payall
+
+permissions:
+  bettermoneyapi.money:
+    default: true
+  bettermoneyapi.seemoney:
+    default: true
+  bettermoneyapi.topmoney:
+    default: true
+  bettermoneyapi.pay:
+    default: true
+  bettermoneyapi.payall:
+    default: true
+  bettermoneyapi.admin:
+    default: op

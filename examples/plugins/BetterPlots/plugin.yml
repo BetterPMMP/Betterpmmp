@@ -1,8 +1,9 @@
 name: BetterPlots
 main: BetterPlots\Main
-version: 0.6.0
+version: 0.7.0
 api: 5.51.0
 load: STARTUP
+depend: [BetterMoneyAPI]
 author: Leon Development
 description: Plotverwaltung fuer BetterPMMP
 commands:
@@ -81,6 +82,8 @@ permissions:
     default: true
   plots.merge:
     default: true
+  plots.merge.large:
+    default: op
   plots.unlink:
     default: true
   plots.set:

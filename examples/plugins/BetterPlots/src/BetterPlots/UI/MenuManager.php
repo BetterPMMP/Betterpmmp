@@ -30,6 +30,10 @@ final class MenuManager implements Listener{
         if(!is_array($next['pages']??null)||!isset($next['pages']['main'])){throw new \InvalidArgumentException('menus.yml benötigt pages.main.');}
         $next['pages']['settings']=FlagMenu::definition($this->plugin->flags->all());$next['pages']['flags']=FlagMenu::definition($this->plugin->flags->all());foreach($next['pages'] as &$page){$page['entries']=array_values(array_filter($page['entries']??[],static fn(array $e):bool=>!preg_match('/drohn|drone/iu',(string)($e['label']??''))));foreach($page['entries'] as &$e){if(($e['command'][0]??'')==='unlink'){$e['command'][0]='unmerge';}}unset($e);}unset($page);$this->config=$next;
     }
+    private function cost(Player $p,string $kind):string{
+        $price=$this->plugin->admin($p)?0:max(0,(int)$this->plugin->getConfig()->getNested('prices.'.$kind,0));
+        return $price===0?'Kostenlos':\leondev\bettermoneyapi\BetterMoneyAPI::getInstance()->format($price);
+    }
     public function open(Player $p,string $mode='',string $page='main',int $offset=0):void{
         if(!$p->isConnected()){return;}
         if($page==='admin'&&!$this->plugin->admin($p)){$this->plugin->say($p,'Keine Adminrechte.');return;}
@@ -40,7 +44,7 @@ final class MenuManager implements Listener{
         if(!in_array($mode,['form','chest'],true)){throw new \InvalidArgumentException('Menümodus: form oder chest.');}
         $definition=$this->config['pages'][$page]??null;
         if(in_array($page,['rank-border','rank-wall'],true)){
-            $kind=substr($page,5);$definition=['title'=>$kind==='border'?'Citybuild | Raender':'Citybuild | Waende','description'=>'Freischaltungen gelten fuer deinen aktiven globalen Rang.','entries'=>[]];
+            $kind=substr($page,5);$definition=['title'=>$kind==='border'?'Citybuild | Raender':'Citybuild | Waende','description'=>'Freischaltungen gelten fuer deinen Rang. Preis pro Aenderung: '.$this->cost($p,$kind),'entries'=>[]];
             foreach(\BetterPlots\Domain\PlotStyles::STYLES[$kind] as $block=>$data){
                 $allowed=\BetterPlots\Domain\RankPrivileges::allowed($p,$this->plugin->admin($p),$kind,$block);
                 $rank=\BetterPlots\Domain\PlotStyles::rankName($data[1]);
@@ -54,8 +58,7 @@ final class MenuManager implements Listener{
             $cmd=$entry['command']??[];
             if(in_array($cmd[0]??'',['merge','unlink','unmerge'],true)){
                 $definition['entries'][$index]['command']=[$cmd[0]==='merge'?'merge':'unmerge'];
-                $definition['entries'][$index]['label']=$cmd[0]==='merge'?'§aPlots verbinden §7(nur OP)':'§eNachbarseite in Blickrichtung trennen';
-                if($cmd[0]==='merge'){$definition['entries'][$index]['permission']='plots.admin.*';}
+                $definition['entries'][$index]['label']=$cmd[0]==='merge'?'§aPlots verbinden §7(Blickrichtung)'."\n".'§6'.$this->cost($p,'merge'):'§eNachbarseite in Blickrichtung trennen';
                 $definition['entries'][$index]['fields']=[];
                 $definition['entries'][$index]['plot-context']=false;
             }

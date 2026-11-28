@@ -48,6 +48,26 @@ final class Router{
         foreach($updates as $key=>&$record){if($record!==null&&(str_starts_with($key,'bp/job/')||str_starts_with($key,'bp/capture/'))){$record['notify']=$this->p->actor($s);$queued=true;}}unset($record);
         $this->p->plots->commit($updates,function(bool $ok)use($s,$queued):void{$this->p->say($s,$ok?($queued?'Auftrag eingereiht. Fortschritt im Plot-Menü; die Region bleibt bis zum Abschluss geschützt.':'Gespeichert.'):'Speichern fehlgeschlagen; Zugriff vorsorglich gesperrt.');});
     }
+    private function price(CommandSender $s,string $kind):int{
+        if($this->p->admin($s)){return 0;}
+        return max(0,(int)$this->p->getConfig()->getNested('prices.'.$kind,0));
+    }
+    private function requireMoney(CommandSender $s,int $price,string $what):void{
+        if($price<=0){return;}
+        $money=\leondev\bettermoneyapi\BetterMoneyAPI::getInstance();
+        if(!$money->has($s->getName(),$price)){throw new \RuntimeException($what.' kostet '.$money->format($price).'. Dein Kontostand: '.$money->format($money->get($s->getName())).'.');}
+        $this->p->say($s,$what.' kostet '.$money->format($price).'. Mit /p confirm kaufen.');
+    }
+    private function savePaid(CommandSender $s,array $updates,int $price,string $what):void{
+        if($price<=0){$this->save($s,$updates);return;}
+        $money=\leondev\bettermoneyapi\BetterMoneyAPI::getInstance();$buyer=$s->getName();
+        if(!$money->reduce($buyer,$price)){throw new \RuntimeException($what.' kostet '.$money->format($price).'. Dein Kontostand: '.$money->format($money->get($buyer)).'.');}
+        foreach($updates as $key=>&$record){if($record!==null&&str_starts_with($key,'bp/job/')){$record['notify']=$this->p->actor($s);}}unset($record);
+        $this->p->plots->commit($updates,function(bool $ok)use($s,$money,$buyer,$price,$what):void{
+            if(!$ok){$money->add($buyer,$price);$this->p->say($s,'Speichern fehlgeschlagen. Dein Geld wurde zurückgegeben.');return;}
+            $this->p->say($s,$what.' gekauft: -'.$money->format($price).'. Auftrag eingereiht.');
+        });
+    }
     private function resolve(CommandSender $s,?string $prefix):array{
         $world=$s instanceof Player?$s->getWorld()->getFolderName():'plots';$id=null;
         if($prefix===null){
@@ -228,7 +248,10 @@ Nur BetterPlots .bplot; Java .schem/.schematic sind nicht kompatibel. Gleiche Pl
             $block=in_array($kind,['air','refill'],true)?'air':($args[0]??throw new \InvalidArgumentException('Block/Biom-ID fehlt.'));
             if($kind==='biome'){$this->integer($block,0,255);}else{$item=StringToItemParser::getInstance()->parse($block);if($item===null||(!($item instanceof \pocketmine\item\ItemBlock)&&strtolower($block)!=='air'&&strtolower($block)!=='minecraft:air')||!Guard::safeBlock($item->getBlock())){throw new \InvalidArgumentException('Block wird von dieser Engine-Schutzkonfiguration nicht unterstützt.');}}
             $block=\BetterPlots\Domain\RankPrivileges::material($s,$this->p->admin($s),$kind,$block);
-            $this->confirm($s,function()use($s,$key,$kind,$block):void{$block=\BetterPlots\Domain\RankPrivileges::material($s,$this->p->admin($s),$kind,$block);$plot=$this->owner($s,$key);$job=$this->p->edits->definition($plot['world'],$plot['cells'],$kind,$block);$this->save($s,['bp/job/'.bin2hex(random_bytes(12))=>$job]);});return;
+            $paid=match($kind){'border','outline'=>['border','Der Rand'],'wall'=>['wall','Die Wand'],default=>null};
+            $price=$paid===null?0:$this->price($s,$paid[0]);
+            if($paid!==null){$this->requireMoney($s,$price,$paid[1]);}
+            $this->confirm($s,function()use($s,$key,$kind,$block,$price,$paid):void{$block=\BetterPlots\Domain\RankPrivileges::material($s,$this->p->admin($s),$kind,$block);$plot=$this->owner($s,$key);$job=$this->p->edits->definition($plot['world'],$plot['cells'],$kind,$block);$this->savePaid($s,['bp/job/'.bin2hex(random_bytes(12))=>$job],$price,$paid[1]??'Die Änderung');});return;
         }
         throw new \InvalidArgumentException('Dieser Befehl ist in diesem Entwicklungsstand noch nicht freigegeben. /p help');
     }
@@ -331,13 +354,14 @@ Nur BetterPlots .bplot; Java .schem/.schematic sind nicht kompatibel. Gleiche Pl
         return $direction;
     }
     private function merge(CommandSender $s,string $key,string $direction,string $origin,string $name=''):void{
-        if(!$this->p->admin($s)){throw new \RuntimeException('Mergen ist vorübergehend nur für OPs möglich.');}
         $direction=$this->direction($s,$direction);
         if($direction==='all'&&trim($name)===''){throw new \InvalidArgumentException('/merge all Spielername - nur benachbarte Plots dieses Spielers.');}
         $owner=$direction==='all'?$this->p->identity(trim($name)):null;
         $target=$direction==='all'?null:\BetterPlots\Domain\MergeSelection::neighbour($origin,$direction);
         $this->p->say($s,$target===null?\BetterPlots\Text::defer('Alle direkt verbundenen Nachbarplots von {v1} werden ausgewaehlt.',['v1'=>$name]):\BetterPlots\Text::defer('Nur Nachbarplot {v1} in Richtung {v2} ausgewaehlt.',['v1'=>$target,'v2'=>$direction]));
-        $this->confirm($s,function()use($s,$key,$origin,$target,$owner):void{
+        $price=$this->price($s,'merge');
+        $this->requireMoney($s,$price,'Der Merge');
+        $this->confirm($s,function()use($s,$key,$origin,$target,$owner,$price):void{
             $plot=$this->owner($s,$key,true);$before=$plot;
             if(!in_array($origin,$plot['cells'],true)){throw new \RuntimeException('Ausgangsplot wurde geaendert. Bitte erneut auswaehlen.');}
             if($target===null){$keys=\BetterPlots\Domain\MergeSelection::nearby($this->p->repo->all('bp/plot/'),$key,$owner,$plot['world']);}
@@ -350,11 +374,11 @@ Nur BetterPlots .bplot; Java .schem/.schematic sind nicht kompatibel. Gleiche Pl
                 $plot['owners']=array_values(array_unique([...$plot['owners'],...$other['owners']]));
             }
             $plot['denied']=array_values(array_diff($plot['denied']??[],$plot['owners']));
-            \BetterPlots\Domain\RankPrivileges::checkMerge($s,$this->p->admin($s),count($plot['cells']));
+            \BetterPlots\Domain\RankPrivileges::checkMerge($s,$this->p->admin($s),count($plot['cells']),(int)$this->p->getConfig()->getNested('merge.max-plots',2));
             if(!$this->p->event('Merge',$s,$key,$before,$plot)){return;}
             $finish=[$key=>$plot];foreach($others as $k=>$other){$finish[$k]=null;}
             $job=$this->p->edits->definition($plot['world'],$plot['cells'],'merge',null,$finish);
-            $this->save($s,['bp/job/'.bin2hex(random_bytes(12))=>$job]);
+            $this->savePaid($s,['bp/job/'.bin2hex(random_bytes(12))=>$job],$price,'Der Merge');
         });
     }
     private function unlink(CommandSender $s,string $key,string $direction,string $origin):void{
