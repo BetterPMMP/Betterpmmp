@@ -1446,6 +1446,9 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 
 		if($revert){
+			if($java){
+				\pocketmine\network\JavaBridge::buildLog($this->getName() . " zurückgesetzt: Bewegung von " . $oldPos->asVector3()->floor() . " nach " . $newPos->floor() . " abgelehnt (zu weit oder Chunk nicht geladen)");
+			}
 			$this->revertMovement($oldPos);
 		}
 	}
@@ -1473,11 +1476,17 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 				$ev->call();
 
 				if($ev->isCancelled()){
+					if(\pocketmine\network\JavaBridge::isJavaPlayer($this)){
+						\pocketmine\network\JavaBridge::buildLog($this->getName() . " zurückgesetzt: ein Plugin hat die Bewegung abgebrochen (PlayerMoveEvent) bei " . $to->asVector3()->floor());
+					}
 					$this->revertMovement($from);
 					return;
 				}
 
 				if($to->distanceSquared($ev->getTo()) > 0.01){ //If plugins modify the destination
+					if(\pocketmine\network\JavaBridge::isJavaPlayer($this)){
+						\pocketmine\network\JavaBridge::buildLog($this->getName() . " zurückgesetzt: ein Plugin hat das Ziel der Bewegung geändert (PlayerMoveEvent) von " . $to->asVector3()->floor() . " nach " . $ev->getTo()->asVector3()->floor());
+					}
 					$this->teleport($ev->getTo());
 					return;
 				}
