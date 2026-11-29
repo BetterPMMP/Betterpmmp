@@ -1396,6 +1396,15 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
+	/** BetterPMMP: last movement of a Java player (to judge where it will be when its click arrives) */
+	private ?Vector3 $javaMoveDelta = null;
+	private int $javaMoveTick = 0;
+
+	/** Movement of the last tick; zero when the Java player has been standing still for longer. */
+	public function getJavaMoveDelta() : Vector3{
+		return $this->javaMoveDelta !== null && $this->server->getTick() - $this->javaMoveTick <= 2 ? $this->javaMoveDelta : Vector3::zero();
+	}
+
 	private function actuallyHandleMovement(Vector3 $newPos) : void{
 		//BetterPMMP: the Java bridge sends a movement for every Java position/rotation packet (more than one per tick
 		//when turning fast while building), so the Bedrock movement rate limit would throw Java players back to an
@@ -1438,6 +1447,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			$dy = $newPos->y - $oldPos->y;
 			$dz = $newPos->z - $oldPos->z;
 
+			if($java){
+				$this->javaMoveDelta = new Vector3($dx, $dy, $dz);
+				$this->javaMoveTick = $this->server->getTick();
+			}
 			$this->move($dx, $dy, $dz);
 			if($java && $this->location->distanceSquared($newPos) > 0.0001){
 				//the server collided with a block the Java client does not have yet (or just placed): follow the client

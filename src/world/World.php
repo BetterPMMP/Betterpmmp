@@ -2664,21 +2664,27 @@ class World implements ChunkManager{
 			return false;
 		}
 
-		//BetterPMMP: a Java Edition player's placement reaches the server separately from its movement (the Java bridge
-		//cannot bundle them like a Bedrock client does), so the server position lags behind and the placing player
-		//itself seems to be in the way when building fast (speed bridging). The Java client already refuses to place
-		//blocks into its own hitbox, so the placing Java player is not counted.
-		$ignore = $player !== null && \pocketmine\network\JavaBridge::isJavaPlayer($player) ? $player : null;
+		//BetterPMMP: a Java Edition player's click reaches the server before the movement of the same tick (the Java
+		//client sends its position at the end of the tick), so the server position is one movement behind when
+		//building fast (pillaring up, speed bridging). For the placing Java player a block is only refused when it is
+		//in the way at the current position AND one movement further - standing still and placing into yourself is
+		//refused, jumping up and placing below is not.
+		$javaPlacer = $player !== null && \pocketmine\network\JavaBridge::isJavaPlayer($player) ? $player : null;
 		foreach($tx->getBlocks() as [$x, $y, $z, $block]){
 			$block->position($this, $x, $y, $z);
 			foreach($block->getCollisionBoxes() as $collisionBox){
 				foreach($this->getCollidingEntities($collisionBox) as $colliding){
-					if($colliding !== $ignore){
-						if($javaDebug){
-							\pocketmine\network\JavaBridge::buildLog("Block bei " . $x . " " . $y . " " . $z . " abgelehnt: " . ($colliding instanceof \pocketmine\player\Player ? $colliding->getName() : $colliding::class) . " steht im Weg");
+					if($colliding === $javaPlacer){
+						$delta = $javaPlacer->getJavaMoveDelta();
+						$ahead = $javaPlacer->getBoundingBox()->offsetCopy($delta->x, $delta->y, $delta->z);
+						if(!$ahead->intersectsWith($collisionBox, 0.001)){
+							continue; //it moves out of the way (lagging server position)
 						}
-						return false;  //Entity in block
 					}
+					if($javaDebug){
+						\pocketmine\network\JavaBridge::buildLog("Block bei " . $x . " " . $y . " " . $z . " abgelehnt: " . ($colliding instanceof \pocketmine\player\Player ? $colliding->getName() : $colliding::class) . " steht im Weg");
+					}
+					return false;  //Entity in block
 				}
 			}
 		}
