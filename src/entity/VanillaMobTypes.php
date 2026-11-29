@@ -2323,6 +2323,7 @@ class NautilusMob extends GenericSwimmingAnimalMob implements \pocketmine\entity
 	/** BetterPMMP: tamed with pufferfish, saddled and ridden under water; the rider can breathe there */
 	use \pocketmine\entity\riding\MountableAnimalTrait;
 	protected function mountKind() : string{ return "nautilus"; }
+	public function isBaby() : bool{ return false; }
 	protected const ENTITY_ID = EntityIds::NAUTILUS;
 	protected const DISPLAY_NAME = "Nautilus";
 	protected const SPAWN_EGG_GETTER = "NAUTILUS_SPAWN_EGG";

@@ -739,7 +739,7 @@ final class NaturalMobSpawner{
 			$mob->spawnToAll();
 			//BetterPMMP: about 10 % of adult husks spawn as a camel husk jockey (husk in front with an iron spear,
 			//a parched behind), like vanilla
-			if($mob instanceof \pocketmine\entity\HuskMob && !$mob->isBaby() && mt_rand(0, 9) === 0){
+			if($mob instanceof \pocketmine\entity\HuskMob && !($mob instanceof \pocketmine\entity\Ageable && $mob->isBaby()) && mt_rand(0, 9) === 0){
 				$camel = new \pocketmine\entity\CamelHuskMob($location);
 				$camel->spawnToAll();
 				\pocketmine\entity\riding\RidingManager::mount($mob, $camel);
@@ -749,7 +749,7 @@ final class NaturalMobSpawner{
 				\pocketmine\entity\riding\RidingManager::mount($parched, $camel);
 			}
 			//BetterPMMP: some drowned in the ocean ride a zombie nautilus (zombie nautilus jockey)
-			if($mob instanceof DrownedMob && !$mob->isBaby() && $mob->isUnderwater() && mt_rand(0, 9) === 0){
+			if($mob instanceof DrownedMob && !($mob instanceof \pocketmine\entity\Ageable && $mob->isBaby()) && $mob->isUnderwater() && mt_rand(0, 9) === 0){
 				$nautilus = new \pocketmine\entity\ZombieNautilusMob($location);
 				$nautilus->spawnToAll();
 				\pocketmine\entity\riding\RidingManager::mount($mob, $nautilus);
