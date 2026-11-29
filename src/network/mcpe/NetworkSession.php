@@ -1133,6 +1133,22 @@ class NetworkSession{
 			$yaw = $yaw ?? $location->getYaw();
 			$pitch = $pitch ?? $location->getPitch();
 
+			if(\pocketmine\network\JavaBridge::isJavaPlayer($this->player)){
+				//BetterPMMP: every position the server forces on a Java player, with the code that asked for it
+				//(plugin teleports during minigames show up here with their plugin file)
+				$callers = [];
+				foreach(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 12) as $frame){
+					$file = $frame["file"] ?? "";
+					if($file !== "" && !str_contains($file, "NetworkSession.php")){
+						$callers[] = basename($file) . ":" . ($frame["line"] ?? 0);
+					}
+					if(count($callers) >= 4){
+						break;
+					}
+				}
+				\pocketmine\network\JavaBridge::buildLog($this->player->getName() . " bekommt Position " . $pos->floor() . " vom Server (" . match($mode){ MovePlayerPacket::MODE_RESET => "zurückgesetzt", MovePlayerPacket::MODE_TELEPORT => "teleportiert", default => "normal" } . ") ausgelöst von " . implode(" < ", $callers));
+			}
+
 			$this->sendDataPacket(MovePlayerPacket::simple(
 				$this->player->getId(),
 				$this->player->getOffsetPosition($pos),
