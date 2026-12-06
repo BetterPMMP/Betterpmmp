@@ -453,6 +453,20 @@ class NetworkSession{
 						throw new PacketHandlingException("Reached hard limit of " . self::INCOMING_PACKET_BATCH_HARD_LIMIT . " per batch packet");
 					}
 
+					if($this->protocolTranslator !== null){
+						//BetterPMMP: older Bedrock version - into the server's packet format first
+						try{
+							$translated = $this->protocolTranslator->toServer($buffer);
+						}catch(\Throwable $e){
+							$this->logger->debug("Packet from protocol " . $this->protocolTranslator->getProtocol() . " could not be translated: " . $e->getMessage());
+							$translated = null;
+						}
+						if($translated === null){
+							continue;
+						}
+						$buffer = $translated;
+					}
+
 					if($this->checkRepeatedPacketFilter($buffer)){
 						continue;
 					}
@@ -591,6 +605,63 @@ class NetworkSession{
 	 * @phpstan-param PromiseResolver<true>|null $ackReceiptResolver
 	 */
 	/** BetterPMMP: whether this session is a Java Edition player coming through the Java bridge */
+	/** BetterPMMP: translator for a Bedrock client of an older version (null = newest version) */
+	private ?\pocketmine\network\mcpe\multiversion\ProtocolTranslator $protocolTranslator = null;
+
+	public function setProtocolTranslator(?\pocketmine\network\mcpe\multiversion\ProtocolTranslator $translator) : void{
+		$this->protocolTranslator = $translator;
+	}
+
+	public function getProtocolTranslator() : ?\pocketmine\network\mcpe\multiversion\ProtocolTranslator{
+		return $this->protocolTranslator;
+	}
+
+	/** Protocol version of the client (the server's own one if it is up to date). */
+	public function getProtocolVersion() : int{
+		return $this->protocolTranslator?->getProtocol() ?? ProtocolInfo::CURRENT_PROTOCOL;
+	}
+
+	/**
+	 * Translates a whole outgoing batch for an older client: (decompress,) packet by packet, (compress).
+	 */
+	private function translateOutgoing(string $payload) : string{
+		$translator = $this->protocolTranslator;
+		if($translator === null){
+			return $payload;
+		}
+		$compressed = $this->enableCompression;
+		$type = null;
+		$data = $payload;
+		if($compressed){
+			$type = CompressionAlgorithm::tryFrom(ord($payload[0]));
+			$data = substr($payload, 1);
+			if($type !== CompressionAlgorithm::NONE){
+				$data = $this->compressor->decompress($data);
+			}
+		}
+		$out = [];
+		foreach(PacketBatch::decodeRaw(new ByteBufferReader($data)) as $buffer){
+			try{
+				$translated = $translator->toClient($buffer);
+			}catch(\Throwable $e){
+				$this->logger->debug("Packet could not be translated for protocol " . $translator->getProtocol() . ": " . $e->getMessage());
+				$translated = null;
+			}
+			if($translated !== null){
+				$out[] = $translated;
+			}
+		}
+		$stream = new ByteBufferWriter();
+		PacketBatch::encodeRaw($stream, $out);
+		$data = $stream->getData();
+		if(!$compressed){
+			return $data;
+		}
+		return $type === CompressionAlgorithm::NONE || $type === null
+			? chr(CompressionAlgorithm::NONE->value) . $data
+			: chr($this->compressor->getNetworkType()->value) . $this->compressor->compress($data);
+	}
+
 	public function isJavaBridgeSession() : bool{
 		return \pocketmine\network\JavaBridge::isBridgeAddress($this->ip) && !$this->info instanceof XboxLivePlayerInfo;
 	}
@@ -799,6 +870,9 @@ class NetworkSession{
 	 * @phpstan-param list<PromiseResolver<true>> $ackPromises
 	 */
 	private function sendEncoded(string $payload, bool $immediate, array $ackPromises) : void{
+		if($this->protocolTranslator !== null){
+			$payload = $this->translateOutgoing($payload);
+		}
 		if($this->cipher !== null){
 			Timings::$playerNetworkSendEncrypt->startTiming();
 			$payload = $this->cipher->encrypt($payload);

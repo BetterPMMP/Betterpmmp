@@ -87,6 +87,9 @@ hand-swap:
 # Java-Spieler brauchen kein Xbox-Konto: ViaProxy prüft ihr Mojang-Konto
 # (online-mode), ihr Name bekommt das Präfix (z. B. J_Steve).
 # Hinweis: Verbindungen von 127.0.0.1 gelten als Java-Bridge, solange sie läuft.
+network:
+  multi-version: true               # Bedrock-Spieler mit älteren Versionen dürfen joinen (z. B. 1.26.50); ihre Pakete werden übersetzt
+
 java-bridge:
   enabled: true                     # false = keine Java-Spieler
   port: 25565                       # Java-Port (TCP)
