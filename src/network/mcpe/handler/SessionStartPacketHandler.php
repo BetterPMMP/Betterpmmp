@@ -47,6 +47,12 @@ final class SessionStartPacketHandler extends PacketHandler{
 			return true;
 		}
 
+		if($protocolVersion !== ProtocolInfo::CURRENT_PROTOCOL){
+			//BetterPMMP: an older Bedrock version - its packets are translated from here on
+			$this->session->setProtocolTranslator(new \pocketmine\network\mcpe\multiversion\ProtocolTranslator($protocolVersion));
+			$this->session->getLogger()->info("Bedrock " . \pocketmine\network\mcpe\multiversion\ProtocolTranslator::versionOf($protocolVersion) . " (Protokoll $protocolVersion) wird übersetzt");
+		}
+
 		//TODO: we're filling in the defaults to get pre-1.19.30 behaviour back for now, but we should explore the new options in the future
 		$this->session->sendDataPacket(NetworkSettingsPacket::create(
 			NetworkSettingsPacket::COMPRESS_EVERYTHING,
@@ -61,6 +67,7 @@ final class SessionStartPacketHandler extends PacketHandler{
 	}
 
 	protected function isCompatibleProtocol(int $protocolVersion) : bool{
-		return $protocolVersion === ProtocolInfo::CURRENT_PROTOCOL;
+		return $protocolVersion === ProtocolInfo::CURRENT_PROTOCOL
+			|| (\pocketmine\BetterPMMPConfig::flag("network", "multi-version", true) && \pocketmine\network\mcpe\multiversion\ProtocolTranslator::isSupported($protocolVersion));
 	}
 }
