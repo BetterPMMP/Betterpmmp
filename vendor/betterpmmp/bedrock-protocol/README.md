@@ -1,5 +1,4 @@
 # BedrockProtocol
-[![CI](https://github.com/axolotl-pm/BedrockProtocol/actions/workflows/ci.yml/badge.svg)](https://github.com/axolotl-pm/BedrockProtocol/actions/workflows/ci.yml)
 
 An implementation of the Minecraft: Bedrock Edition protocol in PHP
 

@@ -1,5 +1,5 @@
 {
-	"name": "axolotl-pm/nethernet",
+	"name": "betterpmmp/nethernet",
 	"description": "A NetherNet (WebRTC) transport implementation written in PHP",
 	"type": "library",
 	"license": "LGPL-3.0-or-later",

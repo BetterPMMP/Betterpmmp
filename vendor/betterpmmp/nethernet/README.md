@@ -1,5 +1,4 @@
 # NetherNet
-[![CI](https://github.com/axolotl-pm/NetherNet/actions/workflows/ci.yml/badge.svg)](https://github.com/axolotl-pm/NetherNet/actions/workflows/ci.yml)
 
 A server-side implementation of [**NetherNet**](https://mojang.github.io/bedrock-protocol-docs/guides/nether-net-onboarding-guide/), the WebRTC DataChannel transport used by Minecraft: Bedrock Edition, in PHP.
 
@@ -7,7 +6,7 @@ It is built on `ext-webrtc`, which provides bindings for [libdatachannel](https:
 
 ## Requirements
 - PHP 8.1 or newer (64-bit) with IPv6 support
-- [`ext-webrtc`](https://github.com/axolotl-pm/ext-webrtc)
+- [`ext-webrtc`](ext-webrtc)
 - [`ext-encoding`](https://github.com/pmmp/ext-encoding)
 - `ext-openssl`, `ext-hash`, `ext-json`, `ext-sockets`
 

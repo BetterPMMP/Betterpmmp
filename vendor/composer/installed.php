@@ -1,6 +1,6 @@
 <?php return array(
     'root' => array(
-        'name' => 'axolotl-pm/pocketmine-mp',
+        'name' => 'betterpmmp/betterpmmp',
         'pretty_version' => 'dev-betterpmmp/mainline',
         'version' => 'dev-betterpmmp/mainline',
         'reference' => 'f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8',
@@ -19,52 +19,52 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/bedrock-block-upgrade-schema' => array(
+        'betterpmmp/bedrock-block-upgrade-schema' => array(
             'pretty_version' => '5.5.0',
             'version' => '5.5.0.0',
             'reference' => '25b40fbb4866caab71d21793ddbe9636acc1fb05',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/bedrock-block-upgrade-schema',
+            'install_path' => __DIR__ . '/../betterpmmp/bedrock-block-upgrade-schema',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/bedrock-data' => array(
+        'betterpmmp/bedrock-data' => array(
             'pretty_version' => '6.10.0+bedrock-1.26.60',
             'version' => '6.10.0.0',
             'reference' => 'aeb5f24894f1873dde6f7b4f39490ad85ce59094',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/bedrock-data',
+            'install_path' => __DIR__ . '/../betterpmmp/bedrock-data',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/bedrock-item-upgrade-schema' => array(
+        'betterpmmp/bedrock-item-upgrade-schema' => array(
             'pretty_version' => '1.20.0',
             'version' => '1.20.0.0',
             'reference' => '1945fa451cfba4a0aa7b738da697f7e5687d7b45',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/bedrock-item-upgrade-schema',
+            'install_path' => __DIR__ . '/../betterpmmp/bedrock-item-upgrade-schema',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/bedrock-protocol' => array(
+        'betterpmmp/bedrock-protocol' => array(
             'pretty_version' => '64.0.0+bedrock-1.26.60',
             'version' => '64.0.0.0',
             'reference' => 'f9d8b40da3940cef8242b0da34ba41fe49ea7364',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/bedrock-protocol',
+            'install_path' => __DIR__ . '/../betterpmmp/bedrock-protocol',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/nethernet' => array(
+        'betterpmmp/nethernet' => array(
             'pretty_version' => '0.3.1',
             'version' => '0.3.1.0',
             'reference' => '6ecacdaed3b0605a6a523235e5536f9c09ea56fd',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/nethernet',
+            'install_path' => __DIR__ . '/../betterpmmp/nethernet',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/pocketmine-mp' => array(
+        'betterpmmp/betterpmmp' => array(
             'pretty_version' => 'dev-betterpmmp/mainline',
             'version' => 'dev-betterpmmp/mainline',
             'reference' => 'f5e6a67fdf2108cf63196c06db1eb5c0d400d4c8',
@@ -73,12 +73,12 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'axolotl-pm/xoroshiro128pp' => array(
+        'betterpmmp/xoroshiro128pp' => array(
             'pretty_version' => '0.1.0',
             'version' => '0.1.0.0',
             'reference' => '02e3fb6bbfa53e0025c08b08e5e83b092cdef3eb',
             'type' => 'library',
-            'install_path' => __DIR__ . '/../axolotl-pm/xoroshiro128pp',
+            'install_path' => __DIR__ . '/../betterpmmp/xoroshiro128pp',
             'aliases' => array(),
             'dev_requirement' => false,
         ),

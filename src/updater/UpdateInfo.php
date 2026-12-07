@@ -25,7 +25,7 @@ namespace pocketmine\updater;
 
 /**
  * Model class for JsonMapper to represent the information returned from the updater API.
- * @link https://update.axolotl-pm.org/api
+ * Format of an update feed (auto-updater.host in pocketmine.yml).
  */
 final class UpdateInfo{
 	/** @required */

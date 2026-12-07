@@ -44,9 +44,8 @@ class UpdateChecker{
 		$this->logger = new \PrefixedLogger($server->getLogger(), "Update Checker");
 		$this->endpoint = "http://$endpoint/api/";
 
-		// BetterPMMP doesn't have its own update feed yet. Checking the upstream
-		// Axolotl-PM feed would report unrelated releases as BetterPMMP updates.
-		if(!VersionInfo::IS_DEVELOPMENT_BUILD && $server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ENABLED, true)){
+		// BetterPMMP has no update feed of its own (releases are on GitHub): no check unless a host is configured
+		if($endpoint !== "" && !VersionInfo::IS_DEVELOPMENT_BUILD && $server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ENABLED, true)){
 			$this->doCheck();
 		}
 	}
