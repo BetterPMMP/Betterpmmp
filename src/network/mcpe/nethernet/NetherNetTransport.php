@@ -108,7 +108,7 @@ final class NetherNetTransport implements Transport{
 
 	private function getUnavailableReason() : ?string{
 		if(!extension_loaded("webrtc")){
-			return "the axolotl-pm/ext-webrtc extension is not loaded";
+			return "the ext-webrtc extension is not loaded";
 		}
 		$version = phpversion("webrtc");
 		if($version !== false && (version_compare($version, self::MIN_WEBRTC_VERSION, "<") || version_compare($version, self::MAX_WEBRTC_VERSION, ">="))){

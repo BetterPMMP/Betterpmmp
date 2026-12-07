@@ -262,7 +262,7 @@ php src/PocketMine.php
 ```
 
 Use the PocketMine PHP binary from above. `vendor/` is committed on purpose, because several dependencies are
-Axolotl-MP forks that are not on Packagist.
+BetterPMMP libraries that are not on Packagist.
 
 The Java bridge plugin lives in `tools/java-bridge-plugin` and is built with `build.sh <path to ViaProxy.jar>`.
 

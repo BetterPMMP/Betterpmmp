@@ -2,12 +2,15 @@
 """
 Adds an older Bedrock version to BetterPMMP's multi-version support.
 
-  python3 tools/multiversion/add_version.py <protocol-library-tag> <bedrock-data-tag>
+  python3 tools/multiversion/add_version.py <github-owner> <protocol-library-tag> <bedrock-data-tag>
 
 Example (after BetterPMMP moved to a newer version, keep 1.26.60 clients working):
-  python3 tools/multiversion/add_version.py "64.0.2+bedrock-1.26.60" "6.10.0+bedrock-1.26.60"
+  python3 tools/multiversion/add_version.py <owner> "64.0.2+bedrock-1.26.60" "6.10.0+bedrock-1.26.60"
 
-It downloads the protocol library of that version (axolotl-pm/BedrockProtocol) file by file, puts it under
+<github-owner> is the GitHub account that publishes the BedrockProtocol and BedrockData repositories with these
+version tags (the source BetterPMMP's own libraries in vendor/betterpmmp were taken from).
+
+It downloads the protocol library of that version file by file, puts it under
 src/network/mcpe/multiversion/v<protocol> with its own namespace, stores the block list of that version in
 resources/multiversion/<protocol>/, adds the classes to the Composer class map and prints the line to add to
 ProtocolTranslator::SUPPORTED.
@@ -15,10 +18,12 @@ ProtocolTranslator::SUPPORTED.
 import os, re, sys, urllib.request, urllib.parse, concurrent.futures
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CURRENT = os.path.join(ROOT, "vendor", "axolotl-pm", "bedrock-protocol", "src")
+CURRENT = os.path.join(ROOT, "vendor", "betterpmmp", "bedrock-protocol", "src")
+
+OWNER = ""
 
 def fetch(repo, tag, path):
-    url = "https://raw.githubusercontent.com/axolotl-pm/%s/%s/%s" % (repo, urllib.parse.quote(tag, safe=""), path)
+    url = "https://raw.githubusercontent.com/%s/%s/%s/%s" % (OWNER, repo, urllib.parse.quote(tag, safe=""), path)
     try:
         with urllib.request.urlopen(url, timeout=60) as r:
             return r.read()
@@ -26,10 +31,11 @@ def fetch(repo, tag, path):
         return None
 
 def main():
-    if len(sys.argv) != 3:
+    global OWNER
+    if len(sys.argv) != 4:
         print(__doc__)
         sys.exit(1)
-    tag, data_tag = sys.argv[1], sys.argv[2]
+    OWNER, tag, data_tag = sys.argv[1], sys.argv[2], sys.argv[3]
     info = fetch("BedrockProtocol", tag, "src/ProtocolInfo.php")
     if info is None:
         sys.exit("protocol library %s not found" % tag)

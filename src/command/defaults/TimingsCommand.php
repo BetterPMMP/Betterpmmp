@@ -129,7 +129,10 @@ class TimingsCommand extends VanillaCommand{
 			"private" => "true"
 		];
 
-		$host = $sender->getServer()->getConfigGroup()->getPropertyString(YmlServerProperties::TIMINGS_HOST, "timings.axolotl-pm.org");
+		$host = $sender->getServer()->getConfigGroup()->getPropertyString(YmlServerProperties::TIMINGS_HOST, "timings.pmmp.io");
+		if(str_contains($host, "axolotl-pm")){
+			$host = "timings.pmmp.io"; //BetterPMMP: old default of older pocketmine.yml files
+		}
 
 		$sender->getServer()->getAsyncPool()->submitTask(new BulkCurlTask(
 			[new BulkCurlTaskOperation(

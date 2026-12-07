@@ -1063,7 +1063,7 @@ class Server{
 			$this->worldManager->setAutoSave($this->configGroup->getConfigBool(ServerProperties::AUTO_SAVE, $this->worldManager->getAutoSave()));
 			$this->worldManager->setAutoSaveInterval($this->configGroup->getPropertyInt(Yml::TICKS_PER_AUTOSAVE, $this->worldManager->getAutoSaveInterval()));
 
-			$this->updater = new UpdateChecker($this, $this->configGroup->getPropertyString(Yml::AUTO_UPDATER_HOST, "update.axolotl-pm.org"));
+			$this->updater = new UpdateChecker($this, (str_contains($host = $this->configGroup->getPropertyString(Yml::AUTO_UPDATER_HOST, ""), "axolotl-pm") ? "" : $host));
 
 			$this->queryInfo = new QueryInfo($this);
 
@@ -1118,11 +1118,10 @@ class Server{
 			$reset = TextFormat::RESET;
 			$splash = "\n\n";
 			foreach([
-				KnownTranslationFactory::pocketmine_server_url_discord("{$highlight}https://discord.axolotl-pm.org{$reset}"),
-				KnownTranslationFactory::pocketmine_server_url_docs("{$highlight}https://axolotl-pm.org/docs{$reset}"),
+				KnownTranslationFactory::pocketmine_server_url_docs("{$highlight}https://betterpmmp.github.io/Betterpmmp/{$reset}"),
 				KnownTranslationFactory::pocketmine_server_url_freePlugins("{$highlight}https://poggit.pmmp.io/plugins{$reset}"),
 				KnownTranslationFactory::pocketmine_server_url_donations("{$highlight}https://patreon.com/pocketminemp{$reset}"),
-				KnownTranslationFactory::pocketmine_server_url_translations("{$highlight}https://translate.axolotl-pm.org{$reset}")
+				KnownTranslationFactory::pocketmine_server_url_translations("{$highlight}https://github.com/BetterPMMP/Betterpmmp{$reset}")
 			] as $link){
 				$splash .= "- " . $this->language->translate($link) . "\n";
 			}
@@ -1741,7 +1740,8 @@ class Server{
 
 			$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_crash_submit($crashDumpPath)));
 
-			if($this->configGroup->getPropertyBool(Yml::AUTO_REPORT_ENABLED, true)){
+			//BetterPMMP: never send crash reports to the old axolotl-pm.org archive written into older pocketmine.yml files
+			if($this->configGroup->getPropertyBool(Yml::AUTO_REPORT_ENABLED, false) && !str_contains($this->configGroup->getPropertyString(Yml::AUTO_REPORT_HOST, ""), "axolotl-pm")){
 				$report = true;
 
 				$stamp = Path::join($this->dataPath, "crashdumps", ".last_crash");

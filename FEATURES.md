@@ -4,7 +4,7 @@
 **English** · [Deutsch](#deutsch)
 
 BetterPMMP is a server software for Minecraft: Bedrock Edition 1.26.60, based on
-PocketMine-MP / AxolotlMP. Standard PocketMine-MP is a lightweight server core:
+PocketMine-MP. Standard PocketMine-MP is a lightweight server core:
 it has no redstone, a simple world generator, no mob AI, no structures, no
 villager trading and many blocks and items without any function. BetterPMMP
 keeps PocketMine's network layer, world storage and plugin API, and adds a
@@ -119,7 +119,7 @@ Current version: **5.86-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 
 [English](#english) · **Deutsch**
 
 BetterPMMP ist eine Server-Software für Minecraft: Bedrock Edition 1.26.60 auf
-Basis von PocketMine-MP / AxolotlMP. Das normale PocketMine-MP ist ein schlanker
+Basis von PocketMine-MP. Das normale PocketMine-MP ist ein schlanker
 Serverkern: kein Redstone, ein einfacher Weltgenerator, keine Mob-KI, keine
 Strukturen, kein Dorfbewohner-Handel und viele Blöcke und Items ohne Funktion.
 BetterPMMP behält das Netzwerk, die Weltspeicherung und die Plugin-API von

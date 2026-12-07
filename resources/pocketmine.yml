@@ -213,13 +213,13 @@ ticks-per:
   autosave: 6000
 
 auto-report:
-  #Send crash reports for processing
-  enabled: true
+  #Send crash reports for processing (BetterPMMP has no crash archive of its own: off by default)
+  enabled: false
   send-code: true
   send-settings: true
   send-phpinfo: false
   use-https: true
-  host: crash.axolotl-pm.org
+  host: crash.pmmp.io
 
 anonymous-statistics:
   #Sends anonymous statistics for data aggregation, plugin usage tracking
@@ -234,11 +234,11 @@ auto-updater:
   preferred-channel: stable
   #If using a development version, it will suggest changing the channel
   suggest-channels: true
-  host: update.axolotl-pm.org
+  host: "" #BetterPMMP releases are on GitHub; empty = no update check
 
 timings:
   #Choose the host to use for viewing your timings results.
-  host: timings.axolotl-pm.org
+  host: timings.pmmp.io
 
 console:
   #Whether to accept commands via the console. If disabled, anything typed on the console will be ignored.
