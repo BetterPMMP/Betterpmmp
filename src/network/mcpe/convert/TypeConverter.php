@@ -86,7 +86,8 @@ class TypeConverter{
 		$metaMappingRaw = Filesystem::fileGetContents(BedrockDataFiles::BLOCK_STATE_META_MAP_JSON);
 		$this->blockTranslator = new BlockTranslator(
 			//BetterPMMP: custom blocks sorted into the palette like the client does it
-			\pocketmine\block\custom\CustomBlocks::extendDictionary(BlockStateDictionary::loadFromString($canonicalBlockStatesRaw, $metaMappingRaw)),
+			//BetterPMMP: ids are block network hashes, so clients of every version agree on them without the server's block list order
+			\pocketmine\block\custom\CustomBlocks::extendDictionary(BlockStateDictionary::loadFromString($canonicalBlockStatesRaw, $metaMappingRaw))->withHashedIds(),
 			GlobalBlockStateHandlers::getSerializer()
 		);
 

@@ -105,8 +105,29 @@ final class BlockStateDictionary{
 		return $this->idMetaToStateIdLookupCache;
 	}
 
+	/**
+	 * BetterPMMP: the same dictionary with every state keyed by its block network hash (what the client uses when
+	 * StartGame says block network ids are hashes). Hashes are kept as signed 32-bit numbers.
+	 */
+	public function withHashedIds() : self{
+		$hashed = [];
+		foreach($this->states as $entry){
+			$hash = BlockNetworkHash::hash($entry->getStateName(), $entry->generateStateData()->getStates());
+			if(isset($hashed[$hash])){
+				throw new \InvalidArgumentException("Block network hash collision between " . $hashed[$hash]->getStateName() . " and " . $entry->getStateName());
+			}
+			$hashed[$hash] = $entry;
+		}
+		return new self($hashed);
+	}
+
+	/** Hashes read as unsigned 32-bit numbers are turned into the signed form the dictionary uses. */
+	public static function normalizeId(int $id) : int{
+		return $id >= 0x80000000 && $id <= 0xffffffff ? $id - 0x100000000 : $id;
+	}
+
 	public function generateDataFromStateId(int $networkRuntimeId) : ?BlockStateData{
-		return ($this->states[$networkRuntimeId] ?? null)?->generateStateData();
+		return ($this->states[self::normalizeId($networkRuntimeId)] ?? null)?->generateStateData();
 	}
 
 	/**
@@ -129,7 +150,7 @@ final class BlockStateDictionary{
 	 * This is used for serializing crafting recipe inputs.
 	 */
 	public function getMetaFromStateId(int $networkRuntimeId) : ?int{
-		return ($this->states[$networkRuntimeId] ?? null)?->getMeta();
+		return ($this->states[self::normalizeId($networkRuntimeId)] ?? null)?->getMeta();
 	}
 
 	/**

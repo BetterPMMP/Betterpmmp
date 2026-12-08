@@ -1,9 +1,9 @@
 <a name="english"></a>
-# BetterPMMP — Vanilla Engine for Minecraft Bedrock 1.26.60
+# BetterPMMP — Vanilla Engine for Minecraft Bedrock 1.26.70
 
 **English** · [Deutsch](#deutsch)
 
-BetterPMMP is a server software for Minecraft: Bedrock Edition 1.26.60, based on
+BetterPMMP is a server software for Minecraft: Bedrock Edition 1.26.70 (1.26.60 and 1.26.50 can join too), based on
 PocketMine-MP. Standard PocketMine-MP is a lightweight server core:
 it has no redstone, a simple world generator, no mob AI, no structures, no
 villager trading and many blocks and items without any function. BetterPMMP

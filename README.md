@@ -8,12 +8,12 @@
   <a href="https://betterpmmp.github.io/Betterpmmp/"><b>Website & documentation</b></a> ·
   <a href="https://betterpmmp.github.io/Betterpmmp/plugins.html">Plugin development</a> ·
   <a href="https://github.com/BetterPMMP/Betterpmmp/releases">Download</a><br>
-  Minecraft: Bedrock Edition 1.26.60 · Java Edition players through the built-in bridge · PocketMine plugins keep working
+  Minecraft: Bedrock Edition 1.26.70 (also 1.26.60 and 1.26.50) · Java Edition players through the built-in bridge · PocketMine plugins keep working
 </p>
 
 <p align="center">
   <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.86--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
-  <img src="https://img.shields.io/badge/Bedrock-1.26.60-2f81f7?style=flat-square" alt="Bedrock 1.26.60">
+  <img src="https://img.shields.io/badge/Bedrock-1.26.70-2f81f7?style=flat-square" alt="Bedrock 1.26.70">
   <img src="https://img.shields.io/badge/API-5.51.0-8957e5?style=flat-square" alt="API 5.51.0">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square" alt="PHP 8.1+">
   <img src="https://img.shields.io/badge/license-LGPL--3.0-lightgrey?style=flat-square" alt="LGPL-3.0">
@@ -22,7 +22,7 @@
 ---
 
 > **PocketMine-MP was discontinued.** The official repository was archived on 9 July 2026 and gets no more
-> updates for new Minecraft versions. BetterPMMP keeps going: same plugin API, updated for Bedrock 1.26.60,
+> updates for new Minecraft versions. BetterPMMP keeps going: same plugin API, updated for Bedrock 1.26.70,
 > and actively developed.
 
 PocketMine-MP is fast and has a great plugin API, but as a game it is mostly empty: no redstone, a flat

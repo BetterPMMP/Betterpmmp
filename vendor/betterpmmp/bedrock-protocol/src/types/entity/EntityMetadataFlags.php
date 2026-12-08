@@ -151,5 +151,5 @@ final class EntityMetadataFlags{
 	public const NAMEPLATE_DEPTH_TESTED = 129;
 	public const NOT_PICKABLE_FROM_INSIDE = 130;
 
-	public const NUMBER_OF_FLAGS = 131;
+	public const NUMBER_OF_FLAGS = 133;
 }
