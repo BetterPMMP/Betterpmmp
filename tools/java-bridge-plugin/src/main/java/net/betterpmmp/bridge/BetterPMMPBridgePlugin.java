@@ -78,6 +78,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
 
     @Override
     public void onEnable() {
+        net.betterpmmp.bridge.java26_4.Java26_4.init();
         ViaProxy.EVENT_MANAGER.registerRunnable(this::scheduleInstall, ViaProxyLoadedEvent.class);
     }
 
