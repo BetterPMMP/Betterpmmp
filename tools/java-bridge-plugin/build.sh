@@ -7,7 +7,7 @@ VIAPROXY="$1"
 DIR=$(cd "$(dirname "$0")" && pwd)
 OUT=$(mktemp -d)
 javac --release 17 -nowarn -cp "$VIAPROXY" -d "$OUT" $(find "$DIR/src/main/java" -name '*.java')
-cp "$DIR/src/main/resources/viaproxy.yml" "$OUT/"
+cp -r "$DIR/src/main/resources/." "$OUT/"
 (cd "$OUT" && jar --create --file "$DIR/../../resources/java-bridge/BetterPMMP-Bridge.jar" .)
 rm -rf "$OUT"
 echo "built resources/java-bridge/BetterPMMP-Bridge.jar"
