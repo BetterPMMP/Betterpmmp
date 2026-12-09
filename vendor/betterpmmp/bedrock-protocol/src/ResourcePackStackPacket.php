@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
+use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
@@ -31,6 +32,10 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 	public string $baseGameVersion = ProtocolInfo::MINECRAFT_VERSION_NETWORK;
 	public Experiments $experiments;
 	public bool $useVanillaEditorPacks;
+	public const EDITOR_PACK_TYPE_NONE = 0x0;
+	public const EDITOR_PACK_TYPE_CORE = 0x1;
+	public const EDITOR_PACK_TYPE_ANNOTATION = 0x2;
+	public int $editorPackTypes = 0;
 
 	/**
 	 * @generate-create-func
@@ -56,7 +61,8 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 
 		$this->baseGameVersion = CommonTypes::getString($in);
 		$this->experiments = Experiments::read($in);
-		$this->useVanillaEditorPacks = CommonTypes::getBool($in);
+		$this->editorPackTypes = Byte::readUnsigned($in);
+		$this->useVanillaEditorPacks = $this->editorPackTypes !== 0;
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -69,7 +75,7 @@ class ResourcePackStackPacket extends DataPacket implements ClientboundPacket{
 
 		CommonTypes::putString($out, $this->baseGameVersion);
 		$this->experiments->write($out);
-		CommonTypes::putBool($out, $this->useVanillaEditorPacks);
+		Byte::writeUnsigned($out, $this->editorPackTypes !== 0 ? $this->editorPackTypes : ($this->useVanillaEditorPacks ? self::EDITOR_PACK_TYPE_CORE : self::EDITOR_PACK_TYPE_NONE));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

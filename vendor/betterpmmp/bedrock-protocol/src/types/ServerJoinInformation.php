@@ -24,7 +24,11 @@ final class ServerJoinInformation{
 		private ?GatheringJoinInfo $gatheringJoinInfo,
 		private ?StoreEntryPointInfo $storeEntryPointInfo,
 		private ?PresenceInfo $presenceInfo,
+		private ?bool $managedChatEnabled = null,
 	){}
+
+	/** Managed chat join info (1.26.70+): null when absent. */
+	public function getManagedChatEnabled() : ?bool{ return $this->managedChatEnabled; }
 
 	public function getGatheringJoinInfo() : ?GatheringJoinInfo{ return $this->gatheringJoinInfo; }
 
@@ -36,11 +40,13 @@ final class ServerJoinInformation{
 		$gatheringJoinInfo = CommonTypes::readOptional($in, GatheringJoinInfo::read(...));
 		$storeEntryPointInfo = CommonTypes::readOptional($in, StoreEntryPointInfo::read(...));
 		$presenceInfo = CommonTypes::readOptional($in, PresenceInfo::read(...));
+		$managedChatEnabled = CommonTypes::readOptional($in, CommonTypes::getBool(...));
 
 		return new self(
 			$gatheringJoinInfo,
 			$storeEntryPointInfo,
 			$presenceInfo,
+			$managedChatEnabled,
 		);
 	}
 
@@ -48,5 +54,6 @@ final class ServerJoinInformation{
 		CommonTypes::writeOptional($out, $this->gatheringJoinInfo, fn(ByteBufferWriter $out, GatheringJoinInfo $info) => $info->write($out));
 		CommonTypes::writeOptional($out, $this->storeEntryPointInfo, fn(ByteBufferWriter $out, StoreEntryPointInfo $info) => $info->write($out));
 		CommonTypes::writeOptional($out, $this->presenceInfo, fn(ByteBufferWriter $out, PresenceInfo $info) => $info->write($out));
+		CommonTypes::writeOptional($out, $this->managedChatEnabled, CommonTypes::putBool(...));
 	}
 }

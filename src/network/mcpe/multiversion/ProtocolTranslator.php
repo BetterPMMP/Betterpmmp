@@ -45,6 +45,7 @@ final class ProtocolTranslator{
 
 	/** protocol => [namespace of its protocol library, Minecraft version] */
 	public const SUPPORTED = [
+		2225 => ["pocketmine\\network\\mcpe\\multiversion\\v2225\\", "1.26.60"],
 		2193 => ["pocketmine\\network\\mcpe\\multiversion\\v2193\\", "1.26.50"],
 	];
 
@@ -301,7 +302,8 @@ final class ProtocolTranslator{
 		foreach(\pocketmine\network\mcpe\convert\BlockStateDictionary::loadPaletteFromString((string) file_get_contents($file)) as $data){
 			$entries[] = new \pocketmine\network\mcpe\convert\BlockStateDictionaryEntry($data->getName(), $data->getStates(), 0);
 		}
-		$old = \pocketmine\block\custom\CustomBlocks::extendDictionary(new \pocketmine\network\mcpe\convert\BlockStateDictionary($entries));
+		//the server sends block network hashes: same state => same id in every version, only states the older client lacks change
+		$old = \pocketmine\block\custom\CustomBlocks::extendDictionary(new \pocketmine\network\mcpe\convert\BlockStateDictionary($entries))->withHashedIds();
 		$oldIndex = [];
 		$firstOfName = [];
 		foreach($old->getStates() as $id => $entry){
@@ -319,7 +321,7 @@ final class ProtocolTranslator{
 	}
 
 	private function mapBlock(int $id) : int{
-		return $this->blockMap()[$id] ?? $id;
+		return $this->blockMap()[\pocketmine\network\mcpe\convert\BlockStateDictionary::normalizeId($id)] ?? $id;
 	}
 
 	/** @var array<int, array<int, int>> protocol => older client's block id => server id */
@@ -333,7 +335,7 @@ final class ProtocolTranslator{
 			}
 			self::$reverseBlockMaps[$this->protocol] = $reverse;
 		}
-		return self::$reverseBlockMaps[$this->protocol][$id] ?? $id;
+		return self::$reverseBlockMaps[$this->protocol][\pocketmine\network\mcpe\convert\BlockStateDictionary::normalizeId($id)] ?? $id;
 	}
 
 	private const BLOCK_SOUNDS = ["place" => true, "break" => true, "hit" => true, "land" => true, "step" => true, "fall" => true, "heavy.step" => true, "item.use.on" => true, "break.block" => true];
