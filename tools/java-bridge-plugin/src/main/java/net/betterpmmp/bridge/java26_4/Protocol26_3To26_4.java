@@ -295,7 +295,17 @@ public final class Protocol26_3To26_4 extends AbstractProtocol<ClientboundPacket
             wrapper.write(Types.VAR_INT, 0); // no children
             wrapper.write(Types.VAR_INT, 0); // root index
         });
-        cancelClientbound(ClientboundPackets26_3.AWARD_STATS); // statistic ids would need every registry
+        cancelClientbound(ClientboundPackets26_3.AWARD_STATS);
+
+        // 26.4 synchronises two new registries; without them the client fails at the end of the configuration
+        appendClientbound(ClientboundConfigurationPackets26_3.FINISH_CONFIGURATION, wrapper -> {
+            for (final Map.Entry<String, com.viaversion.viaversion.api.minecraft.RegistryEntry[]> registry : Registries26_4.get().entrySet()) {
+                final PacketWrapper data = wrapper.create(ClientboundConfigurationPackets26_4.REGISTRY_DATA);
+                data.write(Types.STRING, registry.getKey());
+                data.write(Types.REGISTRY_ENTRY_ARRAY, registry.getValue());
+                data.send(Protocol26_3To26_4.class);
+            }
+        }); // statistic ids would need every registry
 
         // --- serverbound
         registerServerbound(ServerboundPackets26_3.PLAYER_ACTION, wrapper -> {
