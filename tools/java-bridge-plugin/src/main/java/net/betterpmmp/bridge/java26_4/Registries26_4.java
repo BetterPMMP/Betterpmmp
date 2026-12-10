@@ -26,8 +26,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Registries the 26.4 client needs from the server that 26.3 did not have ("block_sound_set",
- * "dispense_behavior"; item prototypes refer to them, e.g. dispense_behavior "minecraft:default").
+ * Registry content the 26.4 client needs that a 26.3 server does not send: the new registries "block_sound_set"
+ * and "dispense_behavior", the 26.4 block transformers, and new jukebox songs and sulfur cube archetypes.
  * The entries are the vanilla 26.4 data (resources/betterpmmp/java26_4_registries.json), sent with their data.
  */
 final class Registries26_4 {
@@ -60,6 +60,28 @@ final class Registries26_4 {
             registries = result;
         }
         return registries;
+    }
+
+    /** Registries whose 26.4 vanilla content replaces what the server sends (the format changed). */
+    private static final java.util.Set<String> REPLACE = java.util.Set.of("minecraft:block_transformer");
+
+    /** The server's entries plus the 26.4 entries it lacks (or the 26.4 entries for replaced registries). */
+    static RegistryEntry[] combine(final String registry, final RegistryEntry[] theirs, final RegistryEntry[] ours) {
+        final String key = registry.contains(":") ? registry : "minecraft:" + registry;
+        if (REPLACE.contains(key) || theirs == null) {
+            return ours;
+        }
+        final java.util.List<RegistryEntry> result = new java.util.ArrayList<>(java.util.Arrays.asList(theirs));
+        final java.util.Set<String> present = new java.util.HashSet<>();
+        for (final RegistryEntry entry : theirs) {
+            present.add(entry.key().contains(":") ? entry.key() : "minecraft:" + entry.key());
+        }
+        for (final RegistryEntry entry : ours) {
+            if (!present.contains(entry.key())) {
+                result.add(entry);
+            }
+        }
+        return result.toArray(new RegistryEntry[0]);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
