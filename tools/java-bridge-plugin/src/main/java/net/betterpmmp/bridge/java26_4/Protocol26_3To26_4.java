@@ -297,14 +297,30 @@ public final class Protocol26_3To26_4 extends AbstractProtocol<ClientboundPacket
         });
         cancelClientbound(ClientboundPackets26_3.AWARD_STATS);
 
-        // 26.4 synchronises two new registries; without them the client fails at the end of the configuration
+        // 26.4 synchronises registries 26.3 did not have (block_sound_set, dispense_behavior), added a block
+        // transformer the new dispense behaviors refer to, and new jukebox songs and sulfur cube archetypes
+        registerClientbound(ClientboundConfigurationPackets26_3.REGISTRY_DATA, wrapper -> {
+            final String registry = wrapper.passthrough(Types.STRING);
+            final com.viaversion.viaversion.api.minecraft.RegistryEntry[] ours = Registries26_4.get().get(registry.contains(":") ? registry : "minecraft:" + registry);
+            if (ours == null) {
+                return;
+            }
+            final com.viaversion.viaversion.api.minecraft.RegistryEntry[] theirs = wrapper.read(Types.REGISTRY_ENTRY_ARRAY);
+            wrapper.write(Types.REGISTRY_ENTRY_ARRAY, Registries26_4.combine(registry, theirs, ours));
+            wrapper.user().get(Tracker.class).sentRegistries.add(registry.contains(":") ? registry : "minecraft:" + registry);
+        });
         appendClientbound(ClientboundConfigurationPackets26_3.FINISH_CONFIGURATION, wrapper -> {
+            final Tracker tracker = wrapper.user().get(Tracker.class);
             for (final Map.Entry<String, com.viaversion.viaversion.api.minecraft.RegistryEntry[]> registry : Registries26_4.get().entrySet()) {
+                if (tracker.sentRegistries.contains(registry.getKey())) {
+                    continue;
+                }
                 final PacketWrapper data = wrapper.create(ClientboundConfigurationPackets26_4.REGISTRY_DATA);
                 data.write(Types.STRING, registry.getKey());
                 data.write(Types.REGISTRY_ENTRY_ARRAY, registry.getValue());
                 data.send(Protocol26_3To26_4.class);
             }
+            tracker.sentRegistries.clear();
         }); // statistic ids would need every registry
 
         // --- serverbound
@@ -538,6 +554,7 @@ public final class Protocol26_3To26_4 extends AbstractProtocol<ClientboundPacket
     /** Entity types by entity id (for falling blocks and the shifted zombie villager data). */
     public static final class Tracker implements StorableObject {
         final Map<Integer, Integer> types = new HashMap<>();
+        final java.util.Set<String> sentRegistries = new java.util.HashSet<>();
         int playerId = -1;
     }
 }
