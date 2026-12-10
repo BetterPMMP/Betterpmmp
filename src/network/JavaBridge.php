@@ -71,7 +71,7 @@ final class JavaBridge{
 	private const RELEASES_URL = "https://api.github.com/repos/ViaVersion/ViaProxy/releases/latest";
 	private const CI_JOB = "https://ci.viaversion.com/job/ViaProxy/";
 	/** ViaProxy dev build the BetterPMMP-Bridge plugin was tested with ("viaproxy-build: latest" uses the newest one) */
-	public const TESTED_BUILD = 964;
+	public const TESTED_BUILD = 974;
 	private const PLUGIN = "BetterPMMP-Bridge.jar";
 	private const JRE_URL = "https://api.adoptium.net/v3/binary/latest/21/ga/linux/%s/jre/hotspot/normal/eclipse";
 	private const JAR = "ViaProxy.jar";
@@ -473,7 +473,8 @@ final class JavaBridge{
 	/** @return array{string, string, string}|null [id, download url, label] of the ViaProxy dev build to use */
 	private static function latestDevBuild() : ?array{
 		$wanted = strtolower(BetterPMMPConfig::string("java-bridge", "viaproxy-build", (string) self::TESTED_BUILD));
-		$builds = $wanted === "latest" ? ["lastSuccessfulBuild"] : [(string) (int) $wanted, "lastSuccessfulBuild"];
+		//a build older than the one the bundled BetterPMMP-Bridge plugin was built against breaks it (Java 26.4 login)
+		$builds = $wanted === "latest" ? ["lastSuccessfulBuild"] : [(string) max((int) $wanted, self::TESTED_BUILD), "lastSuccessfulBuild"];
 		foreach($builds as $build){
 			$found = self::devBuild(self::CI_JOB . $build . "/");
 			if($found !== null){

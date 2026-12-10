@@ -69,6 +69,7 @@ public final class Java26_4 {
                             final int protocol = Types.VAR_INT.readPrimitive(buf);
                             buf.readerIndex(start);
                             if (id == 0 && protocol == PROTOCOL) {
+                                LOGGER.info("[BetterPMMP-Bridge] [26.4 " + ctx.channel().remoteAddress() + "] Java 26.4 client connected");
                                 ctx.pipeline().replace(this, HOOK, new Login26_4.RawHook());
                                 ctx.fireChannelRead(msg);
                                 return;

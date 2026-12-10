@@ -91,6 +91,12 @@ public final class Login26_4 extends PacketHandler {
     private IvParameterSpec ivClientToServer;
     private int pendingCompression = -1;
 
+    static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger("BetterPMMP-Bridge");
+
+    void log(final String message) {
+        LOG.info("[BetterPMMP-Bridge] [26.4 " + this.proxyConnection.getC2P().remoteAddress() + (this.clientName != null ? " " + this.clientName : "") + "] " + message);
+    }
+
     public Login26_4(final ProxyConnection proxyConnection) {
         super(proxyConnection);
     }
@@ -114,11 +120,36 @@ public final class Login26_4 extends PacketHandler {
         hook.login = login;
     }
 
+    /** ViaProxy moved these settings into "frontend" in newer builds; ask whichever exists. */
+    private static Object config(final String newName, final String oldName) {
+        final Object config = ViaProxy.getConfig();
+        try {
+            final Object frontend = config.getClass().getMethod("getFrontend").invoke(config);
+            return frontend.getClass().getMethod(newName).invoke(frontend);
+        } catch (ReflectiveOperationException ignored) {
+        }
+        try {
+            return config.getClass().getMethod(oldName).invoke(config);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("ViaProxy config has neither " + newName + " nor " + oldName, e);
+        }
+    }
+
+    static boolean onlineMode() {
+        return (Boolean) config("isOnlineMode", "isProxyOnlineMode");
+    }
+
+    static int compressionThreshold() {
+        return (Integer) config("getCompressionThreshold", "getCompressionThreshold");
+    }
+
     @Override
     public boolean handleC2P(final Packet packet, final List<ChannelFutureListener> listeners) throws Exception {
         if (packet instanceof C2SLoginHelloPacket hello) {
             this.clientName = hello.name;
-            if (!ViaProxy.getConfig().getFrontend().isOnlineMode() || ViaProxy.EVENT_MANAGER.call(new ShouldVerifyOnlineModeEvent(this.proxyConnection)).isCancelled()) {
+            this.log("login hello");
+            if (!onlineMode() || ViaProxy.EVENT_MANAGER.call(new ShouldVerifyOnlineModeEvent(this.proxyConnection)).isCancelled()) {
+                this.log("offline mode login");
                 return true; // offline: ViaProxy's own login handler continues
             }
             this.proxyConnection.setLoginHelloPacket(hello);
@@ -137,6 +168,7 @@ public final class Login26_4 extends PacketHandler {
             data.writeBytes(key);
             data.writeBoolean(true); // authenticate
             this.sendRaw(C_KEY, data);
+            this.log("sent key exchange");
             return false;
         }
         return true;
@@ -145,7 +177,7 @@ public final class Login26_4 extends PacketHandler {
     @Override
     public boolean handleP2S(final Packet packet, final List<ChannelFutureListener> listeners) {
         if (packet instanceof S2CLoginGameProfilePacket) {
-            final int threshold = ViaProxy.getConfig().getFrontend().getCompressionThreshold();
+            final int threshold = compressionThreshold();
             if (threshold > -1) {
                 final ByteBuf data = Unpooled.buffer();
                 Types.VAR_INT.writePrimitive(data, threshold);
@@ -171,6 +203,7 @@ public final class Login26_4 extends PacketHandler {
         }
         final Crypto26_4.Session session = Crypto26_4.derive(this.keyPair, clientKeyBytes, this.salt, SERVER_NAME, this.clientName, PROTOCOL);
         if (!MessageDigest.isEqual(session.integrity(), signature)) {
+            this.log("invalid key signature");
             this.proxyConnection.kickClient("§cInvalid key signature!");
             return;
         }
@@ -189,6 +222,7 @@ public final class Login26_4 extends PacketHandler {
                     return;
                 }
                 this.proxyConnection.setGameProfile(result.profile());
+                this.log("Mojang session ok");
             } catch (net.raphimc.viaproxy.proxy.util.CloseAndReturn ignored) {
                 return;
             } catch (Throwable e) {
@@ -222,12 +256,25 @@ public final class Login26_4 extends PacketHandler {
 
         ViaProxy.EVENT_MANAGER.call(new ClientLoggedInEvent(this.proxyConnection));
         ExternalInterface.fillPlayerData(this.proxyConnection);
+        this.log("encryption on, connecting to the server");
         this.proxyConnection.getChannel().writeAndFlush(this.proxyConnection.getLoginHelloPacket()).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     /** Sits in front of ViaProxy's packet codec while the 26.4 client logs in. */
     /** Sits between ViaProxy's decompression and its ViaVersion codec while a 26.4 client logs in. */
     public static final class RawHook extends ChannelDuplexHandler {
+
+        @Override
+        public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) throws Exception {
+            LOG.log(java.util.logging.Level.WARNING, "[BetterPMMP-Bridge] [26.4 " + ctx.channel().remoteAddress() + "] error during login", cause);
+            super.exceptionCaught(ctx, cause);
+        }
+
+        @Override
+        public void channelInactive(final ChannelHandlerContext ctx) throws Exception {
+            LOG.info("[BetterPMMP-Bridge] [26.4 " + ctx.channel().remoteAddress() + "] connection closed during login");
+            super.channelInactive(ctx);
+        }
 
         Login26_4 login;
 
@@ -277,6 +324,7 @@ public final class Login26_4 extends PacketHandler {
                     final ByteBuf out = ctx.alloc().buffer(buf.readableBytes() + 1);
                     out.writeBytes(buf);
                     out.writeByte(this.login.pendingCompression > -1 ? FLAG_COMPRESSION : 0);
+                    this.login.log("login finished");
                     buf.release();
                     super.write(ctx, out, promise);
                     return;
