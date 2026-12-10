@@ -237,17 +237,9 @@ public final class Protocol26_3To26_4 extends AbstractProtocol<ClientboundPacket
         registerClientbound(ClientboundPackets26_3.SOUND, Protocol26_3To26_4::soundHolder);
         registerClientbound(ClientboundPackets26_3.SOUND_ENTITY, Protocol26_3To26_4::soundHolder);
         registerClientbound(ClientboundPackets26_3.LEVEL_PARTICLES, wrapper -> {
-            wrapper.passthrough(Types.BOOLEAN);
-            wrapper.passthrough(Types.BOOLEAN);
-            wrapper.passthrough(Types.DOUBLE);
-            wrapper.passthrough(Types.DOUBLE);
-            wrapper.passthrough(Types.DOUBLE);
-            wrapper.passthrough(Types.FLOAT);
-            wrapper.passthrough(Types.FLOAT);
-            wrapper.passthrough(Types.FLOAT);
-            wrapper.passthrough(Types.FLOAT);
-            wrapper.passthrough(Types.INT);
+            // particle first, then flags, position, distances, speeds, count and randomization (unchanged)
             writeParticle(wrapper, wrapper.read(VersionedTypes.V26_3.particle));
+            wrapper.passthrough(Types.REMAINING_BYTES);
         });
         registerClientbound(ClientboundPackets26_3.EXPLODE, wrapper -> {
             wrapper.passthrough(Types.DOUBLE);
