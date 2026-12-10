@@ -60,10 +60,21 @@
   resource-pack-port: 25566  # resource packs for Java, 0 = off
   public-address: &quot;&quot;         # empty = detect the public IP
   chat-forms: false          # true = forms as a chat menu
-  real-light: true           # send real light (good for shaders)</code></pre>
+  real-light: true           # send real light (good for shaders)
+  viaproxy-channel: &quot;dev&quot;    # dev = newest ViaProxy build (needed for new Minecraft versions)
+  viaproxy-build: &quot;974&quot;      # tested build, &quot;latest&quot; = always the newest
+  all-java-versions: true    # small translation errors of old versions do not kick the player</code></pre>
+<p>ViaProxy updates itself on every start. Builds older than the one the bridge plugin needs are never used.</p>
 <h2>What Java players can do</h2>
-<p>Building, fighting, crafting, furnaces, brewing stands, hoppers, chests, dispensers and droppers, minecarts and boats with chests, the smithing table, anvil, grindstone, cartography table and enchanting table, fireworks and dyed armour. Names above mobs and holograms are shown, forms open as windows or as a chat menu.</p>
-<div class="note warn"><p>Not yet available for Java players: stonecutter, loom, crafter, beacon and villager trading.</p></div>
+<p>Building, fighting, crafting, furnaces, brewing stands, hoppers, chests, dispensers and droppers, minecarts and boats with chests, the smithing table, anvil, grindstone, cartography table and enchanting table, fireworks and dyed armour. Stonecutter, loom, crafter, beacon and villager trading work too. Names above mobs and holograms are shown, forms open as windows or as a chat menu.</p>
+<h2>Java 26.4</h2>
+<p>ViaVersion does not support Java 26.4 yet, so the BetterPMMP bridge translates it itself: the new 26.4 login, the new registries and full-resolution biomes. As soon as ViaVersion supports 26.4 itself, the bridge leaves it to ViaVersion.</p>
+<div class="note warn"><p>Not yet available on Java 26.4: command tab completion, extra explosion particles and statistics.</p></div>
+<h2>Troubleshooting</h2>
+<ul>
+<li><b>&quot;Network protocol error&quot; on the client:</b> the client writes a report to <code>.minecraft/debug</code> (button &quot;Open report directory&quot;). It names the packet that failed; please include it in a bug report.</li>
+<li><b>Connection closes at once:</b> see <code>java-bridge/proxy.log</code>. Set <code>all-java-versions: false</code> for a test so errors are written there.</li>
+</ul>
 </div><div data-lang-block="de"><h1>Java-Spieler</h1>
 <p class="intro">BetterPMMP hat eine eingebaute Bridge für Minecraft: Java Edition, auf Basis von <a href="https://github.com/ViaVersion/ViaProxy">ViaProxy</a> und ViaBedrock. Java- und Bedrock-Spieler spielen gleichzeitig in derselben Welt. Java 1.7.2 bis zur neuesten Version 26.4 kann joinen; Bedrock-Spieler nutzen 1.26.70 (1.26.60 und 1.26.50 gehen auch).</p>
 <h2>So funktioniert es</h2>
@@ -88,10 +99,21 @@
   resource-pack-port: 25566  # Resource-Packs für Java, 0 = aus
   public-address: &quot;&quot;         # leer = öffentliche IP automatisch
   chat-forms: false          # true = Formulare als Chat-Menü
-  real-light: true           # echtes Licht schicken (gut für Shader)</code></pre>
+  real-light: true           # echtes Licht schicken (gut für Shader)
+  viaproxy-channel: &quot;dev&quot;    # dev = neuester ViaProxy-Build (nötig für neue Minecraft-Versionen)
+  viaproxy-build: &quot;974&quot;      # getesteter Build, &quot;latest&quot; = immer der neueste
+  all-java-versions: true    # kleine Übersetzungsfehler alter Versionen kicken den Spieler nicht</code></pre>
+<p>ViaProxy aktualisiert sich bei jedem Start selbst. Ältere Builds als der, den das Bridge-Plugin braucht, werden nie benutzt.</p>
 <h2>Was Java-Spieler können</h2>
-<p>Bauen, Kämpfen, Craften, Öfen, Braustände, Trichter, Truhen, Spender und Werfer, Loren und Boote mit Truhe, Schmiedetisch, Amboss, Schleifstein, Kartentisch und Zaubertisch, Feuerwerk und gefärbte Rüstung. Namen über Mobs und Hologramme werden angezeigt, Formulare öffnen sich als Fenster oder als Chat-Menü.</p>
-<div class="note warn"><p>Für Java-Spieler noch nicht verfügbar: Steinsäge, Webstuhl, Crafter, Leuchtfeuer und Handel mit Dorfbewohnern.</p></div>
+<p>Bauen, Kämpfen, Craften, Öfen, Braustände, Trichter, Truhen, Spender und Werfer, Loren und Boote mit Truhe, Schmiedetisch, Amboss, Schleifstein, Kartentisch und Zaubertisch, Feuerwerk und gefärbte Rüstung. Steinsäge, Webstuhl, Crafter, Leuchtfeuer und Handel mit Dorfbewohnern gehen auch. Namen über Mobs und Hologramme werden angezeigt, Formulare öffnen sich als Fenster oder als Chat-Menü.</p>
+<h2>Java 26.4</h2>
+<p>ViaVersion kann Java 26.4 noch nicht, deshalb übersetzt die BetterPMMP-Bridge es selbst: den neuen 26.4-Login, die neuen Registries und die Biome in voller Auflösung. Sobald ViaVersion 26.4 selbst kann, überlässt die Bridge es ViaVersion.</p>
+<div class="note warn"><p>Unter Java 26.4 noch nicht verfügbar: Tab-Vervollständigung bei Befehlen, Zusatzpartikel bei Explosionen und Statistiken.</p></div>
+<h2>Fehlersuche</h2>
+<ul>
+<li><b>„Fehler im Netzwerkprotokoll“ im Client:</b> Der Client schreibt einen Bericht nach <code>.minecraft/debug</code> (Knopf „Berichtsverzeichnis öffnen“). Darin steht das fehlerhafte Paket, bitte bei Fehlermeldungen mitschicken.</li>
+<li><b>Verbindung bricht sofort ab:</b> In <code>java-bridge/proxy.log</code> nachsehen. Für einen Test <code>all-java-versions: false</code> setzen, dann stehen Fehler dort drin.</li>
+</ul>
 </div><div class="pager"><a href="configuration.html"><small><span data-lang-block="en">Previous</span><span data-lang-block="de">Zurück</span></small><span data-lang-block="en">Configuration</span><span data-lang-block="de">Konfiguration</span></a><a class="next" href="custom-content.html"><small><span data-lang-block="en">Next</span><span data-lang-block="de">Weiter</span></small><span data-lang-block="en">Custom content</span><span data-lang-block="de">Eigene Inhalte</span></a></div></article></main>
 <footer><div class="wrap cols">
   <div><b style="color:var(--text)">BetterPMMP</b> © Leon Development<br>
