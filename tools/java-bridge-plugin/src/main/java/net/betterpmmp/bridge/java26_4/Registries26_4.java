@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * Registry content the 26.4 client needs that a 26.3 server does not send: the new registries "block_sound_set"
- * and "dispense_behavior", the 26.4 block transformers, and new jukebox songs and sulfur cube archetypes.
+ * and "dispense_behavior", the 26.4 block transformers, and the new jukebox song.
  * The entries are the vanilla 26.4 data (resources/betterpmmp/java26_4_registries.json), sent with their data.
  */
 final class Registries26_4 {
