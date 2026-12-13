@@ -96,7 +96,7 @@ java-bridge:
   java-path: "java"                 # eigenes Java, sonst wird es geladen
   auto-download: true               # Java und ViaProxy automatisch laden
   viaproxy-channel: "dev"           # dev = neuester Build (nötig für neue Bedrock-Versionen), stable = nur Releases
-  viaproxy-build: "974"             # getesteter Dev-Build (passt zum BetterPMMP-Bridge-Plugin), "latest" = immer der neueste
+  viaproxy-build: "974"             # getesteter Dev-Build (passt zu BetterViaBedrock), "latest" = immer der neueste
   online-mode: true                 # nur echte (gekaufte) Java-Konten
   name-prefix: "J_"                 # Namen von Java-Spielern, z. B. J_Steve
   target-version: "Bedrock 1.26.60" # Bedrock-Version für ViaProxy
@@ -108,3 +108,5 @@ java-bridge:
   build-log: true                   # schreibt jeden Java-Klick beim Bauen ins Log (Fehlersuche), false = aus
   fast-build-fix: true              # false = gesetzte Blöcke wie im Original-ViaBedrock bestätigen (falls schnelles Bauen Probleme macht)
   all-java-versions: true           # Java 1.7.2 bis neueste: kleine Übersetzungsfehler alter Versionen kicken den Spieler nicht
+  tab-branding: true                # Tab-Liste der Java-Spieler: "Java via BetterViaBedrock" und GitHub-Link, false = aus
+  console: true                     # Ausgaben von BetterViaBedrock (ViaProxy) in der Server-Konsole zeigen, false = nur java-bridge/proxy.log

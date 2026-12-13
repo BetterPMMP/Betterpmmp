@@ -1,6 +1,6 @@
 /*
- * BetterPMMP-Bridge - ViaProxy plugin for BetterPMMP's Java bridge.
- * GPL-3.0-or-later (extends ViaProxy/ViaBedrock, which are GPL-3.0).
+ * BetterViaBedrock - BetterPMMP's Java bridge, a plugin for ViaProxy.
+ * GPL-3.0-or-later. Powered by ViaProxy, ViaVersion and ViaBedrock (GPL-3.0); their licences and credits apply.
  */
 package net.betterpmmp.bridge.java26_4;
 

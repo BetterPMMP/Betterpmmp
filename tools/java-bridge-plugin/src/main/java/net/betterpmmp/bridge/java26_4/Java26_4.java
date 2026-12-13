@@ -1,6 +1,6 @@
 /*
- * BetterPMMP-Bridge - ViaProxy plugin for BetterPMMP's Java bridge.
- * GPL-3.0-or-later (extends ViaProxy/ViaBedrock, which are GPL-3.0).
+ * BetterViaBedrock - BetterPMMP's Java bridge, a plugin for ViaProxy.
+ * GPL-3.0-or-later. Powered by ViaProxy, ViaVersion and ViaBedrock (GPL-3.0); their licences and credits apply.
  */
 package net.betterpmmp.bridge.java26_4;
 
@@ -30,7 +30,7 @@ public final class Java26_4 {
 
     public static final int PROTOCOL = 778;
     private static final String HOOK = "betterpmmp-login-26_4";
-    private static final Logger LOGGER = Logger.getLogger("BetterPMMP-Bridge");
+    private static final Logger LOGGER = Logger.getLogger("BetterViaBedrock");
     private static boolean active;
 
     private Java26_4() {
@@ -38,7 +38,7 @@ public final class Java26_4 {
 
     public static void init() {
         if (ProtocolVersion.isRegistered(PROTOCOL)) {
-            LOGGER.info("[BetterPMMP-Bridge] ViaVersion supports Java 26.4 itself");
+            LOGGER.info("[BetterViaBedrock] ViaVersion supports Java 26.4 itself");
             return;
         }
         final ProtocolVersion version = ProtocolVersion.register(PROTOCOL, "26.4");
@@ -46,10 +46,10 @@ public final class Java26_4 {
         ViaProxy.EVENT_MANAGER.registerRunnable(() -> {
             try {
                 Via.getManager().getProtocolManager().registerProtocol(new Protocol26_3To26_4(), version, ProtocolVersion.v26_3);
-                LOGGER.info("[BetterPMMP-Bridge] Java 26.4 (protocol 778) enabled");
+                LOGGER.info("[BetterViaBedrock] Java 26.4 (protocol 778) enabled");
             } catch (Throwable e) {
                 active = false;
-                LOGGER.log(Level.WARNING, "[BetterPMMP-Bridge] Java 26.4 support could not be enabled", e);
+                LOGGER.log(Level.WARNING, "[BetterViaBedrock] Java 26.4 support could not be enabled", e);
             }
         }, ViaProxyLoadedEvent.class);
         // ViaProxy puts ViaVersion in front of its own code ("via-codec"), which turns the 26.4 client into a
@@ -69,7 +69,7 @@ public final class Java26_4 {
                             final int protocol = Types.VAR_INT.readPrimitive(buf);
                             buf.readerIndex(start);
                             if (id == 0 && protocol == PROTOCOL) {
-                                LOGGER.info("[BetterPMMP-Bridge] [26.4 " + ctx.channel().remoteAddress() + "] Java 26.4 client connected");
+                                LOGGER.info("[BetterViaBedrock] [26.4 " + ctx.channel().remoteAddress() + "] Java 26.4 client connected");
                                 ctx.pipeline().replace(this, HOOK, new Login26_4.RawHook());
                                 ctx.fireChannelRead(msg);
                                 return;

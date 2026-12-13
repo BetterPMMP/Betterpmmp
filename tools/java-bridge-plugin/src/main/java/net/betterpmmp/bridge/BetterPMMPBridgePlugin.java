@@ -1,6 +1,6 @@
 /*
- * BetterPMMP-Bridge - ViaProxy plugin for BetterPMMP's Java bridge.
- * GPL-3.0-or-later (extends ViaProxy/ViaBedrock, which are GPL-3.0).
+ * BetterViaBedrock - BetterPMMP's Java bridge, a plugin for ViaProxy.
+ * GPL-3.0-or-later. Powered by ViaProxy, ViaVersion and ViaBedrock (GPL-3.0); their licences and credits apply.
  */
 package net.betterpmmp.bridge;
 
@@ -79,6 +79,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
     @Override
     public void onEnable() {
         net.betterpmmp.bridge.java26_4.Java26_4.init();
+        Branding.init();
         ViaProxy.EVENT_MANAGER.registerRunnable(this::scheduleInstall, ViaProxyLoadedEvent.class);
     }
 
@@ -90,7 +91,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
         } else {
             future.whenComplete((result, error) -> {
                 if (error != null) {
-                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] ViaBedrock failed to load", error);
+                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] ViaBedrock failed to load", error);
                     return;
                 }
                 this.install();
@@ -109,9 +110,10 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
     private void install() {
         final BedrockProtocol protocol = Via.getManager().getProtocolManager().getProtocol(BedrockProtocol.class);
         if (protocol == null) {
-            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] ViaBedrock protocol not found");
+            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] ViaBedrock protocol not found");
             return;
         }
+        Branding.installTabList(protocol);
 
         protocol.replaceClientbound(ClientboundBedrockPackets.SCRIPT_MESSAGE, wrapper -> {
             wrapper.cancel();
@@ -151,7 +153,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 try {
                     BridgeLight.handle(wrapper.user(), value);
                 } catch (final Exception e) {
-                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] bad light data", e);
+                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] bad light data", e);
                 }
                 return;
             }
@@ -501,7 +503,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                     }
                 }
             } catch (final Throwable t) {
-                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] creative item could not be translated", t);
+                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] creative item could not be translated", t);
                 return;
             }
             final int meta = 0;
@@ -597,7 +599,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
         BridgePlacementAcks.install(protocol);
         BridgeEntityGuard.install(protocol);
 
-        ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterPMMP-Bridge] chest menus and inventory clicks enabled");
+        ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterViaBedrock] chest menus and inventory clicks enabled");
     }
 
 }

@@ -76,7 +76,7 @@ final class JavaPacketFixer{
 
 	/**
 	 * ViaBedrock does not translate entity name tags, so Java shows no floating text at all (holograms, mob
-	 * names). Single-line names are set on the Java entity by the BetterPMMP-Bridge plugin ("entity_name"),
+	 * names). Single-line names are set on the Java entity by the BetterViaBedrock plugin ("entity_name"),
 	 * multi-line ones - and names of 3D NPCs, whose Java stand-in cannot show a name - by carrier armor stands.
 	 */
 	private function applyName(int $runtimeId, string $name, bool $visible, bool $forceCarriers) : void{

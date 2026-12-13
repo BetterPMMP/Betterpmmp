@@ -11,6 +11,7 @@ namespace pocketmine\network;
 
 use pocketmine\BetterPMMPConfig;
 use pocketmine\Server;
+use pocketmine\utils\TextFormat;
 use pocketmine\utils\Internet;
 use Symfony\Component\Filesystem\Path;
 use function array_search;
@@ -70,9 +71,15 @@ final class JavaBridge{
 
 	private const RELEASES_URL = "https://api.github.com/repos/ViaVersion/ViaProxy/releases/latest";
 	private const CI_JOB = "https://ci.viaversion.com/job/ViaProxy/";
-	/** ViaProxy dev build the BetterPMMP-Bridge plugin was tested with ("viaproxy-build: latest" uses the newest one) */
+	/** ViaProxy dev build the BetterViaBedrock plugin was tested with ("viaproxy-build: latest" uses the newest one) */
 	public const TESTED_BUILD = 974;
-	private const PLUGIN = "BetterPMMP-Bridge.jar";
+	private const PLUGIN = "BetterViaBedrock.jar";
+	/** BetterViaBedrock: BetterPMMP's Java bridge (the plugin in resources/java-bridge, powered by ViaProxy/ViaVersion/ViaBedrock) */
+	public const BRIDGE_NAME = "BetterViaBedrock";
+	public const BRIDGE_VERSION = "2.0.0";
+	public const BRIDGE_JAVA_VERSIONS = "1.7.2 - 26.4";
+	/** Name of the plugin jar before it became BetterViaBedrock (removed so it is not loaded twice) */
+	private const LEGACY_PLUGIN = "BetterPMMP-Bridge.jar";
 	private const JRE_URL = "https://api.adoptium.net/v3/binary/latest/21/ga/linux/%s/jre/hotspot/normal/eclipse";
 	private const JAR = "ViaProxy.jar";
 	private const MAX_RESTARTS = 5;
@@ -85,6 +92,9 @@ final class JavaBridge{
 	private static array $command = [];
 	private static string $dir = "";
 	private static int $logOffset = 0;
+	/** How far proxy.log was copied into the server console */
+	private static int $mirrorOffset = 0;
+	private static ?\Logger $logger = null;
 	private static bool $mismatchReported = false;
 	private static int $versionChecks = 0;
 
@@ -125,7 +135,7 @@ final class JavaBridge{
 		}
 		self::$mismatchReported = true;
 		$needed = \pocketmine\network\mcpe\protocol\ProtocolInfo::CURRENT_PROTOCOL;
-		Server::getInstance()->getLogger()->warning("[Java-Bridge] ViaProxy spricht Bedrock-Protokoll $protocol, BetterPMMP braucht $needed (" . \pocketmine\network\mcpe\protocol\ProtocolInfo::MINECRAFT_VERSION_NETWORK . "). " .
+		Server::getInstance()->getLogger()->warning("[BetterViaBedrock] ViaProxy spricht Bedrock-Protokoll $protocol, BetterPMMP braucht $needed (" . \pocketmine\network\mcpe\protocol\ProtocolInfo::MINECRAFT_VERSION_NETWORK . "). " .
 			"Java-Spieler sehen \"Outdated client\". BetterPMMP sucht beim nächsten Start ein neueres ViaProxy (viaproxy-channel: dev).");
 	}
 
@@ -136,7 +146,7 @@ final class JavaBridge{
 		$logger = $server->getLogger();
 		self::$dir = Path::join($server->getDataPath(), "java-bridge");
 		if(!is_dir(self::$dir) && !@mkdir(self::$dir, 0777, true)){
-			$logger->error("[Java-Bridge] Ordner " . self::$dir . " kann nicht erstellt werden");
+			$logger->error("[BetterViaBedrock] Ordner " . self::$dir . " kann nicht erstellt werden");
 			return;
 		}
 		$java = self::findJava($server);
@@ -155,6 +165,7 @@ final class JavaBridge{
 			$java,
 			"-Xmx" . BetterPMMPConfig::string("java-bridge", "memory", "512M"),
 			"-Dbetterpmmp.fastBuildFix=" . (BetterPMMPConfig::flag("java-bridge", "fast-build-fix", true) ? "true" : "false"),
+			"-Dbetterviabedrock.tabList=" . (BetterPMMPConfig::flag("java-bridge", "tab-branding", true) ? "true" : "false"),
 			"-jar", $jar, "cli",
 			"--bind-address", "0.0.0.0:" . $port,
 			"--target-address", "127.0.0.1:" . $server->getPort(),
@@ -168,13 +179,13 @@ final class JavaBridge{
 			array_push(self::$command, "--ignore-protocol-translation-errors", "true", "--suppress-client-protocol-errors", "true");
 		}
 		if(!self::launch()){
-			$logger->error("[Java-Bridge] ViaProxy konnte nicht gestartet werden");
+			$logger->error("[BetterViaBedrock] ViaProxy konnte nicht gestartet werden");
 			return;
 		}
 		self::$active = true;
-		$logger->info("[Java-Bridge] Java-Spieler (Java 1.7.2 bis neueste Version) können jetzt joinen: Port $port (Log: java-bridge/proxy.log)");
+		$logger->info("[BetterViaBedrock] BetterViaBedrock läuft: Java-Spieler (Java 1.7.2 bis 26.4) können jetzt joinen, Port $port (Log: java-bridge/proxy.log)");
 		if(!$online){
-			$logger->warning("[Java-Bridge] online-mode ist aus: Java-Spieler können jeden Namen benutzen.");
+			$logger->warning("[BetterViaBedrock] online-mode ist aus: Java-Spieler können jeden Namen benutzen.");
 		}
 	}
 
@@ -182,6 +193,7 @@ final class JavaBridge{
 		$log = Path::join(self::$dir, "proxy.log");
 		clearstatcache();
 		self::$logOffset = file_exists($log) ? (int) filesize($log) : 0;
+		self::$mirrorOffset = self::$logOffset;
 		$out = @fopen($log, "ab");
 		if($out === false){
 			return false;
@@ -193,6 +205,68 @@ final class JavaBridge{
 		}
 		self::$process = $process;
 		return true;
+	}
+
+	/** Whether the bridge runs, and which ViaProxy build it uses (for /version). */
+	public static function status() : array{
+		$info = self::$dir === "" ? null : json_decode((string) @file_get_contents(Path::join(self::$dir, "viaproxy.json")), true);
+		return [
+			"running" => self::$active && self::$process !== null,
+			"viaproxy" => is_array($info) && is_string($info["label"] ?? null) ? $info["label"] : null,
+		];
+	}
+
+	/**
+	 * Copies new lines of java-bridge/proxy.log into the server console, so BetterPMMP and BetterViaBedrock share
+	 * one console (called every second; betterpmmp.yml java-bridge.console). Stack traces stay in proxy.log only.
+	 */
+	public static function mirrorConsole(Server $server) : void{
+		if(self::$process === null || self::$dir === "" || !BetterPMMPConfig::flag("java-bridge", "console", true)){
+			return;
+		}
+		$file = Path::join(self::$dir, "proxy.log");
+		clearstatcache(false, $file);
+		$size = @filesize($file);
+		if($size === false || $size <= self::$mirrorOffset){
+			if($size !== false && $size < self::$mirrorOffset){
+				self::$mirrorOffset = 0; //log was replaced
+			}
+			return;
+		}
+		$data = @file_get_contents($file, false, null, self::$mirrorOffset, min($size - self::$mirrorOffset, 65536));
+		if(!is_string($data) || $data === ""){
+			return;
+		}
+		$end = strrpos($data, "\n");
+		if($end === false){
+			if(strlen($data) < 65536){
+				return; //wait for the end of the line
+			}
+			$end = strlen($data) - 1;
+		}
+		self::$mirrorOffset += $end + 1;
+		$logger = $server->getLogger();
+		$shown = 0;
+		foreach(explode("\n", substr($data, 0, $end)) as $line){
+			$line = rtrim((string) preg_replace('/\x1b\[[0-9;]*m/', '', $line));
+			if($line === "" || preg_match('/^\s+(at |\.\.\. \d+ more)/', $line) === 1 || preg_match('/^[A-Z][a-z]{2}\.? \d{1,2}, \d{4} /', $line) === 1){
+				continue; //stack trace lines, java.util.logging date lines
+			}
+			if(++$shown > 40){
+				$logger->info("[" . self::BRIDGE_NAME . "] ... (mehr in java-bridge/proxy.log)");
+				break;
+			}
+			$level = "info";
+			if(preg_match('/^\[\d\d:\d\d:\d\d\] \[[^\]]*\/(INFO|WARN|ERROR|DEBUG)\] (?:\(([^)]*)\) )?(.*)$/', $line, $m) === 1){
+				$level = match($m[1]){ "WARN" => "warning", "ERROR" => "error", "DEBUG" => "debug", default => "info" };
+				$line = ($m[2] !== "" ? "(" . $m[2] . ") " : "") . $m[3];
+			}elseif(preg_match('/^(INFORMATION|INFO|WARNUNG|WARNING|SCHWERWIEGEND|SEVERE): (.*)$/', $line, $m) === 1){
+				$level = match($m[1]){ "WARNUNG", "WARNING" => "warning", "SCHWERWIEGEND", "SEVERE" => "error", default => "info" };
+				$line = $m[2];
+			}
+			$line = str_replace("[BetterViaBedrock] ", "", $line);
+			$logger->$level("[" . self::BRIDGE_NAME . "] " . TextFormat::clean($line));
+		}
 	}
 
 	/** Restarts ViaProxy if it stopped (called every 10 seconds from the server tick). */
@@ -215,10 +289,10 @@ final class JavaBridge{
 		self::$process = null;
 		if(++self::$restarts > self::MAX_RESTARTS){
 			self::$active = false;
-			$server->getLogger()->error("[Java-Bridge] ViaProxy stürzt immer wieder ab (Exit-Code " . $status["exitcode"] . "), siehe java-bridge/proxy.log");
+			$server->getLogger()->error("[BetterViaBedrock] ViaProxy stürzt immer wieder ab (Exit-Code " . $status["exitcode"] . "), siehe java-bridge/proxy.log");
 			return;
 		}
-		$server->getLogger()->warning("[Java-Bridge] ViaProxy wurde beendet (Exit-Code " . $status["exitcode"] . "), starte neu...");
+		$server->getLogger()->warning("[BetterViaBedrock] ViaProxy wurde beendet (Exit-Code " . $status["exitcode"] . "), starte neu...");
 		if(!self::launch()){
 			self::$active = false;
 		}
@@ -260,7 +334,7 @@ final class JavaBridge{
 			return false;
 		}
 		self::$command[$index + 1] = $version;
-		$logger->info("[Java-Bridge] ViaProxy nutzt jetzt \"$version\", starte neu...");
+		$logger->info("[BetterViaBedrock] ViaProxy nutzt jetzt \"$version\", starte neu...");
 		$process = self::$process;
 		self::$process = null;
 		if($process !== null){
@@ -286,11 +360,11 @@ final class JavaBridge{
 			}
 		}
 		if(!BetterPMMPConfig::flag("java-bridge", "auto-download", true)){
-			$logger->error("[Java-Bridge] Java 17 oder neuer fehlt. Installieren oder java-path in betterpmmp.yml setzen.");
+			$logger->error("[BetterViaBedrock] Java 17 oder neuer fehlt. Installieren oder java-path in betterpmmp.yml setzen.");
 			return null;
 		}
 		if(PHP_OS_FAMILY !== "Linux"){
-			$logger->error("[Java-Bridge] Java 17 oder neuer fehlt und kann nur unter Linux automatisch geladen werden. Bitte Java installieren.");
+			$logger->error("[BetterViaBedrock] Java 17 oder neuer fehlt und kann nur unter Linux automatisch geladen werden. Bitte Java installieren.");
 			return null;
 		}
 		$arch = strtolower(php_uname("m"));
@@ -300,20 +374,20 @@ final class JavaBridge{
 			default => null,
 		};
 		if($arch === null){
-			$logger->error("[Java-Bridge] Java fehlt und für diese CPU gibt es keinen automatischen Download. Bitte Java 17+ installieren.");
+			$logger->error("[BetterViaBedrock] Java fehlt und für diese CPU gibt es keinen automatischen Download. Bitte Java 17+ installieren.");
 			return null;
 		}
-		$logger->info("[Java-Bridge] Java nicht gefunden, lade Java 21 (Eclipse Temurin) herunter...");
+		$logger->info("[BetterViaBedrock] Java nicht gefunden, lade Java 21 (Eclipse Temurin) herunter...");
 		$archive = Path::join(self::$dir, "jre.tar.gz");
 		$result = Internet::getURL(sprintf(self::JRE_URL, $arch), 300, ["User-Agent: BetterPMMP"], $err);
 		if($result === null || $result->getCode() !== 200 || strlen($result->getBody()) < 1_000_000 || @file_put_contents($archive, $result->getBody()) === false){
-			$logger->error("[Java-Bridge] Java-Download fehlgeschlagen" . (is_string($err) && $err !== "" ? ": $err" : "") . ". Bitte Java 17+ installieren.");
+			$logger->error("[BetterViaBedrock] Java-Download fehlgeschlagen" . (is_string($err) && $err !== "" ? ": $err" : "") . ". Bitte Java 17+ installieren.");
 			return null;
 		}
 		try{
 			(new \PharData($archive))->extractTo(Path::join(self::$dir, "jre"), null, true);
 		}catch(\Throwable $e){
-			$logger->error("[Java-Bridge] Java konnte nicht entpackt werden: " . $e->getMessage());
+			$logger->error("[BetterViaBedrock] Java konnte nicht entpackt werden: " . $e->getMessage());
 			return null;
 		}finally{
 			@unlink($archive);
@@ -321,7 +395,7 @@ final class JavaBridge{
 		}
 		$java = self::bundledJava();
 		if($java === null){
-			$logger->error("[Java-Bridge] Entpacktes Java nicht gefunden");
+			$logger->error("[BetterViaBedrock] Entpacktes Java nicht gefunden");
 			return null;
 		}
 		@chmod($java, 0755);
@@ -329,10 +403,10 @@ final class JavaBridge{
 			@chmod($helper, 0755);
 		}
 		if(self::javaVersion($java) === null){
-			$logger->error("[Java-Bridge] Heruntergeladenes Java startet nicht");
+			$logger->error("[BetterViaBedrock] Heruntergeladenes Java startet nicht");
 			return null;
 		}
-		$logger->info("[Java-Bridge] Java 21 bereit");
+		$logger->info("[BetterViaBedrock] Java 21 bereit");
 		return $java;
 	}
 
@@ -366,7 +440,7 @@ final class JavaBridge{
 		$exists = file_exists($jar);
 		if(!BetterPMMPConfig::flag("java-bridge", "auto-download", true)){
 			if(!$exists){
-				$logger->error("[Java-Bridge] $jar fehlt. ViaProxy.jar herunterladen und dort ablegen (oder auto-download: true).");
+				$logger->error("[BetterViaBedrock] $jar fehlt. ViaProxy.jar herunterladen und dort ablegen (oder auto-download: true).");
 			}
 			return $exists;
 		}
@@ -378,54 +452,58 @@ final class JavaBridge{
 		$candidate = $channel === "stable" ? self::latestRelease() : (self::latestDevBuild() ?? self::latestRelease());
 		if($candidate === null){
 			if($exists){
-				$logger->warning("[Java-Bridge] Keine Verbindung zum ViaProxy-Download, nutze vorhandene ViaProxy.jar");
+				$logger->warning("[BetterViaBedrock] Keine Verbindung zum ViaProxy-Download, nutze vorhandene ViaProxy.jar");
 				return true;
 			}
-			$logger->error("[Java-Bridge] ViaProxy konnte nicht gefunden werden. ViaProxy.jar selbst in java-bridge/ ablegen.");
+			$logger->error("[BetterViaBedrock] ViaProxy konnte nicht gefunden werden. ViaProxy.jar selbst in java-bridge/ ablegen.");
 			return false;
 		}
 		[$id, $url, $label] = $candidate;
 		if($exists && $installed === $id){
 			return true;
 		}
-		$logger->info("[Java-Bridge] Lade $label herunter...");
+		$logger->info("[BetterViaBedrock] Lade $label herunter...");
 		$result = Internet::getURL($url, 180, ["User-Agent: BetterPMMP"], $err);
 		if($result === null || $result->getCode() !== 200 || strlen($result->getBody()) < 100_000 || substr($result->getBody(), 0, 2) !== "PK"){
-			$logger->error("[Java-Bridge] Download von $label fehlgeschlagen" . (is_string($err) && $err !== "" ? ": $err" : ""));
+			$logger->error("[BetterViaBedrock] Download von $label fehlgeschlagen" . (is_string($err) && $err !== "" ? ": $err" : ""));
 			return $exists;
 		}
 		$tmp = $jar . ".new";
 		if(@file_put_contents($tmp, $result->getBody()) === false || !@rename($tmp, $jar)){
 			@unlink($tmp);
-			$logger->error("[Java-Bridge] $jar kann nicht gespeichert werden");
+			$logger->error("[BetterViaBedrock] $jar kann nicht gespeichert werden");
 			return $exists;
 		}
 		@file_put_contents($infoFile, json_encode(["id" => $id, "label" => $label]));
-		$logger->info("[Java-Bridge] $label installiert (" . (int) (strlen($result->getBody()) / 1024) . " KB)");
+		$logger->info("[BetterViaBedrock] $label installiert (" . (int) (strlen($result->getBody()) / 1024) . " KB)");
 		return true;
 	}
 
 	/**
-	 * Puts the BetterPMMP-Bridge plugin (shipped with BetterPMMP) into java-bridge/plugins/. It adds what
+	 * Puts the BetterViaBedrock plugin (shipped with BetterPMMP) into java-bridge/plugins/. It adds what
 	 * ViaBedrock is missing: chest menus of every size and inventory clicks (performed by BetterPMMP).
 	 */
 	private static function installPlugin(\Logger $logger) : void{
 		$source = Path::join(\pocketmine\RESOURCE_PATH, "java-bridge", self::PLUGIN);
 		$data = @file_get_contents($source);
 		if($data === false){
-			$logger->warning("[Java-Bridge] " . self::PLUGIN . " fehlt in BetterPMMP, Kisten-Menüs und Inventar-Klicks gehen für Java-Spieler nicht");
+			$logger->warning("[BetterViaBedrock] " . self::PLUGIN . " fehlt in BetterPMMP, Kisten-Menüs und Inventar-Klicks gehen für Java-Spieler nicht");
 			return;
 		}
 		$dir = Path::join(self::$dir, "plugins");
 		$target = Path::join($dir, self::PLUGIN);
+		$legacy = Path::join($dir, self::LEGACY_PLUGIN);
+		if(file_exists($legacy)){
+			@unlink($legacy);
+		}
 		if(file_exists($target) && @file_get_contents($target) === $data){
 			return;
 		}
 		if((!is_dir($dir) && !@mkdir($dir, 0777, true)) || @file_put_contents($target, $data) === false){
-			$logger->warning("[Java-Bridge] " . self::PLUGIN . " konnte nicht nach $dir kopiert werden");
+			$logger->warning("[BetterViaBedrock] " . self::PLUGIN . " konnte nicht nach $dir kopiert werden");
 			return;
 		}
-		$logger->info("[Java-Bridge] " . self::PLUGIN . " installiert (Kisten-Menüs und Inventar für Java-Spieler)");
+		$logger->info("[BetterViaBedrock] " . self::PLUGIN . " installiert (BetterViaBedrock: Java 26.4, Kisten-Menüs, Inventar und Handel für Java-Spieler, powered by ViaProxy, ViaVersion und ViaBedrock)");
 	}
 
 	/**
@@ -444,7 +522,7 @@ final class JavaBridge{
 			$address = is_string($ip) ? $ip : "";
 		}
 		if($address === ""){
-			$logger->warning("[Java-Bridge] Öffentliche Adresse unbekannt, Texture-Packs für Java aus. Bitte java-bridge.public-address in betterpmmp.yml setzen.");
+			$logger->warning("[BetterViaBedrock] Öffentliche Adresse unbekannt, Texture-Packs für Java aus. Bitte java-bridge.public-address in betterpmmp.yml setzen.");
 			return;
 		}
 		$file = Path::join(self::$dir, "viabedrock.yml");
@@ -464,16 +542,16 @@ final class JavaBridge{
 			}
 		}
 		if(@file_put_contents($file, $yaml) === false){
-			$logger->warning("[Java-Bridge] $file kann nicht geschrieben werden");
+			$logger->warning("[BetterViaBedrock] $file kann nicht geschrieben werden");
 			return;
 		}
-		$logger->info("[Java-Bridge] Texture-Packs für Java: http://$address:$port/ (Port $port TCP freigeben)");
+		$logger->info("[BetterViaBedrock] Texture-Packs für Java: http://$address:$port/ (Port $port TCP freigeben)");
 	}
 
 	/** @return array{string, string, string}|null [id, download url, label] of the ViaProxy dev build to use */
 	private static function latestDevBuild() : ?array{
 		$wanted = strtolower(BetterPMMPConfig::string("java-bridge", "viaproxy-build", (string) self::TESTED_BUILD));
-		//a build older than the one the bundled BetterPMMP-Bridge plugin was built against breaks it (Java 26.4 login)
+		//a build older than the one the bundled BetterViaBedrock plugin was built against breaks it (Java 26.4 login)
 		$builds = $wanted === "latest" ? ["lastSuccessfulBuild"] : [(string) max((int) $wanted, self::TESTED_BUILD), "lastSuccessfulBuild"];
 		foreach($builds as $build){
 			$found = self::devBuild(self::CI_JOB . $build . "/");
