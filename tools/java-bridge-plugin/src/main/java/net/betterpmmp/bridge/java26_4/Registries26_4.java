@@ -1,6 +1,6 @@
 /*
- * BetterPMMP-Bridge - ViaProxy plugin for BetterPMMP's Java bridge.
- * GPL-3.0-or-later (extends ViaProxy/ViaBedrock, which are GPL-3.0).
+ * BetterViaBedrock - BetterPMMP's Java bridge, a plugin for ViaProxy.
+ * GPL-3.0-or-later. Powered by ViaProxy, ViaVersion and ViaBedrock (GPL-3.0); their licences and credits apply.
  */
 package net.betterpmmp.bridge.java26_4;
 
@@ -42,7 +42,7 @@ final class Registries26_4 {
             final Map<String, RegistryEntry[]> result = new LinkedHashMap<>();
             try (InputStream in = Registries26_4.class.getClassLoader().getResourceAsStream("betterpmmp/java26_4_registries.json")) {
                 if (in == null) {
-                    throw new IllegalStateException("betterpmmp/java26_4_registries.json missing in BetterPMMP-Bridge.jar");
+                    throw new IllegalStateException("betterpmmp/java26_4_registries.json missing in BetterViaBedrock.jar");
                 }
                 final JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
                 for (final String registry : json.keySet()) {

@@ -69,6 +69,10 @@ class VersionCommand extends VanillaCommand{
 			$sender->sendMessage($muted . "Minecraft  " . $accent . ProtocolInfo::MINECRAFT_VERSION_NETWORK . TextFormat::RESET . $muted . "  •  Protocol  " . $accent . ProtocolInfo::CURRENT_PROTOCOL . TextFormat::RESET);
 			$sender->sendMessage($muted . "PHP  " . $bright . PHP_VERSION . $muted . "  •  OS  " . $bright . Utils::getOS() . $muted . "  •  JIT  " . $bright . $jitLabel . TextFormat::RESET);
 			$sender->sendMessage($muted . "Build ID  " . $bright . substr(VersionInfo::GIT_HASH(), 0, 8) . TextFormat::RESET);
+			$bridge = \pocketmine\network\JavaBridge::status();
+			$sender->sendMessage(TextFormat::BOLD . $accent . "◆ " . strtoupper(\pocketmine\network\JavaBridge::BRIDGE_NAME) . " ◆" . TextFormat::RESET . $muted . "  Java Edition Bridge");
+			$sender->sendMessage($muted . "Version  " . $versionColor . \pocketmine\network\JavaBridge::BRIDGE_VERSION . TextFormat::RESET . $muted . "  •  Java  " . $accent . \pocketmine\network\JavaBridge::BRIDGE_JAVA_VERSIONS . TextFormat::RESET . $muted . "  •  " . ($bridge["running"] ? TextFormat::GREEN . "läuft" : TextFormat::RED . "aus") . TextFormat::RESET);
+			$sender->sendMessage($muted . "Powered by  " . $bright . ($bridge["viaproxy"] ?? "ViaProxy") . $muted . ", ViaVersion, ViaBedrock (GPL-3.0)" . TextFormat::RESET);
 			$sender->sendMessage($muted . "Based on PocketMine-MP  •  Open source under LGPL-3.0");
 			$sender->sendMessage($muted . "GitHub  " . $accent . VersionInfo::WEBSITE_URL . TextFormat::RESET);
 		}else{

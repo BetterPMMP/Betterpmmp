@@ -34,7 +34,7 @@ final class BridgeEntityGuard {
                     }
                 });
             } catch (final Throwable t) {
-                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] could not guard " + type, t);
+                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] could not guard " + type, t);
             }
         }
     }

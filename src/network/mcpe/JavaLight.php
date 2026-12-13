@@ -25,7 +25,7 @@ use function str_repeat;
  * Bedrock servers send no light, the Bedrock client computes it. The Java bridge (ViaBedrock) therefore gives
  * Java clients full sky light and no block light everywhere - fine without shaders, but shaders build their
  * whole lighting from it (grey, flat, torches do not glow). The server computes real light anyway; this sends it
- * per chunk to the BetterPMMP-Bridge plugin, which turns it into Java light updates.
+ * per chunk to the BetterViaBedrock plugin, which turns it into Java light updates.
  *
  * Message "betterpmmp:light": "chunkX;chunkZ;lowest sub-chunk;base64(per sub-chunk: 2048 bytes sky + 2048 bytes
  * block light, PocketMine layout)". Chunks are sent shortly after the chunk itself and once more a bit later

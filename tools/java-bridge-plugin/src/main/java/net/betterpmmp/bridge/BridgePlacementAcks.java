@@ -63,14 +63,14 @@ final class BridgePlacementAcks {
 
     static void install(final BedrockProtocol protocol) {
         if (!Boolean.parseBoolean(System.getProperty("betterpmmp.fastBuildFix", "true"))) {
-            ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterPMMP-Bridge] fast building fix disabled (java-bridge.fast-build-fix: false)");
+            ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterViaBedrock] fast building fix disabled (java-bridge.fast-build-fix: false)");
             return;
         }
         try {
             final PacketMapping useItemOn = mapping(protocol, "serverboundMappings", ServerboundPackets26_3.USE_ITEM_ON.getId());
             final PacketMapping updateBlock = mapping(protocol, "clientboundMappings", ClientboundBedrockPackets.UPDATE_BLOCK.getId());
             if (useItemOn == null || updateBlock == null || useItemOn.handler() == null || updateBlock.handler() == null) {
-                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] block placement handlers not found, fast building fix disabled");
+                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] block placement handlers not found, fast building fix disabled");
                 return;
             }
             final PacketHandler originalUse = useItemOn.handler();
@@ -108,9 +108,9 @@ final class BridgePlacementAcks {
                     PacketFactory.sendJavaBlockChangedAck(wrapper.user(), sequence);
                 }
             });
-            ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterPMMP-Bridge] fast building fix enabled");
+            ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterViaBedrock] fast building fix enabled");
         } catch (final Throwable t) {
-            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterPMMP-Bridge] could not install the fast building fix", t);
+            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "[BetterViaBedrock] could not install the fast building fix", t);
         }
     }
 
@@ -128,7 +128,7 @@ final class BridgePlacementAcks {
         user.getChannel().eventLoop().schedule(() -> {
             final int timedOut = expire(user, sequence);
             if (timedOut >= 0) {
-                ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterPMMP-Bridge] Bauen: keine Server-Antwort auf Klick bei " + clicked + " innerhalb von " + TIMEOUT_MS + " ms");
+                ViaBedrock.getPlatform().getLogger().log(Level.INFO, "[BetterViaBedrock] Bauen: keine Server-Antwort auf Klick bei " + clicked + " innerhalb von " + TIMEOUT_MS + " ms");
                 try {
                     PacketFactory.sendJavaBlockChangedAck(user, timedOut);
                 } catch (final Throwable ignored) {

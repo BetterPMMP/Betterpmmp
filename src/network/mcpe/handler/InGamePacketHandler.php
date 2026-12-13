@@ -686,7 +686,7 @@ class InGamePacketHandler extends PacketHandler{
 	}
 
 	public function handleScriptMessage(\pocketmine\network\mcpe\protocol\ScriptMessagePacket $packet) : bool{
-		//BetterPMMP: inventory clicks of Java Edition players, forwarded by the BetterPMMP-Bridge ViaProxy plugin
+		//BetterPMMP: inventory clicks of Java Edition players, forwarded by the BetterViaBedrock ViaProxy plugin
 		if($packet->getMessageId() === "betterpmmp:java_click" && \pocketmine\network\JavaBridge::isJavaPlayer($this->player)){
 			\pocketmine\network\mcpe\JavaInventoryClick::handle($this->player, $this->inventoryManager, $packet->getValue());
 		}elseif($packet->getMessageId() === "betterpmmp:java_creative" && \pocketmine\network\JavaBridge::isJavaPlayer($this->player)){

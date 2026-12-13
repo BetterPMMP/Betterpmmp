@@ -1,0 +1,11 @@
+BetterViaBedrock - BetterPMMP's Java Edition bridge
+Copyright (C) BetterPMMP / Leon Development
+Licensed under the GNU General Public License v3.0 or later.
+
+BetterViaBedrock is a plugin for ViaProxy and builds on:
+  - ViaProxy   (https://github.com/ViaVersion/ViaProxy)   GPL-3.0
+  - ViaVersion (https://github.com/ViaVersion/ViaVersion) GPL-3.0
+  - ViaBedrock (https://github.com/RaphiMC/ViaBedrock)     GPL-3.0
+Their copyright notices and licences apply to their code.
+
+Source: https://github.com/BetterPMMP/Betterpmmp (tools/java-bridge-plugin)

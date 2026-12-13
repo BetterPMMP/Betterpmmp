@@ -50,7 +50,7 @@ use function spl_object_id;
 
 /**
  * ViaBedrock (the Bedrock part of ViaProxy) cannot translate inventory clicks
- * yet. The BetterPMMP-Bridge plugin for ViaProxy forwards each Java click
+ * yet. The BetterViaBedrock plugin for ViaProxy forwards each Java click
  * ("window;slot;button;action") instead, and this class performs it the way a
  * vanilla Java server does: pick up, place, split, swap with the hotbar or the
  * off hand, shift-click, drop, collect (double click) and drag. Every click is
@@ -800,7 +800,7 @@ final class JavaInventoryClick{
 
 	/**
 	 * Java shows the crafting result in its own slot, which a Bedrock client computes itself: send it
-	 * (as the "created output" UI slot, picked up by the BetterPMMP-Bridge plugin).
+	 * (as the "created output" UI slot, picked up by the BetterViaBedrock plugin).
 	 */
 	public static function sendCraftingResult(Player $player, InventoryManager $manager, CraftingGrid $grid, int $windowId) : void{
 		$found = self::findRecipe($player, $grid);
