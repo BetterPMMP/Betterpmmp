@@ -3,7 +3,7 @@ package net.betterpmmp.bridge;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 
 import java.util.Base64;
@@ -63,7 +63,7 @@ final class BridgeLight {
                 blockCount++;
             }
         }
-        final PacketWrapper packet = PacketWrapper.create(ClientboundPackets26_3.LIGHT_UPDATE, user);
+        final PacketWrapper packet = PacketWrapper.create(ClientboundPackets26_4.LIGHT_UPDATE, user);
         packet.write(Types.VAR_INT, chunkX);
         packet.write(Types.VAR_INT, chunkZ);
         packet.write(Types.BIT_SET, skyMask);
