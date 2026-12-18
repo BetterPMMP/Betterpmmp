@@ -17,7 +17,7 @@ import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.libs.mcstructs.text.TextComponent;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.api.model.container.Container;
 import net.raphimc.viabedrock.api.model.container.player.HudContainer;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
@@ -65,7 +65,7 @@ public final class BridgeMerchantContainer extends Container {
             }
         }
         this.netIds.clear();
-        final PacketWrapper offers = PacketWrapper.create(ClientboundPackets26_3.MERCHANT_OFFERS, this.user);
+        final PacketWrapper offers = PacketWrapper.create(ClientboundPackets26_4.MERCHANT_OFFERS, this.user);
         offers.write(Types.VAR_INT, (int) this.containerId); // container id
         offers.write(Types.VAR_INT, recipes.size()); // offer count
         for (final CompoundTag recipe : recipes) {
@@ -75,9 +75,9 @@ public final class BridgeMerchantContainer extends Container {
             final Item sell = javaItem(rewriter, (CompoundTag) recipe.get("sell"), -1);
             final int uses = intOf(recipe, "uses", 0);
             final int maxUses = intOf(recipe, "maxUses", 12);
-            offers.write(VersionedTypes.V26_3.itemCost, cost(buyA)); // price 1
-            offers.write(VersionedTypes.V26_3.item, sell); // result
-            offers.write(VersionedTypes.V26_3.optionalItemCost, buyB == null || buyB.isEmpty() ? null : cost(buyB)); // price 2
+            offers.write(VersionedTypes.V26_4.itemCost, cost(buyA)); // price 1
+            offers.write(VersionedTypes.V26_4.item, sell); // result
+            offers.write(VersionedTypes.V26_4.optionalItemCost, buyB == null || buyB.isEmpty() ? null : cost(buyB)); // price 2
             offers.write(Types.BOOLEAN, uses >= maxUses); // out of stock
             offers.write(Types.INT, uses); // uses
             offers.write(Types.INT, maxUses); // max uses

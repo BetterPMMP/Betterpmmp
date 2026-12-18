@@ -13,7 +13,7 @@ import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.libs.mcstructs.text.TextComponent;
 import com.viaversion.viaversion.libs.mcstructs.text.components.TranslationComponent;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.chunk.BedrockBlockEntity;
@@ -100,7 +100,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
     }
 
     private static void sendContainerData(final com.viaversion.viaversion.api.connection.UserConnection user, final byte containerId, final int property, final int value) {
-        final PacketWrapper setData = PacketWrapper.create(ClientboundPackets26_3.CONTAINER_SET_DATA, user);
+        final PacketWrapper setData = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_DATA, user);
         setData.write(Types.VAR_INT, (int) containerId); // container id
         setData.write(Types.SHORT, (short) property); // property
         setData.write(Types.SHORT, (short) Math.max(-1, Math.min(Short.MAX_VALUE, value))); // value (-1: no enchantment hint)
@@ -138,14 +138,14 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 final List<EntityData> data = new ArrayList<>();
                 try {
                     final String text = wrapper.user().get(ResourcePackStorage.class).getTexts().translate(parts[2]);
-                    data.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.CUSTOM_NAME), VersionedTypes.V26_3.entityDataTypes.optionalComponentType, text.isEmpty() ? null : TextUtil.stringToNbt(text)));
-                    data.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.CUSTOM_NAME_VISIBLE), VersionedTypes.V26_3.entityDataTypes.booleanType, !text.isEmpty() && parts[1].equals("1")));
+                    data.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.CUSTOM_NAME), VersionedTypes.V26_4.entityDataTypes.optionalComponentType, text.isEmpty() ? null : TextUtil.stringToNbt(text)));
+                    data.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.CUSTOM_NAME_VISIBLE), VersionedTypes.V26_4.entityDataTypes.booleanType, !text.isEmpty() && parts[1].equals("1")));
                 } catch (RuntimeException e) {
                     return; // this Java entity type has no name fields
                 }
-                final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets26_3.SET_ENTITY_DATA, wrapper.user());
+                final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets26_4.SET_ENTITY_DATA, wrapper.user());
                 setEntityData.write(Types.VAR_INT, entity.javaId()); // entity id
-                setEntityData.write(VersionedTypes.V26_3.entityDataList, data); // entity data
+                setEntityData.write(VersionedTypes.V26_4.entityDataList, data); // entity data
                 setEntityData.send(BedrockProtocol.class);
                 return;
             }
@@ -171,7 +171,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 if (!(entity instanceof PlayerEntity player)) {
                     return;
                 }
-                final PacketWrapper team = PacketWrapper.create(ClientboundPackets26_3.SET_PLAYER_TEAM, wrapper.user());
+                final PacketWrapper team = PacketWrapper.create(ClientboundPackets26_4.SET_PLAYER_TEAM, wrapper.user());
                 team.write(Types.STRING, "vb_" + player.javaId()); // ViaBedrock's team of this player (PlayerEntity.createTeam)
                 team.write(Types.BYTE, (byte) 2); // change parameters
                 team.write(Types.TAG, TextUtil.stringToNbt("vb_" + player.javaId())); // display name
@@ -194,11 +194,11 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 final InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
                 if (windowId == 0) {
                     // inventory screen: slot 0 is the result of the 2x2 grid
-                    final PacketWrapper setSlot = PacketWrapper.create(ClientboundPackets26_3.CONTAINER_SET_SLOT, wrapper.user());
+                    final PacketWrapper setSlot = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_SLOT, wrapper.user());
                     setSlot.write(Types.VAR_INT, 0); // container id
                     setSlot.write(Types.VAR_INT, 0); // revision
                     setSlot.write(Types.SHORT, (short) 0); // slot
-                    setSlot.write(VersionedTypes.V26_3.item, inventoryTracker.getHudContainer().getJavaItem(BridgeWorkbenchContainer.RESULT_SLOT)); // item
+                    setSlot.write(VersionedTypes.V26_4.item, inventoryTracker.getHudContainer().getJavaItem(BridgeWorkbenchContainer.RESULT_SLOT)); // item
                     setSlot.send(BedrockProtocol.class);
                 } else {
                     final Container container = inventoryTracker.getCurrentContainer();
@@ -254,7 +254,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 if (inventoryTracker.getCurrentContainer() instanceof BridgeChestContainer container && (container.containerId() & 0xFF) == windowId) {
                     final String text = wrapper.user().get(ResourcePackStorage.class).getTexts().translate(value.substring(colon + 1));
                     // re-opening a Java screen with the same id only changes its heading
-                    final PacketWrapper openScreen = PacketWrapper.create(ClientboundPackets26_3.OPEN_SCREEN, wrapper.user());
+                    final PacketWrapper openScreen = PacketWrapper.create(ClientboundPackets26_4.OPEN_SCREEN, wrapper.user());
                     openScreen.write(Types.VAR_INT, (int) container.containerId()); // container id
                     openScreen.write(Types.VAR_INT, container.size() / 9 - 1); // type: generic_9x1 ... generic_9x6
                     openScreen.write(Types.TAG, TextUtil.stringToNbt(text)); // title
@@ -373,7 +373,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                     final BridgeSimpleContainer horse = new BridgeSimpleContainer(wrapper.user(), containerId, type, title, position, size);
                     inventoryTracker.setCurrentContainer(horse);
                     wrapper.cancel();
-                    final PacketWrapper mountScreen = PacketWrapper.create(ClientboundPackets26_3.MOUNT_SCREEN_OPEN, wrapper.user());
+                    final PacketWrapper mountScreen = PacketWrapper.create(ClientboundPackets26_4.MOUNT_SCREEN_OPEN, wrapper.user());
                     mountScreen.write(Types.VAR_INT, (int) containerId); // container id
                     mountScreen.write(Types.VAR_INT, (size - 2) / 3); // inventory columns
                     mountScreen.write(Types.INT, mount.javaId()); // entity id
@@ -431,7 +431,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
                 : TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName));
             final BridgeMerchantContainer merchant = new BridgeMerchantContainer(wrapper.user(), containerId, title);
             inventoryTracker.setCurrentContainer(merchant);
-            final PacketWrapper openScreen = PacketWrapper.create(ClientboundPackets26_3.OPEN_SCREEN, wrapper.user());
+            final PacketWrapper openScreen = PacketWrapper.create(ClientboundPackets26_4.OPEN_SCREEN, wrapper.user());
             openScreen.write(Types.VAR_INT, (int) containerId); // container id
             openScreen.write(Types.VAR_INT, javaType); // type: merchant
             openScreen.write(Types.TAG, TextUtil.textComponentToNbt(title)); // title
@@ -491,7 +491,7 @@ public final class BetterPMMPBridgePlugin extends ViaProxyPlugin {
             // ViaBedrock drops creative inventory actions; BetterPMMP sets the slot itself
             wrapper.cancel();
             final short slot = wrapper.read(Types.SHORT);
-            final com.viaversion.viaversion.api.minecraft.item.Item javaItem = wrapper.read(VersionedTypes.V26_3.lengthPrefixedItem);
+            final com.viaversion.viaversion.api.minecraft.item.Item javaItem = wrapper.read(VersionedTypes.V26_4.lengthPrefixedItem);
             String name = "";
             int count = 0;
             try {

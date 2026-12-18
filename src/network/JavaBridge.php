@@ -72,12 +72,12 @@ final class JavaBridge{
 	private const RELEASES_URL = "https://api.github.com/repos/ViaVersion/ViaProxy/releases/latest";
 	private const CI_JOB = "https://ci.viaversion.com/job/ViaProxy/";
 	/** ViaProxy dev build the BetterViaBedrock plugin was tested with ("viaproxy-build: latest" uses the newest one) */
-	public const TESTED_BUILD = 974;
+	public const TESTED_BUILD = 981;
 	private const PLUGIN = "BetterViaBedrock.jar";
 	/** BetterViaBedrock: BetterPMMP's Java bridge (the plugin in resources/java-bridge, powered by ViaProxy/ViaVersion/ViaBedrock) */
 	public const BRIDGE_NAME = "BetterViaBedrock";
-	public const BRIDGE_VERSION = "2.0.0";
-	public const BRIDGE_JAVA_VERSIONS = "1.7.2 - 26.4";
+	public const BRIDGE_VERSION = "2.1.0";
+	public const BRIDGE_JAVA_VERSIONS = "1.7.2 - 26.4.1";
 	/** Name of the plugin jar before it became BetterViaBedrock (removed so it is not loaded twice) */
 	private const LEGACY_PLUGIN = "BetterPMMP-Bridge.jar";
 	private const JRE_URL = "https://api.adoptium.net/v3/binary/latest/21/ga/linux/%s/jre/hotspot/normal/eclipse";
@@ -169,7 +169,7 @@ final class JavaBridge{
 			"-jar", $jar, "cli",
 			"--bind-address", "0.0.0.0:" . $port,
 			"--target-address", "127.0.0.1:" . $server->getPort(),
-			"--target-version", BetterPMMPConfig::string("java-bridge", "target-version", "Bedrock 1.26.60"),
+			"--target-version", BetterPMMPConfig::string("java-bridge", "target-version", "Bedrock 1.26.70"),
 			"--proxy-online-mode", $online ? "true" : "false",
 			"--auth-method", "NONE",
 		];

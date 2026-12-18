@@ -9,7 +9,7 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.packet.State;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFutureListener;
@@ -55,7 +55,7 @@ final class Branding {
                 return;
             }
             user.put(new TabListSent());
-            final PacketWrapper tabList = PacketWrapper.create(ClientboundPackets26_3.TAB_LIST, user);
+            final PacketWrapper tabList = PacketWrapper.create(ClientboundPackets26_4.TAB_LIST, user);
             tabList.write(Types.TAG, TextUtil.stringToNbt("")); // header: left to the server
             tabList.write(Types.TAG, TextUtil.stringToNbt("§7Java via §b" + NAME + " §8· §7" + GITHUB));
             tabList.scheduleSend(BedrockProtocol.class);

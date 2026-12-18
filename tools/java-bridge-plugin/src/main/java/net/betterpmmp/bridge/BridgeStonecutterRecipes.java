@@ -11,8 +11,8 @@ import com.viaversion.viaversion.api.minecraft.HolderSet;
 import com.viaversion.viaversion.api.minecraft.item.Item;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.protocols.v26_2to26_3.Protocol26_2To26_3;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.Protocol26_3To26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
@@ -55,13 +55,13 @@ public final class BridgeStonecutterRecipes implements StorableObject {
         }
         int itemDisplay = 2; // minecraft:item in the slot display registry (empty, any_fuel, item, ...)
         try {
-            final int mapped = Via.getManager().getProtocolManager().getProtocol(Protocol26_2To26_3.class).getMappingData().getSlotDisplayMappings().mappedId("item");
+            final int mapped = Via.getManager().getProtocolManager().getProtocol(Protocol26_3To26_4.class).getMappingData().getSlotDisplayMappings().mappedId("item");
             if (mapped >= 0) {
                 itemDisplay = mapped;
             }
         } catch (final RuntimeException ignored) {
         }
-        final PacketWrapper packet = PacketWrapper.create(ClientboundPackets26_3.UPDATE_RECIPES, user);
+        final PacketWrapper packet = PacketWrapper.create(ClientboundPackets26_4.UPDATE_RECIPES, user);
         packet.write(Types.VAR_INT, 0); // property sets
         packet.write(Types.VAR_INT, this.recipes.size()); // stonecutter recipes
         for (final Recipe recipe : this.recipes) {

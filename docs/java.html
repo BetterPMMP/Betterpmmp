@@ -37,7 +37,7 @@
   <a class="gh" href="https://github.com/BetterPMMP/Betterpmmp" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </div></header>
 <main class="wrap docs"><nav class="side" aria-label="Documentation"><p><span data-lang-block="en">Documentation</span><span data-lang-block="de">Dokumentation</span></p><a href="install.html"><span data-lang-block="en">Installation</span><span data-lang-block="de">Installation</span></a><a href="configuration.html"><span data-lang-block="en">Configuration</span><span data-lang-block="de">Konfiguration</span></a><a href="java.html" aria-current="page"><span data-lang-block="en">Java players</span><span data-lang-block="de">Java-Spieler</span></a><a href="custom-content.html"><span data-lang-block="en">Custom content</span><span data-lang-block="de">Eigene Inhalte</span></a><a href="commands.html"><span data-lang-block="en">Commands</span><span data-lang-block="de">Befehle</span></a><a href="plugins.html"><span data-lang-block="en">Plugin development</span><span data-lang-block="de">Plugins entwickeln</span></a></nav><article class="doc"><div data-lang-block="en"><h1>Java players</h1>
-<p class="intro">BetterPMMP has a built-in bridge for Minecraft: Java Edition, <b>BetterViaBedrock</b>. It is powered by <a href="https://github.com/ViaVersion/ViaProxy">ViaProxy</a>, ViaVersion and ViaBedrock (GPL-3.0) and adds what they are missing. Java and Bedrock players play on the same world at the same time. Java 1.7.2 up to the newest version, 26.4, can join; Bedrock players use 1.26.70 (1.26.60 and 1.26.50 also work).</p>
+<p class="intro">BetterPMMP has a built-in bridge for Minecraft: Java Edition, <b>BetterViaBedrock</b>. It is powered by <a href="https://github.com/ViaVersion/ViaProxy">ViaProxy</a>, ViaVersion and ViaBedrock (GPL-3.0) and adds what they are missing. Java and Bedrock players play on the same world at the same time. Java 1.7.2 up to the newest version, 26.4.1, can join; Bedrock players use 1.26.70 (1.26.60 and 1.26.50 also work).</p>
 <h2>How it works</h2>
 <ol>
 <li>On the first start BetterPMMP downloads Java 21 (if none is installed) and ViaProxy into the folder <code>java-bridge</code>.</li>
@@ -69,16 +69,15 @@
 <p>ViaProxy updates itself on every start. Builds older than the one the bridge plugin needs are never used.</p>
 <h2>What Java players can do</h2>
 <p>Building, fighting, crafting, furnaces, brewing stands, hoppers, chests, dispensers and droppers, minecarts and boats with chests, the smithing table, anvil, grindstone, cartography table and enchanting table, fireworks and dyed armour. Stonecutter, loom, crafter, beacon and villager trading work too. Names above mobs and holograms are shown, forms open as windows or as a chat menu.</p>
-<h2>Java 26.4</h2>
-<p>ViaVersion does not support Java 26.4 yet, so the BetterPMMP bridge translates it itself: the new 26.4 login, the new registries and full-resolution biomes. As soon as ViaVersion supports 26.4 itself, the bridge leaves it to ViaVersion.</p>
-<div class="note warn"><p>Not yet available on Java 26.4: command tab completion, extra explosion particles and statistics.</p></div>
+<h2>Java 26.4 / 26.4.1</h2>
+<p>Since ViaProxy build 981, ViaVersion supports Java 26.4 and 26.4.1 itself. BetterPMMP downloads that build automatically. BetterViaBedrock keeps its own 26.4 translator as a fallback for older ViaProxy builds.</p>
 <h2>Troubleshooting</h2>
 <ul>
 <li><b>&quot;Network protocol error&quot; on the client:</b> the client writes a report to <code>.minecraft/debug</code> (button &quot;Open report directory&quot;). It names the packet that failed; please include it in a bug report.</li>
 <li><b>Connection closes at once:</b> see <code>java-bridge/proxy.log</code>. Set <code>all-java-versions: false</code> for a test so errors are written there.</li>
 </ul>
 </div><div data-lang-block="de"><h1>Java-Spieler</h1>
-<p class="intro">BetterPMMP hat eine eingebaute Bridge für Minecraft: Java Edition, <b>BetterViaBedrock</b>. Sie läuft auf <a href="https://github.com/ViaVersion/ViaProxy">ViaProxy</a>, ViaVersion und ViaBedrock (GPL-3.0) und ergänzt, was dort fehlt. Java- und Bedrock-Spieler spielen gleichzeitig in derselben Welt. Java 1.7.2 bis zur neuesten Version 26.4 kann joinen; Bedrock-Spieler nutzen 1.26.70 (1.26.60 und 1.26.50 gehen auch).</p>
+<p class="intro">BetterPMMP hat eine eingebaute Bridge für Minecraft: Java Edition, <b>BetterViaBedrock</b>. Sie läuft auf <a href="https://github.com/ViaVersion/ViaProxy">ViaProxy</a>, ViaVersion und ViaBedrock (GPL-3.0) und ergänzt, was dort fehlt. Java- und Bedrock-Spieler spielen gleichzeitig in derselben Welt. Java 1.7.2 bis zur neuesten Version 26.4.1 kann joinen; Bedrock-Spieler nutzen 1.26.70 (1.26.60 und 1.26.50 gehen auch).</p>
 <h2>So funktioniert es</h2>
 <ol>
 <li>Beim ersten Start lädt BetterPMMP Java 21 (falls keins installiert ist) und ViaProxy in den Ordner <code>java-bridge</code>.</li>
@@ -110,9 +109,8 @@
 <p>ViaProxy aktualisiert sich bei jedem Start selbst. Ältere Builds als der, den das Bridge-Plugin braucht, werden nie benutzt.</p>
 <h2>Was Java-Spieler können</h2>
 <p>Bauen, Kämpfen, Craften, Öfen, Braustände, Trichter, Truhen, Spender und Werfer, Loren und Boote mit Truhe, Schmiedetisch, Amboss, Schleifstein, Kartentisch und Zaubertisch, Feuerwerk und gefärbte Rüstung. Steinsäge, Webstuhl, Crafter, Leuchtfeuer und Handel mit Dorfbewohnern gehen auch. Namen über Mobs und Hologramme werden angezeigt, Formulare öffnen sich als Fenster oder als Chat-Menü.</p>
-<h2>Java 26.4</h2>
-<p>ViaVersion kann Java 26.4 noch nicht, deshalb übersetzt die BetterPMMP-Bridge es selbst: den neuen 26.4-Login, die neuen Registries und die Biome in voller Auflösung. Sobald ViaVersion 26.4 selbst kann, überlässt die Bridge es ViaVersion.</p>
-<div class="note warn"><p>Unter Java 26.4 noch nicht verfügbar: Tab-Vervollständigung bei Befehlen, Zusatzpartikel bei Explosionen und Statistiken.</p></div>
+<h2>Java 26.4 / 26.4.1</h2>
+<p>Seit ViaProxy-Build 981 kann ViaVersion Java 26.4 und 26.4.1 selbst. BetterPMMP lädt diesen Build automatisch. BetterViaBedrock behält seinen eigenen 26.4-Übersetzer als Fallback für ältere ViaProxy-Builds.</p>
 <h2>Fehlersuche</h2>
 <ul>
 <li><b>„Fehler im Netzwerkprotokoll“ im Client:</b> Der Client schreibt einen Bericht nach <code>.minecraft/debug</code> (Knopf „Berichtsverzeichnis öffnen“). Darin steht das fehlerhafte Paket, bitte bei Fehlermeldungen mitschicken.</li>
