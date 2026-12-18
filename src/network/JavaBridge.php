@@ -516,10 +516,13 @@ final class JavaBridge{
 		if($port <= 0){
 			return; // switched off
 		}
-		$address = BetterPMMPConfig::string("java-bridge", "public-address", "");
+		$address = trim(BetterPMMPConfig::string("java-bridge", "public-address", ""));
 		if($address === ""){
 			$ip = Internet::getIP();
-			$address = is_string($ip) ? $ip : "";
+			$address = is_string($ip) ? trim($ip) : "";
+		}
+		if(preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $address) !== 1){
+			$address = ""; //a newline or space in the address breaks viabedrock.yml and ViaProxy does not start
 		}
 		if($address === ""){
 			$logger->warning("[BetterViaBedrock] Öffentliche Adresse unbekannt, Texture-Packs für Java aus. Bitte java-bridge.public-address in betterpmmp.yml setzen.");
@@ -527,6 +530,9 @@ final class JavaBridge{
 		}
 		$file = Path::join(self::$dir, "viabedrock.yml");
 		$yaml = file_exists($file) ? (string) @file_get_contents($file) : "";
+		//repair files broken by older versions (address with a line break): drop lines that are not "key: value"
+		$yaml = implode("\n", array_filter(explode("\n", str_replace("\r", "", $yaml)), fn(string $l) : bool =>
+			$l === "" || preg_match('/^(\s|#|[A-Za-z0-9_.\-]+:)/', $l) === 1));
 		$values = [
 			"translate-resource-packs" => "true",
 			"resource-pack-host" => "0.0.0.0",
