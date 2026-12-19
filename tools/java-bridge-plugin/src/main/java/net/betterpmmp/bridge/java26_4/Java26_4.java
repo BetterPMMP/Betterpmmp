@@ -39,6 +39,7 @@ public final class Java26_4 {
     public static void init() {
         if (ProtocolVersion.isRegistered(PROTOCOL)) {
             LOGGER.info("[BetterViaBedrock] ViaVersion supports Java 26.4 itself");
+            PacketGuard26_4.init();
             return;
         }
         final ProtocolVersion version = ProtocolVersion.register(PROTOCOL, "26.4");

@@ -1,5 +1,5 @@
 name: BetterViaBedrock
 author: BetterPMMP
-version: 2.1.0
+version: 2.1.1
 main: net.betterpmmp.bridge.BetterPMMPBridgePlugin
 min-version: 3.4.14
