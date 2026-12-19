@@ -76,7 +76,7 @@ final class JavaBridge{
 	private const PLUGIN = "BetterViaBedrock.jar";
 	/** BetterViaBedrock: BetterPMMP's Java bridge (the plugin in resources/java-bridge, powered by ViaProxy/ViaVersion/ViaBedrock) */
 	public const BRIDGE_NAME = "BetterViaBedrock";
-	public const BRIDGE_VERSION = "2.1.0";
+	public const BRIDGE_VERSION = "2.1.1";
 	public const BRIDGE_JAVA_VERSIONS = "1.7.2 - 26.4.1";
 	/** Name of the plugin jar before it became BetterViaBedrock (removed so it is not loaded twice) */
 	private const LEGACY_PLUGIN = "BetterPMMP-Bridge.jar";
