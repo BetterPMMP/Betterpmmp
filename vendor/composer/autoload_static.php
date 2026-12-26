@@ -211,6 +211,7 @@ class ComposerStaticInit01c34b5648e4177bfa963b48f7da5526
         'pocketmine\\entity\\object\\LeashKnot' => __DIR__ . '/../..' . '/src/entity/object/LeashKnot.php',
         'pocketmine\\item\\LeadItem' => __DIR__ . '/../..' . '/src/item/LeadItem.php',
         'pocketmine\\entity\\PetTargets' => __DIR__ . '/../..' . '/src/entity/PetTargets.php',
+        'pocketmine\\world\\generator\\vanilla\\VanillaTrees' => __DIR__ . '/../..' . '/src/world/generator/vanilla/VanillaTrees.php',
         'pocketmine\\world\\generator\\vanilla\\EndIslandNoise' => __DIR__ . '/../..' . '/src/world/generator/vanilla/EndIslandNoise.php',
         'pocketmine\\world\\generator\\vanilla\\BlendedNoise' => __DIR__ . '/../..' . '/src/world/generator/vanilla/BlendedNoise.php',
         'pocketmine\\entity\\object\\EvocationFang' => __DIR__ . '/../..' . '/src/entity/object/EvocationFang.php',

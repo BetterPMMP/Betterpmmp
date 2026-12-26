@@ -52,7 +52,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 
 ## Neu in 5.91
 
-Alles in dieser Tabelle ist nur offline geprüft (Simulation mit der echten Welt-Klasse, Renderbilder), im Spiel ungetestet.
+Kurz auf einem echten Server angesehen: End, Nether, Dörfer, Bogen und Armbrust. Alles andere ist nur offline geprüft (Simulation mit der echten Welt-Klasse, Renderbilder).
 
 | System | Stand |
 |---|---|
@@ -65,6 +65,9 @@ Alles in dieser Tabelle ist nur offline geprüft (Simulation mit der echten Welt
 | Größen | 🟡 Mojangs Größenfaktoren: Kaninchen, Katzen, Tropen- und Kugelfische, Witherskelette, Lachse in drei Größen, Babys von Schildkröte, Panda, Kamel, Schnüffler, Gürteltier. Trefferboxen angeglichen |
 | Lebenspunkte | 🟡 Kuh 10, Schwein 10, Schaf 8, Huhn 4 (vorher je 20), Kupfergolem 12, Zombiepferd 25, Kamelhusk 32, Nautilus 15 |
 | Abstürze | Zwei Mobs an genau derselben Stelle konnten den Server abstürzen lassen – behoben. Ein Rüstungsständer mit leerem Platz ließ das Speichern abstürzen – behoben |
+| Bäume | 🟡 Maße und Mischung wie in Vanilla: große Eichen mit Ästen, Kiefern, umgefallene Stämme, Riesenfichten mit Podsol, Dschungelriesen mit Ranken und Kakao, Schwarzeichen mit krummem Stamm, Kirschbäume. Kein Stamm ragt mehr oben aus der Krone. Setzlinge wachsen genauso, vier zusammen ergeben Riesenbäume |
+| Riesenpilze | 🟡 geschlossener Hut mit Haut außen und Poren innen; sie wachsen nicht mehr in Baumkronen hinein |
+| Lava-Seen | Hingen mitten im Meer – behoben. Oberirdisch nur noch auf festem Boden und nie in Bauwerken; Wasser-Seen gibt es wie in Vanilla nicht mehr |
 | Bestehende Welten | Alte End- und Nether-Chunks bleiben, neue haben die neue Form: Am Rand entstehen sichtbare Kanten, und äußere End-Inseln liegen an anderen Stellen |
 
 ## Neu in 5.89

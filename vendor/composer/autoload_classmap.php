@@ -77,6 +77,7 @@ return array(
     'pocketmine\\entity\\object\\LeashKnot' => $baseDir . '/src/entity/object/LeashKnot.php',
     'pocketmine\\item\\LeadItem' => $baseDir . '/src/item/LeadItem.php',
     'pocketmine\\entity\\PetTargets' => $baseDir . '/src/entity/PetTargets.php',
+    'pocketmine\\world\\generator\\vanilla\\VanillaTrees' => $baseDir . '/src/world/generator/vanilla/VanillaTrees.php',
     'pocketmine\\world\\generator\\vanilla\\EndIslandNoise' => $baseDir . '/src/world/generator/vanilla/EndIslandNoise.php',
     'pocketmine\\world\\generator\\vanilla\\BlendedNoise' => $baseDir . '/src/world/generator/vanilla/BlendedNoise.php',
     'pocketmine\\entity\\object\\EvocationFang' => $baseDir . '/src/entity/object/EvocationFang.php',

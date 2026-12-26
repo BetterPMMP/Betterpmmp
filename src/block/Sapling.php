@@ -34,6 +34,8 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\utils\Random;
 use pocketmine\world\generator\object\TreeFactory;
+use pocketmine\world\generator\vanilla\BlockWriter;
+use pocketmine\world\generator\vanilla\VanillaFeatures;
 use function mt_rand;
 
 class Sapling extends Flowable{
@@ -92,6 +94,55 @@ class Sapling extends Flowable{
 	}
 
 	private function grow(?Player $player) : bool{
+		$x = $this->position->getFloorX();
+		$y = $this->position->getFloorY();
+		$z = $this->position->getFloorZ();
+		$type = $this->saplingType;
+		if($type === SaplingType::ACACIA){
+			return $this->growObject($player);
+		}
+		if($type === SaplingType::DARK_OAK || $type === SaplingType::SPRUCE || $type === SaplingType::JUNGLE){
+			$square = $this->findSquare($x, $y, $z);
+			if($square !== null){
+				[$cx, $cz] = $square;
+				$clear = [[$cx, $cz], [$cx + 1, $cz], [$cx, $cz + 1], [$cx + 1, $cz + 1]];
+				return VanillaSapling::growStructure($this, $player, $cx, $y, $cz, $clear, fn(BlockWriter $w, Random $r) : bool => match($type){
+					SaplingType::DARK_OAK => VanillaFeatures::darkOak($w, $cx, $y - 1, $cz, $r),
+					SaplingType::SPRUCE => VanillaFeatures::megaSpruce($w, $cx, $y - 1, $cz, $r, $r->nextBoolean()),
+					default => VanillaFeatures::megaJungle($w, $cx, $y - 1, $cz, $r),
+				});
+			}
+			if($type === SaplingType::DARK_OAK){
+				return false; //a single dark oak sapling never grows
+			}
+		}
+		return VanillaSapling::growStructure($this, $player, $x, $y, $z, [[$x, $z]], fn(BlockWriter $w, Random $r) : bool => VanillaFeatures::tree($w, $x, $y - 1, $z, match($type){
+			SaplingType::SPRUCE => "spruce",
+			SaplingType::BIRCH => "birch",
+			SaplingType::JUNGLE => "jungle_plain",
+			default => $r->nextBoundedInt(10) === 0 ? "fancy_oak" : "oak",
+		}, $r));
+	}
+
+	/**
+	 * North-west corner of a 2x2 square of the same saplings containing this one.
+	 * @return array{int, int}|null
+	 */
+	private function findSquare(int $x, int $y, int $z) : ?array{
+		$world = $this->position->getWorld();
+		foreach([[0, 0], [-1, 0], [0, -1], [-1, -1]] as [$ox, $oz]){
+			foreach([[0, 0], [1, 0], [0, 1], [1, 1]] as [$px, $pz]){
+				$block = $world->getBlockAt($x + $ox + $px, $y, $z + $oz + $pz);
+				if(!$block instanceof self || $block->saplingType !== $this->saplingType){
+					continue 2;
+				}
+			}
+			return [$x + $ox, $z + $oz];
+		}
+		return null;
+	}
+
+	private function growObject(?Player $player) : bool{
 		$random = new Random(mt_rand());
 		$tree = TreeFactory::get($random, $this->saplingType->getTreeType());
 		$transaction = $tree?->getBlockTransaction($this->position->getWorld(), $this->position->getFloorX(), $this->position->getFloorY(), $this->position->getFloorZ(), $random);

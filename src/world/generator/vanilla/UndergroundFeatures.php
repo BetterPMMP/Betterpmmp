@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace pocketmine\world\generator\vanilla;
 
 use pocketmine\block\Block;
+use pocketmine\block\Liquid;
 use pocketmine\block\utils\DirtType;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
@@ -17,15 +18,17 @@ use pocketmine\math\Facing;
 use pocketmine\utils\Random;
 use pocketmine\world\generator\vanilla\structure\JavaTemplate;
 use pocketmine\world\generator\vanilla\structure\Jigsaw;
+use pocketmine\world\generator\vanilla\structure\StructureStart;
 use pocketmine\world\generator\vanilla\structure\TemplateStructure;
 use pocketmine\world\generator\vanilla\structure\VanillaTemplates;
 use function max;
 use function abs;
 use function in_array;
 use function sqrt;
+use function str_ends_with;
 
 /**
- * Monster rooms (dungeons), amethyst geodes, water and lava lakes, fossils
+ * Monster rooms (dungeons), amethyst geodes, lava lakes, fossils
  * and buried treasure. All of them stay within 8 blocks of the chunk they are
  * placed for, so they fit the population area.
  */
@@ -34,7 +37,6 @@ final class UndergroundFeatures{
 	private int $air;
 	private int $stone;
 	private int $deepslate;
-	private int $water;
 	private int $lava;
 	/** @var int[] */
 	private array $natural;
@@ -43,7 +45,6 @@ final class UndergroundFeatures{
 		$this->air = VanillaBlocks::AIR()->getStateId();
 		$this->stone = VanillaBlocks::STONE()->getStateId();
 		$this->deepslate = VanillaBlocks::DEEPSLATE()->getStateId();
-		$this->water = VanillaBlocks::WATER()->getStateId();
 		$this->lava = VanillaBlocks::LAVA()->getStateId();
 		$this->natural = [
 			$this->stone, $this->deepslate,
@@ -70,26 +71,27 @@ final class UndergroundFeatures{
 			$this->geode($w, $baseX + 8, $r->nextRange(-56, 30), $baseZ + 8, $r);
 		}
 		if($r->nextBoundedInt(9) === 0){
-			$this->lake($w, $baseX + 8, $r->nextRange(-56, 50), $baseZ + 8, $r, true); //underground lava lake
+			$this->undergroundLake($w, $baseX + 8, $baseZ + 8, $r);
 		}
 		if($r->nextBoundedInt(64) === 0){
 			$this->fossil($w, $baseX + 8, $r->nextRange(-50, 40), $baseZ + 8, $r);
 		}
 	}
 
-	/** Surface lakes and buried treasure need the surface biome. */
-	public function populateSurface(BlockWriter $w, int $baseX, int $baseZ, int $biome, Random $r) : void{
+	/**
+	 * Surface lava lakes and buried treasure need the surface biome.
+	 *
+	 * @param StructureStart[] $starts structures overlapping this chunk
+	 */
+	public function populateSurface(BlockWriter $w, int $baseX, int $baseZ, int $biome, Random $r, array $starts = []) : void{
 		$x = $baseX + 8;
 		$z = $baseZ + 8;
 		$top = $w->highest($x, $z);
 		if($top === null){
 			return;
 		}
-		$isDesert = $biome === B::DESERT || $biome === B::MESA || $biome === B::MESA_BRYCE;
-		if(!$isDesert && $r->nextBoundedInt(80) === 0 && $top > OverworldClimate::SEA_LEVEL){
-			$this->lake($w, $x, $top - 3, $z, $r, false);
-		}elseif($r->nextBoundedInt(400) === 0 && $top > OverworldClimate::SEA_LEVEL){
-			$this->lake($w, $x, $top - 3, $z, $r, true);
+		if($r->nextBoundedInt(200) === 0 && $this->isSolidNatural($w, $x, $top, $z) && !$this->touchesStructure($starts, $x, $z)){
+			$this->lavaLake($w, $x, $top, $z, $r);
 		}
 		if(($biome === B::BEACH || $biome === B::COLD_BEACH || $biome === B::STONE_BEACH) && $r->nextBoundedInt(100) === 0){
 			$this->buriedTreasure($w, $baseX + 9, $baseZ + 9, $r);
@@ -213,80 +215,96 @@ final class UndergroundFeatures{
 		}
 	}
 
-	/** Vanilla-style lake: overlapping ellipsoids, liquid in the lower half, air above. */
-	private function lake(BlockWriter $w, int $x, int $y, int $z, Random $r, bool $lava) : void{
+	/** @param StructureStart[] $starts */
+	private function touchesStructure(array $starts, int $x, int $z) : bool{
+		foreach($starts as $start){
+			if($start->surface && $start->coversColumn($x, $z, 12)){
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Lava lake on the floor of a cave, always well below the surface and the sea floor. */
+	private function undergroundLake(BlockWriter $w, int $x, int $z, Random $r) : void{
+		$y = $r->nextRange(0, 319);
+		for($i = 0; $i < 32 && $y > 0 && $w->get($x, $y, $z) === $this->air; ++$i){
+			--$y;
+		}
+		$floor = $w->highest($x, $z);
+		while($floor !== null && $floor > 0 && !$w->getBlock($x, $floor, $z)->isSolid()){
+			--$floor;
+		}
+		if($floor !== null && $y <= $floor - 5 && $w->get($x, $y, $z) !== $this->air){
+			$this->lavaLake($w, $x, $y, $z, $r);
+		}
+	}
+
+	/**
+	 * Lava lake in the vanilla form: overlapping ellipsoids in a 16x8x16 box,
+	 * lava in the lower half and air above. It needs solid ground on every side
+	 * and no liquid next to it, so it never hangs in water or in a cave.
+	 */
+	private function lavaLake(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
+		$x -= 8;
+		$y -= 4;
+		$z -= 8;
 		$shape = [];
-		$blobs = 4 + $r->nextBoundedInt(4);
-		for($i = 0; $i < $blobs; ++$i){
+		for($i = 0, $blobs = 4 + $r->nextBoundedInt(4); $i < $blobs; ++$i){
 			$sx = $r->nextFloat() * 6 + 3;
 			$sy = $r->nextFloat() * 4 + 2;
 			$sz = $r->nextFloat() * 6 + 3;
-			$cx = $r->nextFloat() * (16 - $sx - 2) + 1 + $sx / 2 - 8;
-			$cy = $r->nextFloat() * (8 - $sy - 4) + 2 + $sy / 2 - 4;
-			$cz = $r->nextFloat() * (16 - $sz - 2) + 1 + $sz / 2 - 8;
-			for($dx = -7; $dx <= 7; ++$dx){
-				for($dz = -7; $dz <= 7; ++$dz){
-					for($dy = -3; $dy <= 3; ++$dy){
-						$fx = ($dx - $cx) / ($sx / 2);
-						$fy = ($dy - $cy) / ($sy / 2);
-						$fz = ($dz - $cz) / ($sz / 2);
-						if($fx * $fx + $fy * $fy + $fz * $fz < 1){
-							$shape["$dx:$dy:$dz"] = true;
+			$cx = $r->nextFloat() * (16 - $sx - 2) + 1 + $sx / 2;
+			$cy = $r->nextFloat() * (8 - $sy - 4) + 2 + $sy / 2;
+			$cz = $r->nextFloat() * (16 - $sz - 2) + 1 + $sz / 2;
+			for($dx = 1; $dx < 15; ++$dx){
+				for($dz = 1; $dz < 15; ++$dz){
+					for($dy = 1; $dy < 7; ++$dy){
+						if((($dx - $cx) / ($sx / 2)) ** 2 + (($dy - $cy) / ($sy / 2)) ** 2 + (($dz - $cz) / ($sz / 2)) ** 2 < 1){
+							$shape["$dx:$dy:$dz"] = [$dx, $dy, $dz];
 						}
 					}
 				}
 			}
 		}
-		if(count($shape) === 0){
-			return;
-		}
-		//reject if the lake would break into air on the sides/below, or liquid above
-		foreach($shape as $key => $_){
-			[$dx, $dy, $dz] = array_map('intval', explode(":", $key));
-			foreach(Facing::ALL as $face){
-				[$ox, $oy, $oz] = Facing::OFFSET[$face];
-				if(isset($shape[($dx + $ox) . ":" . ($dy + $oy) . ":" . ($dz + $oz)])){
-					continue;
-				}
-				$id = $w->get($x + $dx + $ox, $y + $dy + $oy, $z + $dz + $oz);
-				if($dy + $oy <= 0 && $id === $this->air){
-					return;
-				}
-				if($id === $this->water && !$lava || $id === $this->lava){
-					return;
+		$border = [];
+		foreach($shape as [$dx, $dy, $dz]){
+			$id = $w->get($x + $dx, $y + $dy, $z + $dz);
+			if($id !== $this->air && !$this->isSolidNatural($w, $x + $dx, $y + $dy, $z + $dz) && !$this->isOre($w->getBlock($x + $dx, $y + $dy, $z + $dz))){
+				return; //water, a building, a tree, ...
+			}
+			foreach(Facing::OFFSET as [$ox, $oy, $oz]){
+				$key = ($dx + $ox) . ":" . ($dy + $oy) . ":" . ($dz + $oz);
+				if(!isset($shape[$key])){
+					$border[$key] = [$dx + $ox, $dy + $oy, $dz + $oz];
 				}
 			}
 		}
-		$liquid = $lava ? VanillaBlocks::LAVA() : VanillaBlocks::WATER();
-		$airBlock = VanillaBlocks::AIR();
-		$border = VanillaBlocks::STONE();
-		foreach($shape as $key => $_){
-			[$dx, $dy, $dz] = array_map('intval', explode(":", $key));
-			$w->setBlock($x + $dx, $y + $dy, $z + $dz, $dy <= 0 ? $liquid : $airBlock);
-		}
-		if($lava){
-			//lava lakes are lined with stone where they touch the ground
-			foreach($shape as $key => $_){
-				[$dx, $dy, $dz] = array_map('intval', explode(":", $key));
-				if($dy > 0){
-					continue;
-				}
-				foreach(Facing::ALL as $face){
-					[$ox, $oy, $oz] = Facing::OFFSET[$face];
-					if(!isset($shape[($dx + $ox) . ":" . ($dy + $oy) . ":" . ($dz + $oz)]) && $oy <= 0 && $this->isSolidNatural($w, $x + $dx + $ox, $y + $dy + $oy, $z + $dz + $oz) && $r->nextBoundedInt(2) === 0){
-						$w->setBlock($x + $dx + $ox, $y + $dy + $oy, $z + $dz + $oz, $border);
-					}
-				}
-			}
-		}else{
-			//grass around water lakes
-			foreach($shape as $key => $_){
-				[$dx, $dy, $dz] = array_map('intval', explode(":", $key));
-				if($dy === 1 && $w->get($x + $dx, $y + $dy - 1, $z + $dz) === VanillaBlocks::DIRT()->getStateId()){
-					$w->setBlock($x + $dx, $y + $dy - 1, $z + $dz, VanillaBlocks::GRASS());
-				}
+		foreach($border as [$dx, $dy, $dz]){
+			$block = $w->getBlock($x + $dx, $y + $dy, $z + $dz);
+			if($block instanceof Liquid || ($dy < 4 && !$block->isSolid())){
+				return;
 			}
 		}
+		foreach($shape as [$dx, $dy, $dz]){
+			$w->set($x + $dx, $y + $dy, $z + $dz, $dy >= 4 ? $this->air : $this->lava);
+		}
+		foreach($border as [$dx, $dy, $dz]){
+			if(($dy < 4 || $r->nextBoolean()) && $this->isSolidNatural($w, $x + $dx, $y + $dy, $z + $dz)){
+				$w->set($x + $dx, $y + $dy, $z + $dz, $this->stone);
+			}
+		}
+		//plants and snow above the hole would float
+		foreach($shape as [$dx, $dy, $dz]){
+			$above = $w->getBlock($x + $dx, $y + $dy + 1, $z + $dz);
+			if($dy >= 3 && !isset($shape["$dx:" . ($dy + 1) . ":$dz"]) && !$above->isSolid() && !$above instanceof Liquid){
+				$w->set($x + $dx, $y + $dy + 1, $z + $dz, $this->air);
+			}
+		}
+	}
+
+	private function isOre(Block $block) : bool{
+		return $block instanceof \pocketmine\block\Opaque && str_ends_with($block->getName(), " Ore");
 	}
 
 	private function fossil(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{

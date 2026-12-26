@@ -163,7 +163,7 @@ class VanillaSapling extends GenericBedrockBlock{
 		$changes = 0;
 		for($dx = -8; $dx <= 9; ++$dx){
 			for($dz = -8; $dz <= 9; ++$dz){
-				for($dy = -1; $dy <= 24; ++$dy){
+				for($dy = -4; $dy <= 36; ++$dy){
 					$bx = $cx + $dx;
 					$by = $y + $dy;
 					$bz = $cz + $dz;

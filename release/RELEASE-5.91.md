@@ -4,7 +4,7 @@
 
 PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70 (also 1.26.60 and 1.26.50), with Java Edition players up to 26.4.1 through the built-in bridge. Download `BetterPMMP-5.91.phar` below and start it like PocketMine-MP.
 
-**Beta:** the changes below were simulated, measured and rendered offline, but not yet played on a live server. Back up your worlds first.
+**Beta:** the End, the Nether, villages, bows and crossbows had a first short look on a live server. Everything else was only simulated, measured and rendered offline. Back up your worlds first.
 
 ### The End
 
@@ -18,6 +18,13 @@ PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70
 
 - Terrain and lava seas with the vanilla shape, surfaces on ceilings too, dense fungus forests, vines, basalt deltas, lava springs, glowstone
 
+### Trees and lakes
+
+- Trees with vanilla proportions: large oaks with branches, pines, fallen trunks, giant spruces on podzol, jungle giants, bent dark oaks, cherry trees. No trunk sticks out of the top any more
+- Four spruce, jungle or dark oak saplings in a square grow into a giant tree
+- Huge mushrooms have a proper cap and no longer grow into tree crowns
+- Fixed: lava lakes could hang in the middle of the ocean
+
 ### Mobs
 
 - All 91 mobs were played through one by one, and the signals for their animations were corrected: warden, breeze, evoker with fangs, witch, wither, phantom, guardians, fox, panda, goat, frog, armadillo, sniffer, pufferfish, slimes, sheep and more
@@ -30,7 +37,7 @@ PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70
 
 ### Good to know
 
-- **Existing worlds:** explored End and Nether chunks stay as they are. New chunks have the new shape, so there are visible edges, and the outer End islands are at other places. For the full result, create a new End and Nether.
+- **Existing worlds:** explored chunks stay as they are. New chunks have the new shape, so there are visible edges, and the outer End islands are at other places. For the full result, create a new End and Nether.
 - The models and animations themselves are part of the Minecraft client; the server tells the client when to play them.
 
 ### Known issues

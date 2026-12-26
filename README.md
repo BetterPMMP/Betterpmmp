@@ -221,8 +221,9 @@ or be deleted.
 **5.91**
 - The End and the Nether are shaped like vanilla: terrain, pillars, outer islands, gateways, lava seas, basalt deltas
 - Ender dragon rewritten: flight, landing, breath, fireballs, death and the respawn ritual with four crystals
+- Trees and huge mushrooms with vanilla proportions; lava lakes no longer hang in the ocean
 - Animations, attacks, sizes and health of the mobs checked one by one against Mojang's data, including bows and
-  crossbows. Checked offline, not yet on a live server
+  crossbows. Mostly checked offline, with a first short look on a live server
 - Existing worlds show an edge between old and new End and Nether chunks
 
 **5.89**

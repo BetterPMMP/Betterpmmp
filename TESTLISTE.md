@@ -90,6 +90,8 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] 5.91: Skelett spannt den Bogen, Plünderer und Piglin laden die Armbrust sichtbar
 - [ ] 5.91: Katzen, Kaninchen, Lachse, Witherskelette und Babys haben die richtige Größe
 - [ ] 5.91: Katze und Ozelot jagen; Schaf grast; Panda, Fuchs und Ziege zeigen ihre Posen
+- [ ] 5.91, neue Oberwelt: Bäume und Riesenpilze sehen richtig aus, keine Lava im Wasser
+- [ ] 5.91: vier Schwarzeichen-, Fichten- oder Dschungelsetzlinge werden ein Riesenbaum
 - [ ] 5.89, neue Welt: erster Start lädt die Baupläne (Konsole ohne Fehler), zweiter Start sofort
 - [ ] 5.89: `/locate village`, `/locate pillager_outpost`, `/locate woodland_mansion` – Gebäude vollständig, nicht im Hang
 - [ ] 5.89: Bewohner im Dorf, im Außenposten, im Waldanwesen und in der Bastion sind da und stecken nicht fest
