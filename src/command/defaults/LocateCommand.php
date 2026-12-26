@@ -31,6 +31,8 @@ final class LocateCommand extends WorldEditingCommand{
 		"shipwreck" => "shipwreck", "ocean_ruins" => "ocean_ruin", "ocean_ruin" => "ocean_ruin", "buried_treasure" => "buried_treasure",
 		"desert_pyramid" => "desert_pyramid", "temple" => "desert_pyramid", "jungle_pyramid" => "jungle_temple", "jungle_temple" => "jungle_temple",
 		"swamp_hut" => "swamp_hut", "igloo" => "igloo", "trail_ruins" => "trail_ruins", "trial_chambers" => "trial_chambers", "trial_chamber" => "trial_chambers",
+		"abandoned_camp" => "abandoned_camp", "village_plains" => "village", "village_desert" => "village", "village_savanna" => "village",
+		"village_snowy" => "village", "village_taiga" => "village",
 	];
 
 	public function __construct(){

@@ -38,6 +38,14 @@ mob-spawning:
   max-animals-per-player: 10
   max-ambient-per-player: 15
 
+# Gebäude der Welt (Dörfer, Pillager-Außenposten, Bastionen, Antike Städte, Prüfungskammern ...)
+# true  = die Original-Baupläne aus Minecraft: der Server lädt sie beim ersten Start einmal direkt
+#         von Mojang (ca. 61 MB) in den Ordner "vanilla-structures".
+# false = nichts laden, dafür die einfacheren eigenen Gebäude von BetterPMMP.
+# Neue Gebäude entstehen nur in neuen Chunks, am schönsten in einer neuen Welt.
+structures:
+  vanilla-templates: true
+
 # ---------------------------------------------------------------
 # Mob-KI
 # ---------------------------------------------------------------

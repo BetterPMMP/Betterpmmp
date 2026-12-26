@@ -24,7 +24,10 @@ use pocketmine\world\generator\vanilla\structure\Bastion;
 use pocketmine\world\generator\vanilla\structure\NetherFortress;
 use pocketmine\world\generator\vanilla\structure\RuinedPortal;
 use pocketmine\world\generator\vanilla\structure\StructureContext;
+use pocketmine\world\generator\vanilla\structure\JigsawStructure;
 use pocketmine\world\generator\vanilla\structure\StructureManager;
+use pocketmine\world\generator\vanilla\structure\TemplateStructure;
+use pocketmine\world\generator\vanilla\structure\VanillaTemplates;
 use function intdiv;
 use function max;
 use function min;
@@ -87,8 +90,10 @@ class VanillaNether extends Generator{
 		$ctx = new StructureContext($seed, fn(int $x, int $y, int $z) : int => $this->biomeAt3D($x, $y, $z), fn(int $x, int $z) : int => 64);
 		$this->structures = new StructureManager($ctx, [
 			new NetherFortress(),
-			new Bastion(),
-			new RuinedPortal(true),
+			VanillaTemplates::available()
+				? JigsawStructure::bastion(static fn(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : bool => !NetherFortress::isFortress($ctx->seed, $chunkX, $chunkZ))
+				: new Bastion(),
+			VanillaTemplates::available() ? TemplateStructure::ruinedPortal(true) : new RuinedPortal(true),
 		]);
 	}
 
@@ -343,6 +348,22 @@ class VanillaNether extends Generator{
 				if($neighbours === 1){
 					$w->set($gx, $gy, $gz, $glowstone);
 				}
+			}
+		}
+
+		//skeletons of giant animals in the soul sand valleys
+		if($r->nextBoundedInt(3) === 0 && VanillaTemplates::available()){
+			$x = $baseX + $r->nextBoundedInt(16);
+			$z = $baseZ + $r->nextBoundedInt(16);
+			for($y = 34 + $r->nextBoundedInt(60); $y > self::LAVA_LEVEL; --$y){
+				$ground = $w->get($x, $y, $z);
+				if($ground === $this->air || $w->get($x, $y + 1, $z) !== $this->air){
+					continue;
+				}
+				if(($ground === $this->soulSand || $ground === $this->soulSoil) && $this->biomeAt3D($x, $y, $z) === B::SOULSAND_VALLEY){
+					TemplateStructure::stamp($w, $r, "nether_fossils/fossil_" . (1 + $r->nextBoundedInt(14)), $x, $y + 1, $z, $r->nextBoundedInt(4));
+				}
+				break;
 			}
 		}
 

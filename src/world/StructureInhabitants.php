@@ -1,7 +1,7 @@
 <?php
 
 /*
- * BetterPMMP - mobs that belong to a structure from the start (shulkers, elder guardians, witches).
+ * BetterPMMP - mobs that belong to a structure from the start (villagers, piglins, shulkers, elder guardians ...).
  * LGPL-3.0-or-later, like the surrounding PocketMine-derived core.
  */
 
@@ -9,12 +9,35 @@ declare(strict_types=1);
 
 namespace pocketmine\world;
 
+use pocketmine\block\BlockTypeIds;
+use pocketmine\block\GenericBedrockBlock;
+use pocketmine\entity\AllayMob;
+use pocketmine\entity\CamelMob;
+use pocketmine\entity\CatMob;
+use pocketmine\entity\Cow;
+use pocketmine\entity\DrownedMob;
 use pocketmine\entity\ElderGuardianMob;
+use pocketmine\entity\EvokerMob;
+use pocketmine\entity\HoglinMob;
+use pocketmine\entity\HorseMob;
+use pocketmine\entity\IronGolemMob;
 use pocketmine\entity\Location;
+use pocketmine\entity\object\ArmorStand;
+use pocketmine\entity\object\Cushion;
+use pocketmine\entity\Pig;
+use pocketmine\entity\PiglinBruteMob;
+use pocketmine\entity\PiglinMob;
+use pocketmine\entity\Sheep;
 use pocketmine\entity\ShulkerMob;
+use pocketmine\entity\Villager;
+use pocketmine\entity\VindicatorMob;
 use pocketmine\entity\WitchMob;
+use pocketmine\entity\ZombieVillagerMob;
+use pocketmine\math\Vector3;
+use pocketmine\world\generator\vanilla\structure\StructureStart;
 use pocketmine\world\generator\vanilla\structure\WorldStructures;
 use Symfony\Component\Filesystem\Path;
+use function count;
 use function explode;
 use function file_exists;
 use function file_get_contents;
@@ -22,14 +45,16 @@ use function file_put_contents;
 use function is_array;
 use function json_decode;
 use function json_encode;
+use function method_exists;
 use function mt_rand;
 use function spl_object_id;
 use function str_starts_with;
 
 /**
  * Structures are generated in worker threads, which cannot create entities. A structure that should be
- * inhabited marks the spots ("mob:shulker:3" => [x, y, z]); once a player comes near and all those chunks
- * are loaded, the mobs are created like vanilla does it during generation. Structures that already got
+ * inhabited marks the spots ("mob:shulker:3" => [x, y, z]); once a player comes near and the chunk of a spot
+ * is loaded, its mob is created like vanilla does it during generation. Trial spawners get their mob the same
+ * way ("spawner:breeze:3"). Structures and spots that already got
  * their mobs are remembered in the world folder (betterpmmp_structure_mobs.json), so nothing doubles
  * after a restart.
  */
@@ -39,12 +64,32 @@ final class StructureInhabitants{
 		"shulker" => ShulkerMob::class,
 		"elder_guardian" => ElderGuardianMob::class,
 		"witch" => WitchMob::class,
+		"villager" => Villager::class,
+		"zombie_villager" => ZombieVillagerMob::class,
+		"iron_golem" => IronGolemMob::class,
+		"cat" => CatMob::class,
+		"horse" => HorseMob::class,
+		"camel" => CamelMob::class,
+		"cow" => Cow::class,
+		"pig" => Pig::class,
+		"sheep" => Sheep::class,
+		"allay" => AllayMob::class,
+		"piglin" => PiglinMob::class,
+		"piglin_brute" => PiglinBruteMob::class,
+		"hoglin" => HoglinMob::class,
+		"drowned" => DrownedMob::class,
+		"vindicator" => VindicatorMob::class,
+		"evoker" => EvokerMob::class,
+		"armor_stand" => ArmorStand::class,
+		"cushion" => Cushion::class,
 	];
 
 	/** @var array<int, int> world id => calls of tick() */
 	private static array $calls = [];
-	/** @var array<int, array<string, true>> world object id => structures done */
+	/** @var array<int, array<string, true>> world object id => structures (type:x:z) and single spots (type:x:z#name) done */
 	private static array $done = [];
+	/** @var array<int, array<string, true>> world object id => structures whose buildings were seen in the world */
+	private static array $built = [];
 
 	public static function tick(World $world) : void{
 		//called every 10 ticks per world: look every 4th call (2 seconds)
@@ -67,29 +112,7 @@ final class StructureInhabitants{
 						if(isset($done[$key])){
 							continue;
 						}
-						$spots = [];
-						foreach($start->markers as $name => $position){
-							if(str_starts_with($name, "mob:")){
-								$spots[] = [explode(":", $name)[1], $position];
-							}
-						}
-						if($spots === []){
-							$done[$key] = true;
-							continue;
-						}
-						foreach($spots as [, [$x, , $z]]){
-							if(!$world->isChunkLoaded($x >> 4, $z >> 4)){
-								continue 2; //wait until the whole structure is there
-							}
-						}
-						foreach($spots as [$kind, [$x, $y, $z]]){
-							$class = self::CLASSES[$kind] ?? null;
-							if($class !== null && self::fits($world, $kind, $x, $y, $z)){
-								(new $class(Location::fromObject(new \pocketmine\math\Vector3($x + 0.5, $y, $z + 0.5), $world, mt_rand(0, 359), 0)))->spawnToAll();
-							}
-						}
-						$done[$key] = true;
-						$changed = true;
+						$changed = self::settle($world, $start, $key, $done) || $changed;
 					}
 				}
 			}
@@ -97,6 +120,114 @@ final class StructureInhabitants{
 		if($changed){
 			@file_put_contents(Path::join($world->getProvider()->getPath(), self::FILE), json_encode(array_keys($done)));
 		}
+	}
+
+	/**
+	 * Fills the spots of a structure whose chunks are loaded.
+	 *
+	 * @param array<string, true> $done
+	 * @return bool whether something has to be remembered
+	 */
+	private static function settle(World $world, StructureStart $start, string $key, array &$done) : bool{
+		$open = $ready = [];
+		foreach($start->markers as $name => $position){
+			$name = (string) $name;
+			if((str_starts_with($name, "mob:") || str_starts_with($name, "spawner:")) && !isset($done[$key . "#" . $name])){
+				$open[$name] = true;
+				if($world->isChunkLoaded($position[0] >> 4, $position[2] >> 4) && $world->isChunkPopulated($position[0] >> 4, $position[2] >> 4)){
+					$ready[$name] = $position;
+				}
+			}
+		}
+		if($open === []){
+			$done[$key] = true;
+			return false;
+		}
+		if($ready === []){
+			return false;
+		}
+		$built = self::isBuilt($world, $start, $key);
+		if($built === null){
+			return false; //its first building is not loaded yet
+		}
+		if(!$built){
+			$done[$key] = true; //this part of the world is older than the building plan
+			return true;
+		}
+		foreach($ready as $name => [$x, $y, $z]){
+			$parts = explode(":", $name);
+			if($parts[0] === "spawner"){
+				$block = $world->getBlockAt($x, $y, $z);
+				if($block instanceof GenericBedrockBlock && $block->getBedrockName() === "minecraft:trial_spawner"){
+					$world->getTrialManager()->setSpawnerMob(new Vector3($x, $y, $z), "minecraft:" . $parts[1]);
+				}
+			}elseif(isset(self::CLASSES[$parts[1]])){
+				$spot = $start->templates ? self::floorNear($world, $x, $y, $z, $parts[1] === "drowned") : (self::fits($world, $parts[1], $x, $y, $z) ? $y : null);
+				if($spot !== null){
+					self::spawn($world, $parts[1], new Vector3($x + 0.5, $spot, $z + 0.5), ($parts[3] ?? "") === "baby");
+				}
+			}
+			$done[$key . "#" . $name] = true;
+			unset($open[$name]);
+		}
+		if($open === []){
+			//everything is filled: one entry is enough
+			foreach($start->markers as $name => $position){
+				unset($done[$key . "#" . $name]);
+			}
+			$done[$key] = true;
+		}
+		return true;
+	}
+
+	private static function spawn(World $world, string $kind, Vector3 $position, bool $baby) : void{
+		$class = self::CLASSES[$kind];
+		$entity = new $class(Location::fromObject($position, $world, mt_rand(0, 359), 0));
+		if($baby && method_exists($entity, "setBaby")){
+			$entity->setBaby(true);
+		}
+		if($entity instanceof Cushion){
+			$entity->setColor(Cushion::COLORS[mt_rand(0, count(Cushion::COLORS) - 1)]);
+		}
+		$entity->spawnToAll();
+	}
+
+	/** Whether the building stands in the world; null while the chunks that tell it are not loaded. */
+	private static function isBuilt(World $world, StructureStart $start, string $key) : ?bool{
+		$id = spl_object_id($world);
+		if($start->evidence === null || isset(self::$built[$id][$key])){
+			return true;
+		}
+		$matches = $total = 0;
+		foreach(($start->evidence)() as [$x, $y, $z, $type]){
+			if(!$world->isInWorld($x, $y, $z)){
+				continue;
+			}
+			if(!$world->isChunkLoaded($x >> 4, $z >> 4) || !$world->isChunkPopulated($x >> 4, $z >> 4)){
+				return null;
+			}
+			++$total;
+			if($world->getBlockAt($x, $y, $z)->getTypeId() === $type){
+				++$matches;
+			}
+		}
+		if($total > 0 && $matches * 3 < $total){
+			return false;
+		}
+		self::$built[$id][$key] = true;
+		return true;
+	}
+
+	/** The nearest height at which a mob can stand: streets follow the ground, so the marked height is only about right. */
+	private static function floorNear(World $world, int $x, int $y, int $z, bool $swims = false) : ?int{
+		foreach([0, 1, -1, 2, -2, 3, -3, 4, -4] as $offset){
+			$at = $y + $offset;
+			if($world->isInWorld($x, $at - 1, $z) && $world->isInWorld($x, $at + 1, $z)
+				&& $world->getBlockAt($x, $at - 1, $z)->isSolid() && !$world->getBlockAt($x, $at, $z)->isSolid() && ($swims || !$world->getBlockAt($x, $at, $z) instanceof \pocketmine\block\Liquid)){
+				return $at;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -112,7 +243,7 @@ final class StructureInhabitants{
 		return match($kind){
 			"elder_guardian" => $here instanceof \pocketmine\block\Water,
 			"witch" => !$here->isSolid() && $below->isSolid(),
-			default => $here->getTypeId() === \pocketmine\block\BlockTypeIds::AIR && ($below->isSolid() || $world->getBlockAt($x, $y + 1, $z)->isSolid()),
+			default => $here->getTypeId() === BlockTypeIds::AIR && ($below->isSolid() || $world->getBlockAt($x, $y + 1, $z)->isSolid()),
 		};
 	}
 
@@ -131,6 +262,6 @@ final class StructureInhabitants{
 	}
 
 	public static function forget(World $world) : void{
-		unset(self::$done[spl_object_id($world)]);
+		unset(self::$done[spl_object_id($world)], self::$built[spl_object_id($world)]);
 	}
 }

@@ -72,7 +72,22 @@ final class Stronghold extends Structure{
 		return $result;
 	}
 
+	/** Rooms block each other's way now and then; a layout that ended early is drawn again. */
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
+		$best = null;
+		for($try = 0; $try < 24; ++$try){
+			$start = $this->build($ctx, $chunkX, $chunkZ, $random);
+			if(isset($start->markers["portal"]) && ($best === null || count($start->pieces) > count($best->pieces))){
+				$best = $start;
+				if(count($best->pieces) >= 30){
+					break;
+				}
+			}
+		}
+		return $best ?? $this->build($ctx, $chunkX, $chunkZ, $random);
+	}
+
+	private function build(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : StructureStart{
 		$start = new StructureStart($this->getName(), $chunkX, $chunkZ, false);
 		$x = ($chunkX << 4) + 2;
 		$z = ($chunkZ << 4) + 2;

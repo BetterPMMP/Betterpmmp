@@ -1,3 +1,15 @@
+# BetterPMMP 5.89 — Strukturen aus Mojangs Bauplänen
+
+- Beim ersten Start lädt der Server einmal Mojangs offizielle Server-Datei (rund 61 MB) und legt die Baupläne in
+  `vanilla-structures` im Serverordner ab. Danach braucht er kein Internet mehr. In BetterPMMP liegt nichts davon.
+- Abschalten: `structures: vanilla-templates: false` in `betterpmmp.yml`. Dann gelten die Nachbauten von unten.
+- Aus Bauplänen: Dörfer, Außenposten, Bastion, Antike Stadt, Pfadruine, Prüfungskammer, Waldanwesen (eigener
+  Grundriss), Iglu, Schiffswrack, Ozeanruine, Ruinenportal, Fossilien, Wüstenbrunnen, Verlassenes Lager.
+- Bestehende Welten bekommen sie nur in neuen Chunks. Am Rand erkundeter Gebiete können Bauwerke abgeschnitten sein.
+- Nur offline geprüft (erzeugt, gemessen, gerendert), noch nicht auf einem laufenden Server.
+
+Die folgenden Abschnitte beschreiben ältere Versionen und die Nachbauten.
+
 # BetterPMMP 4.5 — Weltgenerierung Beta 1
 
 Neuer Oberwelt- und Nether-Generator nach dem Vorbild von Minecraft 1.18+.

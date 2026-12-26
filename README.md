@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.86--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.89--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
   <img src="https://img.shields.io/badge/Bedrock-1.26.70-2f81f7?style=flat-square" alt="Bedrock 1.26.70">
   <img src="https://img.shields.io/badge/API-5.51.0-8957e5?style=flat-square" alt="API 5.51.0">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square" alt="PHP 8.1+">
@@ -68,8 +68,9 @@ the Nether and the End with their bosses, and Java Edition players can join the 
 **World generation**
 - Terrain like 1.18+: height −64 to 319, deepslate, 50+ biomes from multi-noise, mountains, rivers, all ocean types
 - Cheese, spaghetti and noodle caves, lush caves, dripstone caves, the deep dark, geodes, fossils
-- Villages (five styles, all job sites), mineshafts, strongholds, temples, outposts, monuments, mansions,
-  ancient cities, trail ruins, shipwrecks, ruined portals, **trial chambers**
+- Built from Mojang's own building plans (downloaded once from Mojang on the first start): villages in five
+  styles, pillager outposts, bastions, ancient cities, trial chambers, mansions, shipwrecks, igloos and more
+- Also mineshafts, strongholds, temples and ocean monuments
 - Nether with five biomes, fortresses and bastions; the End with pillars, outer islands, end cities and ships
 
 **Dimensions and bosses**
@@ -106,13 +107,13 @@ Download the one for your system from
 [pmmp/PHP-Binaries](https://github.com/pmmp/PHP-Binaries/releases) and unpack it into an empty folder.
 You should end up with a `bin` folder.
 
-**2. Get BetterPMMP.** Download `BetterPMMP-5.86.phar` from the
+**2. Get BetterPMMP.** Download `BetterPMMP-5.89.phar` from the
 [latest release](https://github.com/BetterPMMP/Betterpmmp/releases) and put it next to the `bin` folder.
 
 ```
 my-server/
 ├── bin/
-└── BetterPMMP-5.86.phar
+└── BetterPMMP-5.89.phar
 ```
 
 **3. Start it.**
@@ -120,13 +121,13 @@ my-server/
 Linux and macOS:
 
 ```bash
-./bin/php7/bin/php BetterPMMP-5.86.phar
+./bin/php7/bin/php BetterPMMP-5.89.phar
 ```
 
 Windows (in the server folder):
 
 ```
-bin\php\php.exe BetterPMMP-5.86.phar
+bin\php\php.exe BetterPMMP-5.89.phar
 ```
 
 The setup wizard asks for the language, server name and port, like PocketMine-MP does. After that the server
@@ -217,6 +218,11 @@ or be deleted.
 
 ## What's new
 
+**5.89**
+- Real Minecraft structures: villages, outposts, bastions, ancient cities, trial chambers, mansions, shipwrecks,
+  igloos and more are built from Mojang's plans, with their residents. Checked offline, not yet on a live server.
+- Existing worlds get them only in new chunks
+
 **5.86**
 - Multi-API: plugins for API 3 and 4 load in compatibility mode (`plugins.legacy-api`). Their code is adapted on
   start (return types, `getLevel()`, `Item::get()` with numeric IDs, moved classes); see `plugin_cache/<Plugin>/changes.txt`
@@ -244,7 +250,6 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 
 - A redstone repeater problem was reported and is being looked into
 - Bows and crossbows held by players were reported to behave oddly; also being looked into
-- Java players can't open the stonecutter, loom, crafter, beacon or villager trading yet
 - Bundles, nautilus armour and pottery sherd patterns on decorated pots don't work yet
 
 [`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists every block and item that is registered but has no

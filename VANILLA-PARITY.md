@@ -45,10 +45,25 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Bereich | Offen |
 |---|---|
 | Kern | – |
-| Blöcke ohne Funktion | Puzzleblock (Jigsaw) |
+| Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
 | Mobs mit Standard-KI | Schwefelwürfel |
-| Abweichungen | Strukturen sind nachgebaut, nicht Block für Block Mojang; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
+| Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
+
+## Neu in 5.89
+
+| System | Stand |
+|---|---|
+| Baupläne von Mojang | 🟡 offline geprüft, im Spiel ungetestet – Der Server lädt beim ersten Start einmal Mojangs offizielle Server-Datei (rund 61 MB) und nimmt daraus die Baupläne. In BetterPMMP selbst liegt nichts davon. Ohne Internet oder mit `structures: vanilla-templates: false` in `betterpmmp.yml` gelten die bisherigen Strukturen |
+| Dörfer | 🟡 offline geprüft – alle fünf Stile mit den echten Häusern, Straßen, Feldern und Verzierungen, dazu verlassene Zombiedörfer. Das Gelände wird angepasst, und das Dorf sucht sich in der Nähe den ebensten Platz |
+| Plünderer-Außenposten | 🟡 offline geprüft – echter Wachturm, Zelte, Käfige und Zielscheiben |
+| Bastion, Antike Stadt, Pfadruine, Prüfungskammer | 🟡 offline geprüft – aus den echten Räumen zusammengesetzt; Prüfungsspawner bekommen ihre Mobs |
+| Waldanwesen | 🟡 offline geprüft – echte Räume, Grundriss nach eigenem Verfahren |
+| Iglu, Schiffswrack, Ozeanruine, Ruinenportal, Fossilien, Wüstenbrunnen, Verlassenes Lager | 🟡 offline geprüft – echte Baupläne |
+| Bewohner | 🟡 Plätze offline geprüft, Erscheinen im Spiel ungetestet – Dorfbewohner, Zombiedorfbewohner, Eisengolem, Katzen, Tiere, Kamele, Piglins, Piglin-Grobiane, Hoglins, Ertrunkene, Diener, Magier und Hilfsgeister stehen dort, wo der Bauplan sie vorsieht |
+| Ozeanmonument, Festung, Wüsten- und Dschungeltempel | 🟡 offline geprüft – Monument neu gebaut; Festungen haben immer ein Endportal und mindestens 30 Räume; Tempel stehen eben |
+| Verliese | 🟡 offline geprüft – mehr Versuche in den oberen Höhlen |
+| Bestehende Welten | Neue Strukturen entstehen nur in neuen Chunks; am Rand erkundeter Gebiete kann ein Bauwerk abgeschnitten sein |
 
 ## Neu in 5.86
 
@@ -212,7 +227,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Java: Schmiedetisch | 🟡 ungetestet – Netherit-Aufwertung (Vorlage + Diamantwerkzeug/-rüstung + Netheritbarren), Verzauberungen, Name und Abnutzung bleiben. Rüstungsbesätze fehlen |
 | Fix Java-Craften | 🟡 ungetestet – Bei der Rezeptsuche für Java wurden auch Steinsäge- und Kartentisch-Rezepte mit dem Werkbankraster verglichen: ein einzelner Block im Raster konnte ein Steinsägen-Ergebnis liefern statt des richtigen Rezepts (oder keins). Es zählen jetzt nur noch Werkbank-Rezepte |
 | Java: Amboss, Schleifstein, Kartentisch, Zaubertisch | 🟡 ungetestet (Bridge-Plugin 1.9.0) – öffnen als echte Java-Fenster. Ergebnis wird vom Server berechnet (dieselben Rechner wie für Bedrock: AnvilHelper, Schleifstein, Kartentisch) und als Vorschau gezeigt; Klick oder Shift-Klick aufs Ergebnis nimmt es und verbraucht die Zutaten über dieselben Transaktionen wie bei Bedrock (Plugins sehen sie, Amboss nutzt sich ab, Schleifstein gibt XP). Amboss: Namensfeld (Umbenennen), Levelkosten werden angezeigt, zu teuer = nicht nehmbar. Zaubertisch: die drei Optionen mit ihren Levelkosten, Klick verzaubert (Lapis und Level wie Vanilla). Shift-Klick sortiert in die passenden Felder |
-| Java: noch offen | ❌ Steinsäge, Webstuhl, Crafter, Leuchtfeuer, Handel |
+| Java: Steinsäge, Webstuhl, Crafter, Leuchtfeuer, Handel | 🟡 ungetestet – inzwischen eingebaut, öffnen als Java-Fenster |
 
 ## Neu in 5.68
 

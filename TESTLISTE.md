@@ -83,6 +83,10 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/structure save` und `/structure load`
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
+- [ ] 5.89, neue Welt: erster Start lädt die Baupläne (Konsole ohne Fehler), zweiter Start sofort
+- [ ] 5.89: `/locate village`, `/locate pillager_outpost`, `/locate woodland_mansion` – Gebäude vollständig, nicht im Hang
+- [ ] 5.89: Bewohner im Dorf, im Außenposten, im Waldanwesen und in der Bastion sind da und stecken nicht fest
+- [ ] 5.89: Prüfungskammer – Spawner starten, Tresore gehen auf
 - [ ] Bewohner von Strukturen: Shulker in End-Städten, Großwächter im Monument, Hexe in der Hütte
 - [ ] Hühnerjockeys (Babyzombie auf Huhn)
 - [ ] Betten im Nether/End explodieren

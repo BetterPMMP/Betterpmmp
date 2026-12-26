@@ -15,6 +15,11 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
 use pocketmine\math\Facing;
 use pocketmine\utils\Random;
+use pocketmine\world\generator\vanilla\structure\JavaTemplate;
+use pocketmine\world\generator\vanilla\structure\Jigsaw;
+use pocketmine\world\generator\vanilla\structure\TemplateStructure;
+use pocketmine\world\generator\vanilla\structure\VanillaTemplates;
+use function max;
 use function abs;
 use function in_array;
 use function sqrt;
@@ -58,7 +63,7 @@ final class UndergroundFeatures{
 	public function populate(BlockWriter $w, int $baseX, int $baseZ, Random $r) : void{
 		//vanilla: 8 dungeon attempts in the upper range + 4 deep ones
 		for($i = 0; $i < 12; ++$i){
-			$y = $i < 8 ? $r->nextRange(0, 120) : $r->nextRange(-58, -1);
+			$y = $i < 8 ? $r->nextRange(0, 60) : $r->nextRange(-58, -1);
 			$this->dungeon($w, $baseX + $r->nextBoundedInt(16), $y, $baseZ + $r->nextBoundedInt(16), $r);
 		}
 		if($r->nextBoundedInt(24) === 0){
@@ -285,6 +290,24 @@ final class UndergroundFeatures{
 	}
 
 	private function fossil(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
+		if(VanillaTemplates::available()){
+			//bones first, then ore over a tenth of them: coal, or diamonds in the depths
+			$name = "fossil/" . ($r->nextBoolean() ? "skull_" : "spine_") . (1 + $r->nextBoundedInt(4));
+			$rotation = $r->nextBoundedInt(4);
+			$y = max(-58, $y);
+			TemplateStructure::stamp($w, $r, $name, $x, $y, $z, $rotation, 0.9, true);
+			$ore = $y < 0 ? VanillaBlocks::DEEPSLATE_DIAMOND_ORE() : VanillaBlocks::COAL_ORE();
+			foreach(JavaTemplate::get($name . "_coal")?->blocks ?? [] as [$bx, $by, $bz, $block]){
+				if($block === "coal_ore" && $r->nextBoundedInt(10) === 0){
+					$template = JavaTemplate::get($name . "_coal");
+					[$rx, $rz] = Jigsaw::rotate($bx - ($template->sizeX >> 1), $bz - ($template->sizeZ >> 1), $rotation);
+					if($w->getBlock($x + $rx, $y + $by, $z + $rz)->isSolid()){
+						$w->setBlock($x + $rx, $y + $by, $z + $rz, $ore);
+					}
+				}
+			}
+			return;
+		}
 		$bone = VanillaBlocks::BONE_BLOCK();
 		$deep = $y < 0;
 		$coal = $deep ? VanillaBlocks::DIAMOND_ORE() : VanillaBlocks::COAL_ORE();

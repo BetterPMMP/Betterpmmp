@@ -23,6 +23,12 @@ final class StructureStart{
 	public array $pieces = [];
 	/** @var array<string, array{int, int, int}> named points of interest (e.g. the stronghold portal room) */
 	public array $markers = [];
+	/** Built from the game's templates: the mobs are marked, nothing else has to be added. */
+	public bool $templates = false;
+	/** @var (\Closure() : list<array{int, int, int, int}>)|null some blocks (x, y, z, type id) by which one sees whether it was really built */
+	public ?\Closure $evidence = null;
+	/** @var StructurePiece[] ground work around the buildings, drawn first; does not count for the size */
+	public array $ground = [];
 
 	public function __construct(
 		public readonly string $type,
@@ -40,6 +46,36 @@ final class StructureStart{
 		$this->maxY = max($this->maxY, $piece->maxY);
 		$this->maxZ = max($this->maxZ, $piece->maxZ);
 		return $piece;
+	}
+
+	public function addGround(StructurePiece $piece) : void{
+		$this->ground[] = $piece;
+	}
+
+	/** Whether the ground work or a piece may touch an area. */
+	public function touches(int $minX, int $minZ, int $maxX, int $maxZ) : bool{
+		if($this->intersectsColumn($minX, $minZ, $maxX, $maxZ)){
+			return true;
+		}
+		foreach($this->ground as $piece){
+			if($piece->intersectsColumn($minX, $minZ, $maxX, $maxZ)){
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether a building or street stands within some blocks of a column (villages have trees between the houses). */
+	public function coversColumn(int $x, int $z, int $margin) : bool{
+		if(!$this->templates){
+			return $this->containsColumn($x, $z, $margin);
+		}
+		foreach($this->pieces as $piece){
+			if($piece->intersectsColumn($x - $margin, $z - $margin, $x + $margin, $z + $margin)){
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Whether a new piece would overlap an existing one (with a margin). */

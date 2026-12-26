@@ -12,7 +12,7 @@ vanilla game engine on top so that you can play survival from start to finish.
 
 GitHub: https://github.com/BetterPMMP/Betterpmmp
 
-Current version: **5.86-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 5 keep working).
+Current version: **5.89-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 5 keep working).
 
 > Status: beta. Many systems behave like vanilla, but not every detail matches
 > the official Bedrock Dedicated Server yet. See `VANILLA-PARITY.md` for an honest
@@ -26,6 +26,7 @@ Current version: **5.86-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 
   y 200+, rivers, coasts, all 9 ocean types.
 - Caves: cheese, spaghetti and noodle caves, ravines, geodes, lakes, fossils, lava below y −55.
 - Pale garden biome (1.21.4) with pale oaks, hanging moss, eyeblossoms and creaking hearts.
+- Since 5.89 most structures are built from Mojang's own plans, which the server downloads once from Mojang.
 - Structures: villages (5 biome styles, streets, all 12 job buildings, farms, pens),
   mineshafts, strongholds with end portal, dungeons, desert and jungle temples, igloos,
   witch huts, pillager outposts, ruined portals, shipwrecks, ocean ruins, ocean monuments,
@@ -128,7 +129,7 @@ Anfang bis Ende spielen kann.
 
 GitHub: https://github.com/BetterPMMP/Betterpmmp
 
-Aktuelle Version: **5.86-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-MP 5 laufen weiter).
+Aktuelle Version: **5.89-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-MP 5 laufen weiter).
 
 > Stand: Beta. Viele Systeme verhalten sich wie in Vanilla, aber noch nicht jedes
 > Detail stimmt mit dem offiziellen Bedrock Dedicated Server überein. Den ehrlichen
@@ -142,6 +143,7 @@ Aktuelle Version: **5.86-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-M
   Tropfsteinhöhlen), Berge über y 200, Flüsse, Küsten, alle 9 Ozeanarten.
 - Höhlen: Käse-, Spaghetti- und Nudelhöhlen, Schluchten, Geoden, Seen, Fossilien, Lava unter y −55.
 - Blassgarten (1.21.4) mit Blasseichen, hängendem Moos, Augenblüten und Knarzherzen.
+- Seit 5.89 entstehen die meisten Strukturen aus Mojangs Bauplänen, die der Server einmal bei Mojang lädt.
 - Strukturen: Dörfer (5 Biom-Stile, Straßen, alle 12 Berufsgebäude, Felder, Gehege),
   Minen, Festungen mit Endportal, Verliese, Wüsten- und Dschungeltempel, Iglus,
   Hexenhütten, Plünderer-Außenposten, Ruinenportale, Schiffswracks, Ozeanruinen,

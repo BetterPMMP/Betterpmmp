@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\utils\Random;
+use pocketmine\world\generator\vanilla\OverworldClimate;
 use function in_array;
 
 abstract class SimpleStructure extends Structure{
@@ -61,5 +62,56 @@ abstract class SimpleStructure extends Structure{
 			$ctx->heightAt($x1, $z1) + $ctx->heightAt($x2, $z1) + $ctx->heightAt($x1, $z2) + $ctx->heightAt($x2, $z2) +
 			$ctx->heightAt(($x1 + $x2) >> 1, ($z1 + $z2) >> 1)
 		) / 5);
+	}
+
+	/** Chunks around the drawn chunk in which a small building looks for level ground. */
+	protected const SEARCH = 3;
+
+	/**
+	 * The most level place around a point that is still in one of the biomes.
+	 *
+	 * @param int[] $biomes empty = the biome of the point itself
+	 * @return array{int, int}
+	 */
+	protected static function levelPlace(StructureContext $ctx, int $x, int $z, int $half, array $biomes) : array{
+		$biomes = $biomes === [] ? [$ctx->biomeAt($x, 64, $z)] : $biomes;
+		$best = [$x, $z];
+		$bestRange = 1000;
+		for($ring = 0; $ring <= self::SEARCH * 2 && $bestRange > 3; ++$ring){
+			for($dx = -$ring; $dx <= $ring; ++$dx){
+				for($dz = -$ring; $dz <= $ring; ++$dz){
+					if(max(abs($dx), abs($dz)) !== $ring){
+						continue;
+					}
+					$cx = $x + $dx * 8;
+					$cz = $z + $dz * 8;
+					if(!in_array($ctx->biomeAt($cx, 64, $cz), $biomes, true)){
+						continue;
+					}
+					$heights = [$ctx->heightAt($cx, $cz), $ctx->heightAt($cx - $half, $cz - $half), $ctx->heightAt($cx + $half, $cz - $half), $ctx->heightAt($cx - $half, $cz + $half), $ctx->heightAt($cx + $half, $cz + $half)];
+					$range = max($heights) - min($heights);
+					if(min($heights) >= OverworldClimate::SEA_LEVEL && $range < $bestRange){
+						$bestRange = $range;
+						$best = [$cx, $cz];
+					}
+				}
+			}
+		}
+		return $best;
+	}
+
+	/**
+	 * Fits the ground to a building.
+	 *
+	 * @param array{int, int, int, int, int, int} $box
+	 */
+	protected static function levelGround(StructureStart $start, array $box, bool $sand) : void{
+		$piece = new JigsawPiece(["element_type" => "minecraft:single_pool_element", "location" => "", "projection" => "rigid"], $box[0], $box[1], $box[2], 0, $box, 1);
+		for($cx = ($box[0] - 10) >> 4; $cx <= ($box[3] + 10) >> 4; ++$cx){
+			for($cz = ($box[2] - 10) >> 4; $cz <= ($box[5] + 10) >> 4; ++$cz){
+				$start->addGround(new StructurePiece($cx << 4, $box[1], $cz << 4, ($cx << 4) + 15, $box[4], ($cz << 4) + 15,
+					static fn(StructureCanvas $c, Random $r) => TerrainAdapter::level($c, [$piece], $cx << 4, $cz << 4, $sand)));
+			}
+		}
 	}
 }

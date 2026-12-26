@@ -1089,6 +1089,7 @@ class Server{
 				return;
 			}
 
+			\pocketmine\world\generator\vanilla\structure\VanillaTemplates::prepare($this->dataPath, $this->logger);
 			if(!$this->startupPrepareWorlds()){
 				$this->forceShutdownExit();
 				return;
