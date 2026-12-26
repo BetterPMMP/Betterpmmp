@@ -16,6 +16,7 @@ use pocketmine\entity\AxolotlMob;
 use pocketmine\entity\CodMob;
 use pocketmine\entity\Entity;
 use pocketmine\entity\Location;
+use pocketmine\entity\property\MobVariants;
 use pocketmine\entity\PufferfishMob;
 use pocketmine\entity\SalmonMob;
 use pocketmine\entity\TadpoleMob;
@@ -25,7 +26,6 @@ use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 use pocketmine\player\Player;
 use pocketmine\world\sound\VanillaSound;
 use function array_search;
-use function count;
 use function mt_rand;
 
 /** Empties water and releases the mob it holds, like vanilla. */
@@ -70,9 +70,9 @@ class FishBucket extends GenericBedrockItem{
 		$class = self::MOBS[$this->getBedrockName()] ?? null;
 		if($class !== null){
 			$mob = new $class(Location::fromObject($pos->add(0.5, 0.1, 0.5), $world, mt_rand(0, 359), 0));
-			$look = $this->getNamedTag()->getIntArray(self::TAG_LOOK, []);
-			if(count($look) === 4){
-				$mob->setLook([$look[0], $look[1], $look[2], $look[3]]);
+			$look = MobVariants::readLook($this->getNamedTag(), self::TAG_LOOK);
+			if($look !== null){
+				$mob->setLook($look);
 			}
 			$mob->spawnToAll();
 		}

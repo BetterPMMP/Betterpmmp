@@ -26,6 +26,7 @@ PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70
 - **Sizes from Mojang's data:** rabbits, cats, wither skeletons, tropical fish, pufferfish, three salmon sizes, and babies such as turtles and pandas
 - **Health from Mojang's data:** cow 10, pig 10, sheep 8, chicken 4 (all were 20)
 - Fixed: two mobs at exactly the same spot could crash the server
+- Fixed: an armour stand with an empty slot crashed the server when its chunk was saved
 
 ### Good to know
 

@@ -13,6 +13,7 @@ use pocketmine\data\bedrock\LegacyBiomeIdToStringIdMap;
 use pocketmine\entity\Mob;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
+use pocketmine\utils\Binary;
 use pocketmine\world\weather\Weather;
 use function count;
 use function mt_rand;
@@ -131,11 +132,24 @@ final class MobVariants{
 			$sound = $nbt->getString(self::TAG_SOUND, "");
 			$mob->setSyncedActorProperty("minecraft:sound_variant", $sound !== "" ? $sound : $sounds[mt_rand(0, count($sounds) - 1)]);
 		}
-		$saved = $nbt->getIntArray(self::TAG_LOOK, []);
+		$saved = self::readLook($nbt, self::TAG_LOOK);
 		if($id === EntityIds::SHEEP && $nbt->getTag(self::TAG_LOOK) === null && $nbt->getTag("Sheared") !== null){
 			return [-1, -1, 0, -1]; // sheep of older builds stay white
 		}
-		return count($saved) === 4 ? [$saved[0], $saved[1], $saved[2], $saved[3]] : self::roll($mob);
+		return $saved ?? self::roll($mob);
+	}
+
+	/**
+	 * NBT gives the numbers of int arrays back unsigned: a saved -1 returns as 4294967295.
+	 *
+	 * @return array{int, int, int, int}|null
+	 */
+	public static function readLook(CompoundTag $nbt, string $tag) : ?array{
+		$saved = $nbt->getIntArray($tag, []);
+		if(count($saved) !== 4){
+			return null;
+		}
+		return [Binary::signInt($saved[0]), Binary::signInt($saved[1]), Binary::signInt($saved[2]), Binary::signInt($saved[3])];
 	}
 
 	/** @param array{int, int, int, int}|null $look */
