@@ -23,7 +23,12 @@ class CopperGolem extends Mob{
 	public static function getNetworkTypeId() : string{ return EntityIds::COPPER_GOLEM; }
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
-		return new EntitySizeInfo(0.9, 0.6);
+		return new EntitySizeInfo(0.98, 0.6);
+	}
+
+	protected function initEntity(\pocketmine\nbt\tag\CompoundTag $nbt) : void{
+		$this->setMaxHealth(12);
+		parent::initEntity($nbt);
 	}
 
 	public function getName() : string{

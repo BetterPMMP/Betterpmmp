@@ -183,6 +183,7 @@ final class SculkShriekers{
 				$warden = new WardenMob(new Location($x + 0.5, $y, $z + 0.5, $world, (float) mt_rand(0, 359), 0.0));
 				$warden->markNaturalSpawned();
 				$warden->spawnToAll();
+				$warden->emerge();
 				return true;
 			}
 		}

@@ -46,9 +46,26 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 |---|---|
 | Kern | – |
 | Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
-| Mobs mit Standard-KI | Schwefelwürfel |
+| Mobs mit Standard-KI | Kupfergolem (sortiert keine Kisten, oxidiert nicht) |
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
+
+## Neu in 5.90
+
+Alles in dieser Tabelle ist nur offline geprüft (Simulation mit der echten Welt-Klasse, Renderbilder), im Spiel ungetestet.
+
+| System | Stand |
+|---|---|
+| End | 🟡 Geländeform von Vanilla, kleine schwebende Inseln, Chorus-Wuchs, Säulen mit Grundgestein und Feuer, Käfige, Ausgangsportal mit allen 20 Portalblöcken, Gateway-Form. Behoben: Bei manchen Seeds fehlten die äußeren Inseln (und damit End-Städte) ganz |
+| Nether | 🟡 Geländeform und Lavameere von Vanilla, Oberflächen auch an Decken, dichte Pilzwälder, Ranken, Basaltdeltas mit Säulen, Lavaquellen, Glowstone |
+| Enderdrache | 🟡 Flug, Kreisen, Anflug, Landung, Atem, Brüllen, Sturzflug, Feuerbälle, Abheben, Rückflug zum Sterben. Neubeschwören mit vier Kristallen. Behoben: Während der Todesanimation erschien sofort ein zweiter Drache |
+| Bogen und Armbrust | 🟡 Skelettarten zeigen das Spannen, Plünderer und Piglins laden, halten und schießen die Armbrust sichtbar |
+| Animationen der Mobs | 🟡 alle 91 Mobs einzeln durchgespielt (Tag, Nacht, Kampf, Interaktion, Baby, Tod, Speichern): u. a. Wärter, Breeze, Magier mit Fangzähnen, Hexe, Wither, Phantom, Wächter, Fuchs, Panda, Ziege, Frosch, Gürteltier, Schnüffler, Kugelfisch, Schleime, Schaf (grast, Farben) |
+| Katze und Ozelot | 🟡 schleichen sich an, sprinten, springen und beißen; wilde Tiere laufen vor Spielern weg |
+| Größen | 🟡 Mojangs Größenfaktoren: Kaninchen, Katzen, Tropen- und Kugelfische, Witherskelette, Lachse in drei Größen, Babys von Schildkröte, Panda, Kamel, Schnüffler, Gürteltier. Trefferboxen angeglichen |
+| Lebenspunkte | 🟡 Kuh 10, Schwein 10, Schaf 8, Huhn 4 (vorher je 20), Kupfergolem 12, Zombiepferd 25, Kamelhusk 32, Nautilus 15 |
+| Abstürze | Zwei Mobs an genau derselben Stelle konnten den Server abstürzen lassen – behoben |
+| Bestehende Welten | Alte End- und Nether-Chunks bleiben, neue haben die neue Form: Am Rand entstehen sichtbare Kanten, und äußere End-Inseln liegen an anderen Stellen |
 
 ## Neu in 5.89
 

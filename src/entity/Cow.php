@@ -21,7 +21,7 @@ use function mt_rand;
 
 class Cow extends Animal{
 	public static function getNetworkTypeId() : string{ return EntityIds::COW; }
-	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(1.4, 0.9); }
+	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(1.3, 0.9); }
 	public function getName() : string{ return "Cow"; }
 	public function getDrops() : array{
 		$drops = [VanillaItems::RAW_BEEF()->setCount(mt_rand(1, 3))];

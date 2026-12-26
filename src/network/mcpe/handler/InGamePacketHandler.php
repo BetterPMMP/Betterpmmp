@@ -514,6 +514,12 @@ class InGamePacketHandler extends PacketHandler{
 				return true;
 			case UseItemTransactionData::ACTION_CLICK_AIR:
 				if($this->player->isUsingItem()){
+					if($this->player->getInventory()->getItemInHand() instanceof \pocketmine\item\Crossbow){
+						//BetterPMMP: the client reports a fully drawn crossbow with a second click while still holding the
+						//button; aborting here (like for food) meant that it never got loaded
+						$this->player->releaseHeldItem();
+						return true;
+					}
 					if(!$this->player->consumeHeldItem()){
 						$hungerAttr = $this->player->getAttributeMap()->get(Attribute::HUNGER) ?? throw new AssumptionFailedError();
 						$hungerAttr->markSynchronized(false);

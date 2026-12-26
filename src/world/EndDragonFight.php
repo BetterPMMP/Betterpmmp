@@ -9,19 +9,25 @@ declare(strict_types=1);
 
 namespace pocketmine\world;
 
+use pocketmine\block\BlockTypeIds;
 use pocketmine\block\ExtraVanillaBlocks;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\entity\BossBarTracker;
 use pocketmine\entity\EnderDragonMob;
 use pocketmine\entity\Location;
 use pocketmine\entity\object\EndCrystal;
+use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\NetworkBroadcastUtils;
+use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\network\mcpe\protocol\types\BossBarColor;
 use pocketmine\network\mcpe\protocol\types\BossBarOverlay;
 use pocketmine\network\mcpe\protocol\types\DimensionIds;
 use pocketmine\world\format\Chunk;
 use pocketmine\world\generator\the_end\TheEnd;
 use pocketmine\world\generator\vanilla\VanillaEnd;
+use pocketmine\world\particle\HugeExplodeSeedParticle;
+use function abs;
 use function array_map;
 use function array_values;
 use function count;
@@ -31,6 +37,7 @@ use function file_get_contents;
 use function file_put_contents;
 use function floor;
 use function in_array;
+use function intdiv;
 use function is_array;
 use function json_decode;
 use function json_encode;
@@ -49,6 +56,8 @@ use function strtolower;
  * - The boss bar is shown to every player near the island.
  * - When the dragon dies, the exit portal opens, the first kill leaves the
  *   dragon egg on top of the portal pillar, and an end gateway appears.
+ * - Four end crystals on the open portal bring the dragon back: the pillars
+ *   are rebuilt one after the other and the fight starts again.
  *
  * The state is stored in the world folder, so a slain dragon stays slain.
  */
@@ -70,6 +79,12 @@ final class EndDragonFight implements ChunkLoader{
 	private ?BossBarTracker $bossBar = null;
 	private ?EnderDragonMob $bossBarDragon = null;
 	private bool $populationRequested = false;
+	/** dragon respawn ritual: null when none is running, otherwise its age in steps of 10 ticks */
+	private ?int $ritual = null;
+	/** the ritual was cut off by a restart: the portal has to be opened again */
+	private bool $ritualInterrupted = false;
+	/** @var EndCrystal[] the four crystals on the exit portal */
+	private array $ritualCrystals = [];
 
 	private function __construct(private World $world){
 		$this->load();
@@ -111,6 +126,7 @@ final class EndDragonFight implements ChunkLoader{
 		$this->killed = (bool) ($data["killed"] ?? false);
 		$this->previouslyKilled = (bool) ($data["previouslyKilled"] ?? false);
 		$this->crystalsPlaced = (bool) ($data["crystalsPlaced"] ?? false);
+		$this->ritualInterrupted = (bool) ($data["ritual"] ?? false);
 		$this->gateways = array_values(array_map('intval', (array) ($data["gateways"] ?? [])));
 	}
 
@@ -120,6 +136,7 @@ final class EndDragonFight implements ChunkLoader{
 			"previouslyKilled" => $this->previouslyKilled,
 			"crystalsPlaced" => $this->crystalsPlaced,
 			"gateways" => $this->gateways,
+			"ritual" => $this->ritual !== null || $this->ritualInterrupted,
 		]));
 	}
 
@@ -149,6 +166,16 @@ final class EndDragonFight implements ChunkLoader{
 			}
 		}
 		return $dragons;
+	}
+
+	/** The last dragon is still playing its ten seconds of death; it must not be replaced meanwhile. */
+	private function isDragonDying() : bool{
+		foreach($this->world->getEntities() as $entity){
+			if($entity instanceof EnderDragonMob && !$entity->isClosed() && !$entity->isFlaggedForDespawn() && !$entity->isAlive()){
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** @return EndCrystal[] */
@@ -210,6 +237,18 @@ final class EndDragonFight implements ChunkLoader{
 			$this->bossBar?->hideAll();
 			return;
 		}
+		if($this->ritualInterrupted && $this->world->isChunkPopulated(0, 0)){
+			$this->ritualInterrupted = false;
+			if($this->killed){
+				$this->placePodium(true);
+			}
+			$this->save();
+		}
+		if($this->killed && $this->ritual !== null){
+			$this->registerLoaders();
+			$this->tickRitual($this->ritual++);
+			return;
+		}
 		if($this->killed){
 			$this->unregisterLoaders();
 			$this->bossBar?->hideAll();
@@ -242,9 +281,17 @@ final class EndDragonFight implements ChunkLoader{
 			$this->save();
 		}
 
+		// vanilla: an end crystal keeps a fire burning under itself
+		foreach($this->getPillarCrystals() as $crystal){
+			$at = $crystal->getPosition()->floor();
+			if($this->world->isChunkLoaded($at->x >> 4, $at->z >> 4) && $this->world->getBlock($at)->getTypeId() === BlockTypeIds::AIR){
+				$this->world->setBlock($at, VanillaBlocks::FIRE());
+			}
+		}
+
 		$dragons = $this->dragons();
 		if(count($dragons) === 0){
-			if(!$this->world->isChunkLoaded(0, 0)){
+			if(!$this->world->isChunkLoaded(0, 0) || $this->isDragonDying()){
 				return;
 			}
 			$dragon = new EnderDragonMob(new Location(0.5, 128.0, 0.5, $this->world, 0.0, 0.0));
@@ -282,20 +329,211 @@ final class EndDragonFight implements ChunkLoader{
 
 	/** Vanilla: the exit portal opens inside the bedrock bowl; the first kill leaves the egg. */
 	private function openExitPortal(bool $placeEgg) : void{
+		$this->placePodium(true);
+		if($placeEgg){
+			$this->world->setBlockAt(0, 69, 0, VanillaBlocks::DRAGON_EGG());
+		}
+	}
+
+	/** The bedrock bowl with its pillar and torches; open means filled with the 20 portal blocks. */
+	private function placePodium(bool $open) : void{
 		$world = $this->world;
-		$portal = VanillaBlocks::END_PORTAL();
-		for($dx = -2; $dx <= 2; ++$dx){
-			for($dz = -2; $dz <= 2; ++$dz){
+		$bedrock = VanillaBlocks::BEDROCK();
+		$inside = $open ? VanillaBlocks::END_PORTAL() : VanillaBlocks::AIR();
+		for($dx = -3; $dx <= 3; ++$dx){
+			for($dz = -3; $dz <= 3; ++$dz){
 				$d = $dx * $dx + $dz * $dz;
-				if($d >= 5 || ($dx === 0 && $dz === 0)){
+				if($d > 10 || $d === 0){
 					continue;
 				}
-				$world->setBlockAt($dx, 65, $dz, $portal);
+				$world->setBlockAt($dx, 64, $dz, $d > 5 ? VanillaBlocks::END_STONE() : $bedrock, false);
+				$world->setBlockAt($dx, 65, $dz, $d > 5 ? $bedrock : $inside, false);
 			}
 		}
-		if($placeEgg){
-			$world->setBlockAt(0, 69, 0, VanillaBlocks::DRAGON_EGG());
+		for($y = 64; $y <= 68; ++$y){
+			$world->setBlockAt(0, $y, 0, $bedrock, false);
 		}
+		foreach(Facing::HORIZONTAL as $face){
+			[$ox, , $oz] = Facing::OFFSET[$face];
+			$world->setBlockAt($ox, 67, $oz, VanillaBlocks::TORCH()->setFacing($face), false);
+		}
+	}
+
+	/** Vanilla: four end crystals on the edges of the open exit portal bring the dragon back. */
+	public function tryRespawn() : void{
+		if(!$this->killed || $this->ritual !== null || count($this->dragons()) > 0){
+			return;
+		}
+		$found = [];
+		foreach($this->getPillarCrystals() as $crystal){
+			$pos = $crystal->getPosition()->floor();
+			if($pos->y === 66 && (($pos->x === 0 && abs($pos->z) === 3) || ($pos->z === 0 && abs($pos->x) === 3))){
+				$found[$pos->x . ":" . $pos->z] = $crystal;
+			}
+		}
+		if(count($found) < 4){
+			return;
+		}
+		$this->ritualCrystals = array_values($found);
+		$this->ritual = 0;
+		$this->placePodium(false);
+		$this->registerLoaders();
+		foreach($this->getPillars() as [$x, $z]){
+			$this->world->requestChunkPopulation($x >> Chunk::COORD_BIT_SIZE, $z >> Chunk::COORD_BIT_SIZE, null);
+		}
+		$this->save();
+	}
+
+	private function beams(?Vector3 $target) : void{
+		foreach($this->ritualCrystals as $crystal){
+			$crystal->setBeamTarget($target);
+		}
+	}
+
+	private function growl() : void{
+		NetworkBroadcastUtils::broadcastPackets($this->world->getPlayers(), [PlaySoundPacket::create("mob.enderdragon.growl", 0.5, 100.0, 0.5, 20.0, 0.9, 0, false, null, null)]);
+	}
+
+	/**
+	 * Ten steps of beams into the sky, then every two seconds one pillar blows up and
+	 * stands there again with a new crystal, then the dragon arrives.
+	 */
+	private function tickRitual(int $step) : void{
+		foreach($this->ritualCrystals as $crystal){
+			if($crystal->isClosed() || !$crystal->isAlive()){
+				$this->endRitual(false);
+				return;
+			}
+		}
+		$sky = new Vector3(0, 128, 0);
+		$pillars = $this->getPillars();
+		if($step < 10){
+			if($step === 0){ $this->beams($sky); }
+			if($step === 0 || $step === 5 || $step === 9){ $this->growl(); }
+			return;
+		}
+		$index = intdiv($step - 10, 4);
+		if($index < count($pillars)){
+			[$x, $z, $height] = $pillars[$index];
+			$top = 65 + $height;
+			$phase = ($step - 10) % 4;
+			if($phase === 0){
+				$this->beams(new Vector3($x, $top + 1, $z));
+			}elseif($phase === 3){
+				if(!$this->areaLoaded($x, $z)){
+					--$this->ritual; // wait until the pillar's chunks are there
+					return;
+				}
+				$this->rebuildPillar($pillars[$index]);
+			}
+			return;
+		}
+		$rest = $step - 10 - count($pillars) * 4;
+		if($rest === 0){ $this->beams($sky); }
+		if($rest === 0 || $rest >= 8){ $this->growl(); }
+		if($rest >= 10){
+			$this->endRitual(true);
+		}
+	}
+
+	private function areaLoaded(int $x, int $z) : bool{
+		foreach([[-10, -10], [10, -10], [-10, 10], [10, 10]] as [$ox, $oz]){
+			if(!$this->world->isChunkLoaded(($x + $ox) >> 4, ($z + $oz) >> 4)){
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @param array{int, int, int, bool} $pillar */
+	private function rebuildPillar(array $pillar) : void{
+		[$x, $z, $height, $caged] = $pillar;
+		$world = $this->world;
+		$top = 65 + $height;
+		foreach($this->getPillarCrystals() as $crystal){
+			$pos = $crystal->getPosition();
+			if(abs($pos->x - $x) < 5 && abs($pos->z - $z) < 5){
+				$crystal->flagForDespawn();
+			}
+		}
+		$air = VanillaBlocks::AIR();
+		for($bx = $x - 10; $bx <= $x + 10; ++$bx){
+			for($bz = $z - 10; $bz <= $z + 10; ++$bz){
+				for($y = $top - 10; $y <= $top + 10; ++$y){
+					if($world->getBlockAt($bx, $y, $bz, false, false)->getTypeId() !== BlockTypeIds::AIR){
+						$world->setBlockAt($bx, $y, $bz, $air, false);
+					}
+				}
+			}
+		}
+		(new Explosion(new Position($x + 0.5, $top, $z + 0.5, $world), 5))->explodeB();
+		$radius = 2 + intdiv(intdiv($top - 76, 3), 3);
+		$obsidian = VanillaBlocks::OBSIDIAN();
+		$bars = VanillaBlocks::IRON_BARS();
+		for($dx = -$radius; $dx <= $radius; ++$dx){
+			for($dz = -$radius; $dz <= $radius; ++$dz){
+				if($dx * $dx + $dz * $dz <= $radius * $radius + 1){
+					for($y = 0; $y < $top; ++$y){
+						if($world->getBlockAt($x + $dx, $y, $z + $dz, false, false)->getTypeId() !== BlockTypeIds::OBSIDIAN){
+							$world->setBlockAt($x + $dx, $y, $z + $dz, $obsidian, false);
+						}
+					}
+				}
+			}
+		}
+		if($caged){
+			for($dx = -2; $dx <= 2; ++$dx){
+				for($dz = -2; $dz <= 2; ++$dz){
+					for($y = 0; $y <= 3; ++$y){
+						if(abs($dx) === 2 || abs($dz) === 2 || $y === 3){
+							$world->setBlockAt($x + $dx, $top + $y, $z + $dz, $bars, false);
+						}
+					}
+				}
+			}
+		}
+		$world->setBlockAt($x, $top, $z, VanillaBlocks::BEDROCK(), false);
+		$world->setBlockAt($x, $top + 1, $z, VanillaBlocks::FIRE());
+		$crystal = new EndCrystal(new Location($x + 0.5, $top + 1, $z + 0.5, $world, 0.0, 0.0));
+		$crystal->setShowBase(true);
+		$crystal->setInvulnerable(true);
+		$crystal->setBeamTarget(new Vector3(0, 128, 0));
+		$crystal->spawnToAll();
+	}
+
+	private function endRitual(bool $success) : void{
+		$this->ritual = null;
+		$portalCrystals = $this->ritualCrystals;
+		$this->ritualCrystals = [];
+		foreach($this->getPillarCrystals() as $crystal){
+			$crystal->setInvulnerable(false);
+			$crystal->setBeamTarget(null);
+		}
+		if($success){
+			$this->killed = false; // the next tick lets the dragon in
+			$this->crystalsPlaced = true;
+			foreach($portalCrystals as $crystal){
+				(new Explosion($crystal->getPosition(), 6, $crystal))->explodeB();
+				$crystal->flagForDespawn();
+			}
+		}else{
+			$this->placePodium(true);
+		}
+		$this->save();
+	}
+
+	/**
+	 * Bedrock around an end gateway: a plus above and below it and a tip at each end.
+	 * @return list<array{int, int, int}>
+	 */
+	public static function gatewayShape() : array{
+		$shape = [[0, -2, 0], [0, 2, 0]];
+		foreach([-1, 1] as $dy){
+			foreach([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as [$ox, $oz]){
+				$shape[] = [$ox, $dy, $oz];
+			}
+		}
+		return $shape;
 	}
 
 	/** One of the 20 end gateways in a ring at radius 96, y 75, like vanilla. */
@@ -321,12 +559,10 @@ final class EndDragonFight implements ChunkLoader{
 				}
 				$gateway = ExtraVanillaBlocks::get("minecraft:end_gateway");
 				$bedrock = VanillaBlocks::BEDROCK();
-				foreach([-1, 1] as $dy){
-					$world->setBlockAt($x, $y + $dy, $z, $bedrock);
-					foreach([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$ox, $oz]){
-						$world->setBlockAt($x + $ox, $y + $dy, $z + $oz, $bedrock);
-					}
+				foreach(self::gatewayShape() as [$ox, $oy, $oz]){
+					$world->setBlockAt($x + $ox, $y + $oy, $z + $oz, $bedrock);
 				}
+				$world->addParticle(new Vector3($x + 0.5, $y + 0.5, $z + 0.5), new HugeExplodeSeedParticle());
 				$world->setBlockAt($x, $y, $z, $gateway ?? VanillaBlocks::END_PORTAL());
 			},
 			static function() : void{}

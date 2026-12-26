@@ -153,6 +153,10 @@ final class MobBehaviours{
 		$dz = $target->z - $pos->z;
 		$distance = sqrt($dx * $dx + $dy * $dy + $dz * $dz);
 		if($distance > 0.01){
+			if($mob instanceof \pocketmine\entity\GenericFreeMotionMob){
+				$mob->steer($dx / $distance * $speed, $dy / $distance * $speed, $dz / $distance * $speed, 0.25, 20.0);
+				return $distance;
+			}
 			$mob->setMotion(new Vector3($dx / $distance * $speed, $dy / $distance * $speed, $dz / $distance * $speed));
 			$mob->setRotation(rad2deg(atan2(-$dx, $dz)), 0.0);
 		}

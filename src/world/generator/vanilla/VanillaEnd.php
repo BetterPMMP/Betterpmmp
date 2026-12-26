@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace pocketmine\world\generator\vanilla;
 
 use pocketmine\block\Block;
+use pocketmine\block\ExtraVanillaBlocks;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
 use pocketmine\math\Facing;
@@ -19,11 +20,12 @@ use pocketmine\world\format\Chunk;
 use pocketmine\world\format\PalettedBlockArray;
 use pocketmine\world\format\SubChunk;
 use pocketmine\world\generator\Generator;
-use pocketmine\world\generator\noise\Simplex;
 use pocketmine\world\generator\vanilla\structure\EndCity;
 use pocketmine\world\generator\vanilla\structure\StructureContext;
 use pocketmine\world\generator\vanilla\structure\StructureManager;
+use pocketmine\world\EndDragonFight;
 use function abs;
+use function ceil;
 use function count;
 use function floor;
 use function cos;
@@ -44,8 +46,8 @@ use const M_PI;
  */
 class VanillaEnd extends Generator{
 
-	private Simplex $islandNoise;
-	private Simplex $surfaceNoise;
+	private EndIslandNoise $islandNoise;
+	private BlendedNoise $terrain;
 	private StructureManager $structures;
 	private int $endStone;
 	private int $air;
@@ -53,8 +55,8 @@ class VanillaEnd extends Generator{
 	public function __construct(int $seed, string $preset){
 		parent::__construct($seed, $preset);
 		$r = new Random($seed ^ 0x456E6421);
-		$this->islandNoise = new Simplex($r, 1, 0.5, 1.0);
-		$this->surfaceNoise = new Simplex($r, 2, 0.5, 1 / 24);
+		$this->islandNoise = new EndIslandNoise($seed);
+		$this->terrain = new BlendedNoise($r, 0.25, 0.25, 80, 160, 4);
 		$this->endStone = VanillaBlocks::END_STONE()->getStateId();
 		$this->air = VanillaBlocks::AIR()->getStateId();
 		$ctx = new StructureContext($seed, fn(int $x, int $y, int $z) : int => B::THE_END, fn(int $x, int $z) : int => $this->surfaceHeight($x, $z) ?? 0);
@@ -86,7 +88,7 @@ class VanillaEnd extends Generator{
 		if($chunkX * $chunkX + $chunkZ * $chunkZ > 2500){ //closer than ~800 blocks no outer island can reach
 			for($o = $chunkX - 12; $o <= $chunkX + 12; ++$o){
 				for($p = $chunkZ - 12; $p <= $chunkZ + 12; ++$p){
-					if($o * $o + $p * $p > 4096 && $this->islandNoise->getNoise2D($o, $p) < -0.9){
+					if($o * $o + $p * $p > 4096 && $this->islandNoise->get($o, $p) < -0.9){
 						$list[] = [$o * 2.0, $p * 2.0, (abs($o) * 3439 + abs($p) * 147) % 13 + 9];
 					}
 				}
@@ -111,13 +113,72 @@ class VanillaEnd extends Generator{
 		return $f;
 	}
 
+	private const CELLS_Y = 32;
+	private const CELL_Y = 4;
+
+	/** @var array<string, list<float>> */
+	private array $columnCache = [];
+
+	/**
+	 * Vanilla end density of one 8x8 corner, every 4 blocks from y 0 to 128.
+	 * @return list<float>
+	 */
+	private function column(int $gx, int $gz) : array{
+		$key = $gx . ":" . $gz;
+		if(isset($this->columnCache[$key])){
+			return $this->columnCache[$key];
+		}
+		if(count($this->columnCache) > 1024){
+			$this->columnCache = [];
+		}
+		$x = $gx * 8;
+		$z = $gz * 8;
+		$island = ($this->islandValue($x, $z) - 8) / 128;
+		$column = [];
+		for($i = 0; $i <= self::CELLS_Y; ++$i){
+			$y = $i * self::CELL_Y;
+			if($island < -0.6 || $y < 4 || $y > 76){
+				$column[] = -0.234375; //void: the noise cannot lift it above zero
+				continue;
+			}
+			$d = $island + $this->terrain->get($x, $y, $z);
+			if($y > 56){
+				$d = -23.4375 + (1 - ($y - 56) / 256) * ($d + 23.4375);
+			}
+			if($y < 32){
+				$d = -0.234375 + ($y - 4) / 28 * ($d + 0.234375);
+			}
+			$column[] = $d;
+		}
+		return $this->columnCache[$key] = $column;
+	}
+
 	/** Surface height of the island at a column, or null over the void. */
 	public function surfaceHeight(int $x, int $z) : ?int{
-		$f = $this->islandValue($x, $z);
-		if($f <= 0){
-			return null;
+		$gx = $x >> 3;
+		$gz = $z >> 3;
+		$fx = ($x & 7) / 8;
+		$fz = ($z & 7) / 8;
+		$c00 = $this->column($gx, $gz);
+		$c10 = $this->column($gx + 1, $gz);
+		$c01 = $this->column($gx, $gz + 1);
+		$c11 = $this->column($gx + 1, $gz + 1);
+		$above = 0.0;
+		for($i = self::CELLS_Y; $i >= 0; --$i){
+			$a = $c00[$i] + ($c10[$i] - $c00[$i]) * $fx;
+			$b = $c01[$i] + ($c11[$i] - $c01[$i]) * $fx;
+			$d = $a + ($b - $a) * $fz;
+			if($d > 0){
+				for($l = self::CELL_Y - 1; $l > 0; --$l){
+					if($d + ($above - $d) * $l / self::CELL_Y > 0){
+						break;
+					}
+				}
+				return $i * self::CELL_Y + $l;
+			}
+			$above = $d;
 		}
-		return (int) (55 + min($f, 60) * 0.13 + $this->surfaceNoise->noise2D($x, $z, true) * 2);
+		return null;
 	}
 
 	/**
@@ -153,25 +214,43 @@ class VanillaEnd extends Generator{
 		}
 		$baseX = $chunkX << 4;
 		$baseZ = $chunkZ << 4;
-		//island columns: top surface, cone-shaped underside
-		for($x = 0; $x < 16; ++$x){
-			for($z = 0; $z < 16; ++$z){
-				$wx = $baseX + $x;
-				$wz = $baseZ + $z;
-				$f = $this->islandValue($wx, $wz);
-				if($f <= 0){
-					continue;
-				}
-				$top = (int) (55 + min($f, 60) * 0.13 + $this->surfaceNoise->noise2D($wx, $wz, true) * 2);
-				$bottom = (int) (55 - $f * 0.42 + $this->surfaceNoise->noise2D($wz, $wx, true) * 3);
-				for($y = max(1, $bottom); $y <= $top; ++$y){
-					$chunk->setBlockStateId($x, $y, $z, $this->endStone);
+		//islands: vanilla density, interpolated in cells of 8x4x8 blocks
+		for($cx = 0; $cx < 2; ++$cx){
+			for($cz = 0; $cz < 2; ++$cz){
+				$gx = ($chunkX << 1) + $cx;
+				$gz = ($chunkZ << 1) + $cz;
+				$c00 = $this->column($gx, $gz);
+				$c10 = $this->column($gx + 1, $gz);
+				$c01 = $this->column($gx, $gz + 1);
+				$c11 = $this->column($gx + 1, $gz + 1);
+				for($i = 0; $i < self::CELLS_Y; ++$i){
+					if(max($c00[$i], $c10[$i], $c01[$i], $c11[$i], $c00[$i + 1], $c10[$i + 1], $c01[$i + 1], $c11[$i + 1]) <= 0){
+						continue;
+					}
+					for($l = 0; $l < self::CELL_Y; ++$l){
+						$f = $l / self::CELL_Y;
+						$y = $i * self::CELL_Y + $l;
+						$a = $c00[$i] + ($c00[$i + 1] - $c00[$i]) * $f;
+						$b = $c10[$i] + ($c10[$i + 1] - $c10[$i]) * $f;
+						$c = $c01[$i] + ($c01[$i + 1] - $c01[$i]) * $f;
+						$d = $c11[$i] + ($c11[$i + 1] - $c11[$i]) * $f;
+						for($x = 0; $x < 8; ++$x){
+							$n = $a + ($b - $a) * $x / 8;
+							$m = $c + ($d - $c) * $x / 8;
+							for($z = 0; $z < 8; ++$z){
+								if($n + ($m - $n) * $z / 8 > 0){
+									$chunk->setBlockStateId(($cx << 3) + $x, $y, ($cz << 3) + $z, $this->endStone);
+								}
+							}
+						}
+					}
 				}
 			}
 		}
 		//spikes
 		$obsidian = VanillaBlocks::OBSIDIAN()->getStateId();
 		$bars = VanillaBlocks::IRON_BARS()->getStateId();
+		$bedrock = VanillaBlocks::BEDROCK()->getStateId();
 		foreach(self::getPillars() as [$px, $pz, $height, $caged, $radius]){
 			if($px + $radius + 2 < $baseX || $px - $radius - 2 > $baseX + 15 || $pz + $radius + 2 < $baseZ || $pz - $radius - 2 > $baseZ + 15){
 				continue;
@@ -182,12 +261,16 @@ class VanillaEnd extends Generator{
 					$dx = $baseX + $x - $px;
 					$dz = $baseZ + $z - $pz;
 					if($dx * $dx + $dz * $dz <= $radius * $radius + 1){
-						for($y = 40; $y <= $top; ++$y){
+						for($y = 0; $y < $top; ++$y){
 							$chunk->setBlockStateId($x, $y, $z, $obsidian);
+						}
+						if($dx === 0 && $dz === 0){ //the crystal stands on bedrock, in a fire
+							$chunk->setBlockStateId($x, $top, $z, $bedrock);
+							$chunk->setBlockStateId($x, $top + 1, $z, VanillaBlocks::FIRE()->getStateId());
 						}
 					}
 					if($caged && abs($dx) <= 2 && abs($dz) <= 2){
-						for($y = $top + 1; $y <= $top + 3; ++$y){
+						for($y = $top; $y <= $top + 3; ++$y){
 							if(abs($dx) === 2 || abs($dz) === 2 || $y === $top + 3){
 								$chunk->setBlockStateId($x, $y, $z, $bars);
 							}
@@ -198,7 +281,6 @@ class VanillaEnd extends Generator{
 		}
 		//exit portal frame (activated by the dragon fight code at y 64/65)
 		if($chunkX >= -1 && $chunkX <= 0 && $chunkZ >= -1 && $chunkZ <= 0){
-			$bedrock = VanillaBlocks::BEDROCK()->getStateId();
 			for($dx = -3; $dx <= 3; ++$dx){
 				for($dz = -3; $dz <= 3; ++$dz){
 					$wx = $dx;
@@ -210,14 +292,14 @@ class VanillaEnd extends Generator{
 					if($d > 10){
 						continue;
 					}
-					for($y = 58; $y <= 63; ++$y){
+					for($y = 63; $y > 0 && $chunk->getBlockStateId($wx & 15, $y, $wz & 15) === $this->air; --$y){
 						$chunk->setBlockStateId($wx & 15, $y, $wz & 15, $this->endStone);
 					}
-					$chunk->setBlockStateId($wx & 15, 64, $wz & 15, $bedrock);
-					if($d >= 5){
+					$chunk->setBlockStateId($wx & 15, 64, $wz & 15, $d > 5 ? $this->endStone : $bedrock);
+					if($d > 5){
 						$chunk->setBlockStateId($wx & 15, 65, $wz & 15, $bedrock);
 					}
-					for($y = 66; $y <= 70; ++$y){
+					for($y = $d > 5 ? 66 : 65; $y <= 80; ++$y){
 						$chunk->setBlockStateId($wx & 15, $y, $wz & 15, $this->air);
 					}
 					if($dx === 0 && $dz === 0){
@@ -255,43 +337,92 @@ class VanillaEnd extends Generator{
 			}
 		}
 		$this->structures->populate($w, $chunkX, $chunkZ);
-		//chorus plants on the outer islands
-		if($baseX * $baseX + $baseZ * $baseZ > 1000 * 1000){
-			for($i = 0, $n = $r->nextBoundedInt(5); $i < $n; ++$i){
-				$x = $baseX + $r->nextBoundedInt(16);
-				$z = $baseZ + $r->nextBoundedInt(16);
-				$y = $w->highest($x, $z);
-				if($y !== null && $w->get($x, $y, $z) === $this->endStone){
-					$this->chorus($w, $x, $y + 1, $z, $r, 0);
+		//outer islands: chorus plants and the odd return gateway on the highlands, tiny islands in the void between
+		if($chunkX * $chunkX + $chunkZ * $chunkZ > 4096){
+			$value = $this->islandValue($baseX + 8, $baseZ + 8);
+			if($value > 40){
+				for($i = 0, $n = $r->nextBoundedInt(5); $i < $n; ++$i){
+					$x = $baseX + $r->nextBoundedInt(16);
+					$z = $baseZ + $r->nextBoundedInt(16);
+					$y = $w->highest($x, $z);
+					if($y !== null && $w->get($x, $y, $z) === $this->endStone && $w->get($x, $y + 1, $z) === $this->air){
+						$w->setBlock($x, $y + 1, $z, VanillaBlocks::CHORUS_PLANT());
+						$this->chorus($w, $x, $y + 1, $z, $r, $x, $z, 0);
+					}
+				}
+				if($r->nextBoundedInt(700) === 0){
+					$x = $baseX + $r->nextBoundedInt(16);
+					$z = $baseZ + $r->nextBoundedInt(16);
+					$y = $w->highest($x, $z);
+					$gateway = ExtraVanillaBlocks::get("minecraft:end_gateway");
+					if($y !== null && $gateway !== null){
+						$y += 3 + $r->nextBoundedInt(7);
+						foreach(EndDragonFight::gatewayShape() as [$ox, $oy, $oz]){
+							$w->setBlock($x + $ox, $y + $oy, $z + $oz, VanillaBlocks::BEDROCK());
+						}
+						$w->setBlock($x, $y, $z, $gateway);
+					}
+				}
+			}elseif($value < -20 && $r->nextBoundedInt(14) === 0){
+				for($i = 0, $n = $r->nextBoundedInt(4) === 0 ? 2 : 1; $i < $n; ++$i){
+					$this->smallIsland($w, $baseX + $r->nextBoundedInt(16), 55 + $r->nextBoundedInt(16), $baseZ + $r->nextBoundedInt(16), $r);
 				}
 			}
 		}
 	}
 
-	private function chorus(BlockWriter $w, int $x, int $y, int $z, Random $r, int $depth) : void{
+	/** A small floating cone of end stone. */
+	private function smallIsland(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
+		$size = $r->nextBoundedInt(3) + 4.0;
+		for($dy = 0; $size > 0.5; --$dy){
+			$reach = (int) ceil($size);
+			for($dx = -$reach; $dx <= $reach; ++$dx){
+				for($dz = -$reach; $dz <= $reach; ++$dz){
+					if($dx * $dx + $dz * $dz <= ($size + 1) * ($size + 1)){
+						$w->set($x + $dx, $y + $dy, $z + $dz, $this->endStone);
+					}
+				}
+			}
+			$size -= $r->nextBoundedInt(2) + 0.5;
+		}
+	}
+
+	private function freeAround(BlockWriter $w, int $x, int $y, int $z, ?int $except) : bool{
+		foreach(Facing::HORIZONTAL as $face){
+			[$ox, , $oz] = Facing::OFFSET[$face];
+			if($face !== $except && $w->get($x + $ox, $y, $z + $oz) !== $this->air){
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Vanilla chorus growth: branches keep a block of air to each other and end in a flower. */
+	private function chorus(BlockWriter $w, int $x, int $y, int $z, Random $r, int $rootX, int $rootZ, int $depth) : void{
 		$plant = VanillaBlocks::CHORUS_PLANT();
-		$height = 1 + $r->nextBoundedInt($depth === 0 ? 4 : 3);
-		for($i = 0; $i < $height; ++$i){
-			if($w->get($x, $y + $i, $z) !== $this->air){
+		$height = 1 + $r->nextBoundedInt(4) + ($depth === 0 ? 1 : 0);
+		for($i = 1; $i <= $height; ++$i){
+			if($w->get($x, $y + $i, $z) !== $this->air || !$this->freeAround($w, $x, $y + $i, $z, null)){
 				return;
 			}
 			$w->setBlock($x, $y + $i, $z, $plant);
 		}
-		$top = $y + $height - 1;
+		$grown = false;
 		if($depth < 4){
-			$branches = $r->nextBoundedInt(4 - $depth) + ($depth === 0 ? 1 : 0);
-			for($b = 0; $b < $branches; ++$b){
+			for($b = $r->nextBoundedInt(4) + ($depth === 0 ? 1 : 0); $b > 0; --$b){
 				$face = Facing::HORIZONTAL[$r->nextBoundedInt(4)];
 				[$ox, , $oz] = Facing::OFFSET[$face];
-				if($w->get($x + $ox, $top, $z + $oz) === $this->air && abs($ox * ($depth + 1)) <= 7){
-					$w->setBlock($x + $ox, $top, $z + $oz, $plant);
-					$this->chorus($w, $x + $ox, $top + 1, $z + $oz, $r, $depth + 1);
+				$nx = $x + $ox;
+				$nz = $z + $oz;
+				if(abs($nx - $rootX) < 8 && abs($nz - $rootZ) < 8 && $w->get($nx, $y + $height, $nz) === $this->air && $w->get($nx, $y + $height - 1, $nz) === $this->air && $this->freeAround($w, $nx, $y + $height, $nz, Facing::opposite($face))){
+					$grown = true;
+					$w->setBlock($nx, $y + $height, $nz, $plant);
+					$this->chorus($w, $nx, $y + $height, $nz, $r, $rootX, $rootZ, $depth + 1);
 				}
 			}
-			if($branches > 0){
-				return;
-			}
 		}
-		$w->setBlock($x, $top + 1, $z, VanillaBlocks::CHORUS_FLOWER());
+		if(!$grown){
+			$w->setBlock($x, $y + $height, $z, VanillaBlocks::CHORUS_FLOWER()->setAge(5));
+		}
 	}
 }

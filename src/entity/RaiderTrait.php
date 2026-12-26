@@ -33,6 +33,7 @@ trait RaiderTrait{
 
 	public function setCaptain(bool $captain = true) : void{
 		$this->captain = $captain;
+		$this->setAnimationFlag(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags::ILLAGER_CAPTAIN, $captain);
 		$this->getArmorInventory()->setHelmet($captain ? VanillaItems::OMINOUS_BANNER() : VanillaItems::AIR());
 		$this->setPersistent();
 	}

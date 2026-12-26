@@ -1,3 +1,12 @@
+# BetterPMMP 5.90 — End und Nether
+
+- Beide Dimensionen nutzen die Geländeform von Vanilla (gemischtes Perlin-Rauschen, 8×4×8-Zellen).
+- End: Hauptinsel, äußere Inseln (bei jedem Seed), kleine schwebende Inseln, Chorus, Säulen, Portal, Gateways.
+- Nether: Lavameere, Decken und Böden je Biom, Basaltdeltas, Pilzwälder, Ranken, Glowstone.
+- Bestehende Welten: Am Rand zu alten Chunks entstehen sichtbare Kanten. Für ein einheitliches Bild End und Nether
+  neu erzeugen (vorher sichern, Bauten darin gehen verloren).
+- Nur offline geprüft (erzeugt, gemessen, gerendert).
+
 # BetterPMMP 5.89 — Strukturen aus Mojangs Bauplänen
 
 - Beim ersten Start lädt der Server einmal Mojangs offizielle Server-Datei (rund 61 MB) und legt die Baupläne in

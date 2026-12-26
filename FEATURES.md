@@ -12,7 +12,7 @@ vanilla game engine on top so that you can play survival from start to finish.
 
 GitHub: https://github.com/BetterPMMP/Betterpmmp
 
-Current version: **5.89-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 5 keep working).
+Current version: **5.90-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 5 keep working).
 
 > Status: beta. Many systems behave like vanilla, but not every detail matches
 > the official Bedrock Dedicated Server yet. See `VANILLA-PARITY.md` for an honest
@@ -33,13 +33,14 @@ Current version: **5.89-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 
   woodland mansions, ancient cities, trail ruins, buried treasure, **trial chambers**.
 - Nether generator with 5 biomes, nether fortresses, bastions.
 - Vanilla End: island shape, obsidian pillars, outer islands, chorus plants, end cities and end ships.
+- Since 5.90 the End and the Nether use the vanilla terrain shape (blended noise, lava seas, basalt deltas).
 - All blocks and items of the 1.26.60 palette are registered.
 
 ### Dimensions, bosses and progression
 - Nether and End are created automatically; working nether and end portals.
 - Eye of ender flies to the nearest stronghold; end gateways; elytra gliding.
-- Ender dragon fight like vanilla: crystals, flight phases, breath attack, boss bar,
-  exit portal, dragon egg, end gateways.
+- Ender dragon fight like vanilla: crystals, flight phases, breath attack, fireballs, boss bar,
+  exit portal, dragon egg, end gateways, respawn with four end crystals.
 - Wither: summoning, boss bar and attacks.
 
 ### Redstone
@@ -52,6 +53,8 @@ Current version: **5.89-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 
 ### Mobs and AI
 - A* pathfinding: mobs walk around obstacles, jump up blocks and swim.
 - Vanilla natural spawning: categories, caps, packs, biome spawn tables, light levels.
+- Since 5.90 mobs send the signals the client needs for its animations: bow and crossbow, spells, sniffing,
+  digging, roaring, sleeping, sneaking, ramming and more; sizes and health follow Mojang's data.
 - Hostile mobs with melee and ranged combat; baby zombies; zombies break doors on Hard;
   creepers (charged by lightning); witches throw potions; bogged and strays shoot tipped arrows.
 - Breeze, creaking, warden (summoned by sculk shriekers), pillager patrols and captains.
@@ -129,7 +132,7 @@ Anfang bis Ende spielen kann.
 
 GitHub: https://github.com/BetterPMMP/Betterpmmp
 
-Aktuelle Version: **5.89-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-MP 5 laufen weiter).
+Aktuelle Version: **5.90-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-MP 5 laufen weiter).
 
 > Stand: Beta. Viele Systeme verhalten sich wie in Vanilla, aber noch nicht jedes
 > Detail stimmt mit dem offiziellen Bedrock Dedicated Server überein. Den ehrlichen
@@ -144,6 +147,8 @@ Aktuelle Version: **5.89-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-M
 - Höhlen: Käse-, Spaghetti- und Nudelhöhlen, Schluchten, Geoden, Seen, Fossilien, Lava unter y −55.
 - Blassgarten (1.21.4) mit Blasseichen, hängendem Moos, Augenblüten und Knarzherzen.
 - Seit 5.89 entstehen die meisten Strukturen aus Mojangs Bauplänen, die der Server einmal bei Mojang lädt.
+- Seit 5.90 haben End und Nether die Geländeform von Vanilla; Drachenkampf samt Neubeschwörung, Mob-Animationen,
+  Größen und Lebenspunkte folgen Mojangs Daten.
 - Strukturen: Dörfer (5 Biom-Stile, Straßen, alle 12 Berufsgebäude, Felder, Gehege),
   Minen, Festungen mit Endportal, Verliese, Wüsten- und Dschungeltempel, Iglus,
   Hexenhütten, Plünderer-Außenposten, Ruinenportale, Schiffswracks, Ozeanruinen,

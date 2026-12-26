@@ -1571,6 +1571,9 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		if($this->javaEatStart >= 0 && $currentTick - $this->javaEatStart >= self::JAVA_EAT_TICKS){
 			$this->finishJavaItemUse();
 		}
+		if($this->isUsingItem() && ($crossbow = $this->inventory->getItemInHand()) instanceof \pocketmine\item\Crossbow){
+			$crossbow->tickLoading($this);
+		}
 		if($this->isUsingItem() && ($spear = $this->inventory->getItemInHand()) instanceof Spear){
 			$this->tickSpearCharge($spear, $currentTick);
 		}elseif($this->spearLastPos !== null){

@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.89--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.90--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
   <img src="https://img.shields.io/badge/Bedrock-1.26.70-2f81f7?style=flat-square" alt="Bedrock 1.26.70">
   <img src="https://img.shields.io/badge/API-5.51.0-8957e5?style=flat-square" alt="API 5.51.0">
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square" alt="PHP 8.1+">
@@ -107,13 +107,13 @@ Download the one for your system from
 [pmmp/PHP-Binaries](https://github.com/pmmp/PHP-Binaries/releases) and unpack it into an empty folder.
 You should end up with a `bin` folder.
 
-**2. Get BetterPMMP.** Download `BetterPMMP-5.89.phar` from the
+**2. Get BetterPMMP.** Download `BetterPMMP-5.90.phar` from the
 [latest release](https://github.com/BetterPMMP/Betterpmmp/releases) and put it next to the `bin` folder.
 
 ```
 my-server/
 ├── bin/
-└── BetterPMMP-5.89.phar
+└── BetterPMMP-5.90.phar
 ```
 
 **3. Start it.**
@@ -121,13 +121,13 @@ my-server/
 Linux and macOS:
 
 ```bash
-./bin/php7/bin/php BetterPMMP-5.89.phar
+./bin/php7/bin/php BetterPMMP-5.90.phar
 ```
 
 Windows (in the server folder):
 
 ```
-bin\php\php.exe BetterPMMP-5.89.phar
+bin\php\php.exe BetterPMMP-5.90.phar
 ```
 
 The setup wizard asks for the language, server name and port, like PocketMine-MP does. After that the server
@@ -217,6 +217,13 @@ Don't rename or remove a block or creature that already exists in a world. It wo
 or be deleted.
 
 ## What's new
+
+**5.90**
+- The End and the Nether are shaped like vanilla: terrain, pillars, outer islands, gateways, lava seas, basalt deltas
+- Ender dragon rewritten: flight, landing, breath, fireballs, death and the respawn ritual with four crystals
+- Animations, attacks, sizes and health of the mobs checked one by one against Mojang's data, including bows and
+  crossbows. Checked offline, not yet on a live server
+- Existing worlds show an edge between old and new End and Nether chunks
 
 **5.89**
 - Real Minecraft structures: villages, outposts, bastions, ancient cities, trial chambers, mansions, shipwrecks,

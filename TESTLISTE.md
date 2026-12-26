@@ -83,6 +83,13 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/structure save` und `/structure load`
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
+- [ ] 5.90: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
+- [ ] 5.90: vier Endkristalle auf dem Portal beschwören den Drachen neu, die Säulen stehen wieder
+- [ ] 5.90: Gateway führt zu den äußeren Inseln, dort gibt es End-Städte
+- [ ] 5.90, neuer Nether: Lavameere, Basaltdelta, Pilzwälder; keine Ruckler beim Fliegen
+- [ ] 5.90: Skelett spannt den Bogen, Plünderer und Piglin laden die Armbrust sichtbar
+- [ ] 5.90: Katzen, Kaninchen, Lachse, Witherskelette und Babys haben die richtige Größe
+- [ ] 5.90: Katze und Ozelot jagen; Schaf grast; Panda, Fuchs und Ziege zeigen ihre Posen
 - [ ] 5.89, neue Welt: erster Start lädt die Baupläne (Konsole ohne Fehler), zweiter Start sofort
 - [ ] 5.89: `/locate village`, `/locate pillager_outpost`, `/locate woodland_mansion` – Gebäude vollständig, nicht im Hang
 - [ ] 5.89: Bewohner im Dorf, im Außenposten, im Waldanwesen und in der Bastion sind da und stecken nicht fest

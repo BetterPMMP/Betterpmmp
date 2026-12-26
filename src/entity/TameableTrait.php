@@ -132,7 +132,7 @@ trait TameableTrait{
 
 	private function broadcastActorEvent(int $event) : void{
 		foreach($this->getViewers() as $viewer){
-			$viewer->getNetworkSession()->sendDataPacket(ActorEventPacket::create($this->getId(), $event, 0));
+			$viewer->getNetworkSession()->sendDataPacket(ActorEventPacket::create($this->getId(), $event, 0, null));
 		}
 	}
 
@@ -221,6 +221,9 @@ trait TameableTrait{
 				$distance = $target->getPosition()->distanceSquared($this->getPosition());
 				if($distance < 2.5 * 2.5 && $this->petAttackCooldown === 0){
 					$this->petAttackCooldown = 20;
+					if($this instanceof Mob){
+						$this->swingArm();
+					}
 					$target->attack(new EntityDamageByEntityEvent($this, $target, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->petAttackDamage()));
 				}
 				$this->moveToward($target->getPosition(), true);
@@ -248,7 +251,7 @@ trait TameableTrait{
 		if($this instanceof GenericFreeMotionMob){
 			$d = $pos->add(0, 1, 0)->subtractVector($this->getPosition());
 			$len = max(0.001, $d->length());
-			$this->setMotion($d->multiply(0.25 / $len));
+			$this->steer($d->x / $len * 0.25, $d->y / $len * 0.25, $d->z / $len * 0.25, 0.2, 20.0);
 			return;
 		}
 		if($this instanceof Mob){

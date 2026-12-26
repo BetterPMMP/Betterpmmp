@@ -309,7 +309,7 @@ class Explosion{
 
 					$intercepted = false;
 
-					foreach(VoxelRayTrace::betweenPoints($origin, $point) as $pos){
+					foreach($origin->equals($point) ? [] : VoxelRayTrace::betweenPoints($origin, $point) as $pos){
 						$block = $this->world->getBlock($pos);
 						if($block->calculateIntercept($origin, $point) !== null){
 							$intercepted = true;

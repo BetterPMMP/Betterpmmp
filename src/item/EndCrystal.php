@@ -49,6 +49,9 @@ class EndCrystal extends Item{
 			){
 				$crystal = new EntityEndCrystal(Location::fromObject($pos->add(0.5, 1, 0.5), $world));
 				$crystal->spawnToAll();
+				if(\pocketmine\world\EndDragonFight::isEndWorld($world)){
+					\pocketmine\world\EndDragonFight::get($world)->tryRespawn();
+				}
 
 				$this->pop();
 				return ItemUseResult::SUCCESS;

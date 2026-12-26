@@ -17,16 +17,19 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
+use function abs;
 use function atan2;
 use function ceil;
 use function cos;
 use function deg2rad;
+use function fmod;
 use function max;
 use function min;
 use function mt_rand;
 use function rad2deg;
 use function round;
 use function sin;
+use function spl_object_id;
 use function sqrt;
 
 /**
@@ -50,8 +53,29 @@ abstract class Mob extends Living{
 	private ?Vector3 $panicFrom = null;
 
 	protected function initEntity(CompoundTag $nbt) : void{
+		$stats = \pocketmine\entity\ai\MobStats::get(static::getNetworkTypeId());
+		if($stats !== null && $this->getMaxHealth() === 20){ // nobody chose another value: take the vanilla one
+			$this->setMaxHealth($stats[0]);
+		}
 		parent::initEntity($nbt);
+		$scale = \pocketmine\entity\ai\MobStats::scale(static::getNetworkTypeId());
+		if($scale !== 1.0){ $this->setScale($scale); }
 		$this->naturalSpawned = $nbt->getByte(self::TAG_BETTERPMMP_NATURAL_SPAWN, 0) !== 0;
+		$this->look = \pocketmine\entity\property\MobVariants::load($this, $nbt);
+	}
+
+	/** @var array{int, int, int, int}|null BetterPMMP: colour and pattern, see MobVariants */
+	private ?array $look = null;
+
+	/** @return array{int, int, int, int}|null variant, mark variant, colour, second colour (-1 = not used) */
+	public function getLook() : ?array{
+		return $this->look;
+	}
+
+	/** @param array{int, int, int, int} $look */
+	public function setLook(array $look) : void{
+		$this->look = $look;
+		$this->networkPropertiesDirty = true;
 	}
 
 	public function saveNBT() : CompoundTag{
@@ -59,6 +83,7 @@ abstract class Mob extends Living{
 		if($this->naturalSpawned){
 			$nbt->setByte(self::TAG_BETTERPMMP_NATURAL_SPAWN, 1);
 		}
+		\pocketmine\entity\property\MobVariants::save($this, $nbt, $this->look);
 		return $nbt;
 	}
 
@@ -111,7 +136,196 @@ abstract class Mob extends Living{
 	 */
 	protected int $meleeCooldown = 0;
 
+	// --- BetterPMMP: animations ----------------------------------------------
+	// Models and animations live in the client; it plays them when the server sets the matching flag, value or
+	// event. These helpers do that, with a time limit where the animation has one.
+
+	/** @var array<int, int> metadata flag => ticks until it is switched off */
+	private array $timedFlags = [];
+
+	/** Switches an animation flag; with $ticks it switches itself off again. */
+	protected function setAnimationFlag(int $flag, bool $on, int $ticks = 0) : void{
+		$this->getNetworkProperties()->setGenericFlag($flag, $on);
+		unset($this->timedFlags[$flag]);
+		if($on && $ticks > 0){
+			$this->timedFlags[$flag] = $ticks;
+		}
+	}
+
+	private function tickAnimationFlags(int $tickDiff) : void{
+		foreach($this->timedFlags as $flag => $ticks){
+			if($ticks <= $tickDiff){
+				$this->setAnimationFlag($flag, false);
+			}else{
+				$this->timedFlags[$flag] = $ticks - $tickDiff;
+			}
+		}
+	}
+
+	/** Sends an actor event (one-time animation) to everyone who sees the mob. */
+	protected function sendMobEvent(int $event, int $data = 0) : void{
+		\pocketmine\network\mcpe\NetworkBroadcastUtils::broadcastPackets($this->getViewers(), [\pocketmine\network\mcpe\protocol\ActorEventPacket::create($this->getId(), $event, $data, null)]);
+	}
+
+	/** Swings the arm, bites, butts ... - whatever this mob's attack looks like. */
+	protected function swingArm() : void{
+		$this->sendMobEvent(\pocketmine\network\mcpe\protocol\types\ActorEvent::ARM_SWING);
+	}
+
+	/** Plays a sound of this kind of mob ({@link \pocketmine\network\mcpe\protocol\types\LevelSoundEvent}). */
+	protected function playMobSound(string $sound) : void{
+		$pos = $this->getPosition()->add(0, $this->getEyeHeight(), 0);
+		$this->getWorld()->broadcastPacketToViewers($pos, \pocketmine\network\mcpe\protocol\LevelSoundEventPacket::create($sound, $pos, -1, static::getNetworkTypeId(), $this->isYoung(), false, $this->getId(), null));
+	}
+
+	/** Plays a sound by its resource pack name ("mob.enderdragon.growl"). */
+	protected function playNamedSound(string $name, float $volume = 1.0, float $pitch = 1.0) : void{
+		$pos = $this->getPosition();
+		$this->getWorld()->broadcastPacketToViewers($pos, \pocketmine\network\mcpe\protocol\PlaySoundPacket::create($name, $pos->x, $pos->y, $pos->z, $volume, $pitch, 0, false, null, null));
+	}
+
+	private function isYoung() : bool{
+		return $this instanceof BreedableAnimal && $this->isBaby();
+	}
+
+	/** The item this mob holds in its main hand; null = nothing is sent. */
+	protected function shownHandItem() : ?\pocketmine\item\Item{ return null; }
+
+	/** The item this mob holds in its off hand; null = nothing is sent. */
+	protected function shownOffHandItem() : ?\pocketmine\item\Item{ return null; }
+
+	/** Sends the held items again after they changed. */
+	protected function broadcastHandItems() : void{
+		foreach($this->getViewers() as $viewer){
+			$this->sendHandItems($viewer);
+		}
+	}
+
+	private function sendHandItems(\pocketmine\player\Player $player) : void{
+		if(!$player->isConnected()){
+			return;
+		}
+		$session = $player->getNetworkSession();
+		foreach([\pocketmine\network\mcpe\protocol\types\inventory\ContainerIds::INVENTORY => $this->shownHandItem(), \pocketmine\network\mcpe\protocol\types\inventory\ContainerIds::OFFHAND => $this->shownOffHandItem()] as $window => $item){
+			if($item !== null){
+				$session->sendDataPacket(\pocketmine\network\mcpe\protocol\MobEquipmentPacket::create($this->getId(), \pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper::legacy($session->getTypeConverter()->coreItemStackToNet($item)), 0, 0, $window));
+			}
+		}
+	}
+
+	public function spawnTo(\pocketmine\player\Player $player) : void{
+		$before = isset($this->getViewers()[spl_object_id($player)]);
+		parent::spawnTo($player);
+		if(!$before && isset($this->getViewers()[spl_object_id($player)])){
+			$this->sendHandItems($player);
+		}
+	}
+
+	// --- BetterPMMP: the head turns on its own ---------------------------------
+
+	/** Yaw of the head when it does not look where the body points. */
+	private ?float $headYaw = null;
+	private float $sentHeadYaw = 0.0;
+	private int $lookTicks = 0;
+	private ?Entity $lookTarget = null;
+	private float $lookYaw = 0.0;
+	private float $lookPitch = 0.0;
+
+	public function getHeadYaw() : float{
+		return $this->headYaw ?? $this->location->yaw;
+	}
+
+	protected static function turn(float $from, float $to, float $max) : float{
+		$delta = fmod($to - $from + 540.0, 360.0);
+		$delta = ($delta < 0 ? $delta + 360.0 : $delta) - 180.0;
+		return $from + max(-$max, min($max, $delta));
+	}
+
+	/** Turns head (and eyes) towards a point, 10 degrees per tick and at most 75 degrees away from the body. */
+	protected function turnHeadTo(float $yaw, float $pitch) : void{
+		$body = $this->location->yaw;
+		$this->headYaw = self::turn($body, self::turn($this->getHeadYaw(), $yaw, 10.0), 75.0);
+		$this->location->pitch = self::turn($this->location->pitch, $pitch, 10.0);
+	}
+
+	/** @return array{float, float} yaw and pitch from the eyes to a point */
+	protected function anglesTo(Vector3 $point) : array{
+		$d = $point->subtractVector($this->getEyePos());
+		$flat = sqrt($d->x * $d->x + $d->z * $d->z);
+		return [$flat < 0.001 ? $this->location->yaw : rad2deg(atan2(-$d->x, $d->z)), max(-60.0, min(60.0, -rad2deg(atan2($d->y, max(0.001, $flat)))))];
+	}
+
+	/** Vanilla LookAtPlayerGoal and RandomLookAroundGoal: a standing mob watches players nearby or looks around. */
+	private function tickIdleLook(int $tickDiff) : void{
+		$this->lookTicks -= $tickDiff;
+		if($this->lookTicks <= 0){
+			$this->lookTarget = null;
+			if(mt_rand(1, 50) === 1){
+				$closest = 64.0;
+				foreach($this->getWorld()->getPlayers() as $player){
+					$distance = $player->getPosition()->distanceSquared($this->location);
+					if($distance < $closest && $player->isAlive() && !$player->isSpectator()){
+						$closest = $distance;
+						$this->lookTarget = $player;
+					}
+				}
+				$this->lookTicks = mt_rand(40, 80);
+			}
+			if($this->lookTarget === null && mt_rand(1, 50) === 1){
+				$this->lookTicks = mt_rand(20, 40);
+				$this->lookYaw = $this->location->yaw + mt_rand(-75, 75);
+				$this->lookPitch = 0.0;
+			}
+			if($this->lookTicks <= 0){
+				if($this->headYaw === null){
+					$this->lookYaw = $this->location->yaw;
+				}
+				$this->lookTicks = 0;
+			}
+		}
+		if($this->lookTarget !== null){
+			if($this->lookTarget->isClosed() || $this->lookTarget->getWorld() !== $this->getWorld()){
+				$this->lookTarget = null;
+				return;
+			}
+			[$this->lookYaw, $this->lookPitch] = $this->anglesTo($this->lookTarget->getEyePos());
+		}elseif($this->headYaw === null){
+			return;
+		}
+		$this->turnHeadTo($this->lookYaw, $this->lookPitch);
+	}
+
+	/** Looks straight ahead again (walking, fighting). */
+	protected function resetHead() : void{
+		if($this->headYaw !== null){
+			$this->headYaw = null;
+			$this->lookTicks = 0;
+			$this->lookTarget = null;
+			$this->location->pitch = 0.0;
+		}
+	}
+
+	protected function updateMovement(bool $teleport = false) : void{
+		parent::updateMovement($teleport);
+		if(abs(self::turn(0.0, $this->getHeadYaw() - $this->sentHeadYaw, 180.0)) > 2.0){
+			$this->broadcastMovement($teleport);
+		}
+	}
+
+	protected function broadcastMovement(bool $teleport = false) : void{
+		$this->sentHeadYaw = $this->getHeadYaw();
+		\pocketmine\network\mcpe\NetworkBroadcastUtils::broadcastPackets($this->getViewers(), [\pocketmine\network\mcpe\protocol\MoveActorAbsolutePacket::create(
+			$this->getId(),
+			$this->getOffsetPosition($this->location),
+			$this->location->pitch,
+			$this->location->yaw,
+			$this->sentHeadYaw,
+			$this->onGround ? \pocketmine\network\mcpe\protocol\MoveActorAbsolutePacket::FLAG_GROUND : 0
+		)]);
+	}
+
 	protected function entityBaseTick(int $tickDiff = 1) : bool{
+		$this->tickAnimationFlags($tickDiff);
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 		if($this->meleeCooldown > 0){
 			$this->meleeCooldown = max(0, $this->meleeCooldown - $tickDiff);
@@ -286,6 +500,17 @@ abstract class Mob extends Living{
 
 	protected function syncNetworkData(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection $properties) : void{
 		parent::syncNetworkData($properties);
+		if($this->look !== null){
+			[$variant, $mark, $color, $color2] = $this->look;
+			$properties->setInt(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::VARIANT, $variant);
+			if($mark >= 0){
+				$properties->setInt(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::MARK_VARIANT, $mark);
+			}
+			if($color >= 0){
+				$properties->setByte(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::COLOR, $color);
+				$properties->setByte(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::COLOR_2, max(0, $color2));
+			}
+		}
 		$holder = $this->leashHolder;
 		$properties->setGenericFlag(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags::LEASHED, $holder !== null);
 		$properties->setLong(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::LEAD_HOLDER_EID, $holder !== null ? $holder->getId() : -1);
@@ -353,9 +578,11 @@ abstract class Mob extends Living{
 
 		$navigator = $this->getNavigator();
 		if($navigator->isMoving()){
+			$this->resetHead();
 			$navigator->tick($tickDiff);
 			return;
 		}
+		$this->tickIdleLook($tickDiff);
 
 		// vanilla RandomStrollGoal: on average one stroll every 120 ticks
 		$this->wanderTicks -= $tickDiff;
