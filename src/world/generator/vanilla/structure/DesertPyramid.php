@@ -14,6 +14,7 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
 use pocketmine\math\Facing;
 use pocketmine\utils\Random;
+use function max;
 use pocketmine\world\generator\vanilla\LootTables;
 
 /**
@@ -24,13 +25,15 @@ use pocketmine\world\generator\vanilla\LootTables;
 final class DesertPyramid extends SimpleStructure{
 
 	public function __construct(){
-		parent::__construct("desert_pyramid", 32, 8, 14357617, 1, [B::DESERT]);
+		parent::__construct("desert_pyramid", 32, 8, 14357617, 2 + self::SEARCH, [B::DESERT]);
 	}
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
+		[$x, $z] = self::levelPlace($ctx, $x, $z, 10, [B::DESERT]);
 		$x0 = $x - 10;
 		$z0 = $z - 10;
-		$y = self::groundLevel($ctx, $x0, $z0, $x0 + 20, $z0 + 20);
+		$y = self::averageLevel($ctx, $x0, $z0, $x0 + 20, $z0 + 20);
+		self::levelGround($start, [$x0, $y, $z0, $x0 + 20, $y + 14, $z0 + 20], true);
 		$start->add(new StructurePiece($x0, $y - 14, $z0, $x0 + 20, $y + 14, $z0 + 20, function(StructureCanvas $c, Random $r) use ($x0, $y, $z0) : void{
 			$t = new Transform($c, $x0, $y, $z0, 0);
 			$ss = VanillaBlocks::SANDSTONE();
@@ -52,7 +55,10 @@ final class DesertPyramid extends SimpleStructure{
 				$t->fill($level - 1, $level, $level - 1, 21 - $level, $level, 21 - $level, $ss);
 			}
 			//inner hall
-			$t->fill(4, 1, 4, 16, 6, 16, $air);
+			for($level = 1; $level <= 8; ++$level){
+				$edge = max(4, $level + 1); //follows the steps, so the roof stays closed
+				$t->fill($edge, $level, $edge, 20 - $edge, $level, 20 - $edge, $air);
+			}
 			$t->fill(5, 0, 5, 15, 0, 15, $ss);
 			//towers at the front corners
 			foreach([0, 16] as $tx){

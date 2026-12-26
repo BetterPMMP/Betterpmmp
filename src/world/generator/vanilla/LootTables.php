@@ -17,8 +17,11 @@ use pocketmine\item\VanillaItems;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\utils\Random;
+use pocketmine\world\generator\vanilla\structure\VanillaTemplates;
 use function array_keys;
 use function count;
+use function is_array;
+use function max;
 
 /**
  * Chest contents for generated structures, modelled on vanilla loot tables:
@@ -243,7 +246,7 @@ final class LootTables{
 	public static function roll(string $table, Random $random) : array{
 		$items = [];
 		$parser = StringToItemParser::getInstance();
-		foreach(self::TABLES[$table] ?? [] as [$minRolls, $maxRolls, $entries]){
+		foreach(self::TABLES[$table] ?? self::fromGame($table) as [$minRolls, $maxRolls, $entries]){
 			$total = 0;
 			foreach($entries as [, , , $weight]){
 				$total += $weight;
@@ -265,6 +268,60 @@ final class LootTables{
 			}
 		}
 		return $items;
+	}
+
+	/** @var array<string, list<array{int, int, list<array{string, int, int, int}>}>> */
+	private static array $gameTables = [];
+
+	/**
+	 * A loot table of the game ("minecraft:village_plains_house"), read from the data the server fetched.
+	 * @return list<array{int, int, list<array{string, int, int, int}>}>
+	 */
+	private static function fromGame(string $table) : array{
+		if(!str_starts_with($table, "minecraft:")){
+			return [];
+		}
+		if(isset(self::$gameTables[$table])){
+			return self::$gameTables[$table];
+		}
+		$pools = [];
+		foreach(VanillaTemplates::loot($table)["pools"] ?? [] as $pool){
+			[$minRolls, $maxRolls] = self::range($pool["rolls"] ?? 1);
+			$entries = [];
+			foreach($pool["entries"] ?? [] as $entry){
+				$weight = (int) ($entry["weight"] ?? 1);
+				if(($entry["type"] ?? "") !== "minecraft:item"){
+					$entries[] = ["air", 1, 1, $weight];
+					continue;
+				}
+				$name = VanillaTemplates::name((string) $entry["name"]);
+				$min = $max = 1;
+				$modifiers = $entry["modifier"] ?? $entry["modifiers"] ?? $entry["functions"] ?? [];
+				foreach(isset($modifiers["type"]) || isset($modifiers["function"]) ? [$modifiers] : $modifiers as $modifier){
+					$type = VanillaTemplates::name((string) ($modifier["type"] ?? $modifier["function"] ?? ""));
+					if($type === "set_count"){
+						[$min, $max] = self::range($modifier["count"] ?? 1);
+					}elseif($type === "enchant_randomly" || $type === "enchant_with_levels"){
+						$name = $name === "book" || $name === "enchanted_book" ? "enchanted_book" : $name . "_enchanted";
+					}
+				}
+				$entries[] = [$name, max(1, $min), max(1, $max), $weight];
+			}
+			if($entries !== []){
+				$pools[] = [$minRolls, $maxRolls, $entries];
+			}
+		}
+		return self::$gameTables[$table] = $pools;
+	}
+
+	/** @return array{int, int} */
+	private static function range(mixed $value) : array{
+		if(is_array($value)){
+			$min = $value["min"] ?? $value["value"] ?? 1;
+			$max = $value["max"] ?? $value["value"] ?? $min;
+			return [(int) (is_array($min) ? 1 : $min), (int) (is_array($max) ? 1 : $max)];
+		}
+		return [(int) $value, (int) $value];
 	}
 
 	private static function makeItem(StringToItemParser $parser, string $name, Random $random) : ?Item{

@@ -564,7 +564,7 @@ final class NaturalMobSpawner{
 			for($dx = -3; $dx <= 3; ++$dx){
 				for($dz = -3; $dz <= 3; ++$dz){
 					foreach($manager->startsIn($cx + $dx, $cz + $dz) as $start){
-						if($start->type !== "village"){
+						if($start->type !== "village" || $start->templates){ //the game's own villages mark their residents
 							continue;
 						}
 						$key = $world->getId() . ":" . $start->chunkX . ":" . $start->chunkZ;

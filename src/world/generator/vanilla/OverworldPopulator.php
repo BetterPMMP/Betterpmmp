@@ -32,7 +32,12 @@ use pocketmine\world\generator\vanilla\structure\RuinedPortal;
 use pocketmine\world\generator\vanilla\structure\Shipwreck;
 use pocketmine\world\generator\vanilla\structure\StructureStart;
 use pocketmine\world\generator\vanilla\structure\SwampHut;
+use pocketmine\world\generator\vanilla\structure\TemplateMansion;
+use pocketmine\world\generator\vanilla\structure\TemplateStructure;
 use pocketmine\world\generator\vanilla\structure\TrailRuins;
+use pocketmine\world\generator\vanilla\structure\JigsawFeatures;
+use pocketmine\world\generator\vanilla\structure\JigsawStructure;
+use pocketmine\world\generator\vanilla\structure\VanillaTemplates;
 use pocketmine\world\generator\vanilla\structure\VillageStructure;
 use pocketmine\world\generator\vanilla\structure\WoodlandMansion;
 use pocketmine\world\generator\vanilla\structure\StructureContext;
@@ -100,26 +105,34 @@ final class OverworldPopulator{
 			}
 		);
 		$this->features = new UndergroundFeatures();
-		$villages = new VillageStructure();
+		$templates = VanillaTemplates::available(); //Mojang's own buildings, otherwise our simpler ones
+		$isDeepDark = fn(int $x, int $z) : bool => $climate->sample($x, $z)[3] < -0.45;
+		if($templates){
+			$villages = JigsawStructure::village();
+			$outposts = JigsawStructure::pillagerOutpost(fn(int $chunkX, int $chunkZ) : bool => $villages->hasNear($ctx, $chunkX, $chunkZ, 10));
+			JigsawFeatures::$tree = fn(BlockWriter $w, int $x, int $z, string $kind, Random $r) => $this->tree($w, $x, $z, $kind, $r);
+		}else{
+			$villages = new VillageStructure();
+			$outposts = new PillagerOutpost(fn(int $chunkX, int $chunkZ) : bool => $villages->hasVillageNear($ctx, $chunkX, $chunkZ, 10));
+		}
 		$this->structures = new StructureManager($ctx, [
 			new Mineshaft(),
 			new Stronghold(),
 			$villages,
 			new DesertPyramid(),
 			new JungleTemple(),
-			new Igloo(),
+			$templates ? TemplateStructure::igloo() : new Igloo(),
 			new SwampHut(),
-			new PillagerOutpost(fn(int $chunkX, int $chunkZ) : bool => $villages->hasVillageNear($ctx, $chunkX, $chunkZ, 10)),
-			new RuinedPortal(),
-			new Shipwreck(),
-			new OceanRuin(),
+			$outposts,
+			$templates ? TemplateStructure::ruinedPortal() : new RuinedPortal(),
+			$templates ? TemplateStructure::shipwreck() : new Shipwreck(),
+			$templates ? TemplateStructure::oceanRuin() : new OceanRuin(),
 			new OceanMonument(),
-			new WoodlandMansion(),
-			new AncientCity(function(int $x, int $z) use ($climate) : bool{
-				return $climate->sample($x, $z)[3] < -0.45;
-			}),
-			new TrailRuins(),
-			new TrialChamber(),
+			$templates ? new TemplateMansion() : new WoodlandMansion(),
+			$templates ? JigsawStructure::ancientCity($isDeepDark) : new AncientCity($isDeepDark),
+			$templates ? JigsawStructure::trailRuins() : new TrailRuins(),
+			$templates ? JigsawStructure::trialChambers() : new TrialChamber(),
+			...($templates ? [JigsawStructure::abandonedCamp()] : []),
 		]);
 	}
 
@@ -556,7 +569,7 @@ final class OverworldPopulator{
 		$surfaceStarts = array_values(array_filter($starts, fn(StructureStart $s) => $s->surface));
 		$inVillage = function(int $x, int $z) use ($surfaceStarts) : bool{
 			foreach($surfaceStarts as $start){
-				if($start->containsColumn($x, $z, 3)){
+				if($start->coversColumn($x, $z, 3)){
 					return true;
 				}
 			}
@@ -803,6 +816,9 @@ final class OverworldPopulator{
 	private function desertWell(BlockWriter $w, int $x, int $z) : void{
 		$y = $this->ground($w, $x, $z);
 		if($y === null || $w->get($x, $y, $z) !== $this->sand){
+			return;
+		}
+		if(VanillaTemplates::available() && TemplateStructure::stamp($w, new Random($x * 31 + $z), "desert_well/well", $x, $y - 1, $z, 0)){
 			return;
 		}
 		$sandstone = VanillaBlocks::SANDSTONE();

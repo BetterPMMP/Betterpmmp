@@ -24,13 +24,15 @@ use pocketmine\world\generator\vanilla\LootTables;
 final class JungleTemple extends SimpleStructure{
 
 	public function __construct(){
-		parent::__construct("jungle_temple", 32, 8, 14357619, 1, [B::JUNGLE, B::BAMBOO_JUNGLE, B::JUNGLE_EDGE]);
+		parent::__construct("jungle_temple", 32, 8, 14357619, 2 + self::SEARCH, [B::JUNGLE, B::BAMBOO_JUNGLE, B::JUNGLE_EDGE]);
 	}
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
 		$rot = $random->nextBoundedInt(4);
+		[$x, $z] = self::levelPlace($ctx, $x, $z, 7, [B::JUNGLE, B::BAMBOO_JUNGLE]);
 		[$minX, $minZ, $maxX, $maxZ] = Transform::bounds($x - 6, $z - 7, $rot, 12, 15);
-		$y = self::groundLevel($ctx, $minX, $minZ, $maxX, $maxZ) - 1;
+		$y = self::averageLevel($ctx, $minX, $minZ, $maxX, $maxZ);
+		self::levelGround($start, [$minX, $y, $minZ, $maxX, $y + 14, $maxZ], false);
 		$ox = $x - 6;
 		$oz = $z - 7;
 		$start->add(new StructurePiece($minX, $y - 4, $minZ, $maxX, $y + 14, $maxZ, function(StructureCanvas $c, Random $r) use ($ox, $y, $oz, $rot) : void{
@@ -46,14 +48,14 @@ final class JungleTemple extends SimpleStructure{
 					for($ly = -4; $ly <= 13; ++$ly){
 						$edge = $lx === 0 || $lx === 11 || $lz === 0 || $lz === 14;
 						$floor = $ly === -4 || $ly === 0 || $ly === 4 || $ly === 9;
-						$inside = $ly < 9 || ($lx >= 2 && $lx <= 9 && $lz >= 2 && $lz <= 12);
+						$inside = $ly <= 9 || ($lx >= 2 && $lx <= 9 && $lz >= 2 && $lz <= 12);
 						if(!$inside){
 							continue;
 						}
-						if($ly >= 9){
+						if($ly > 9){
 							//upper storey is smaller
 							$edge = $lx === 2 || $lx === 9 || $lz === 2 || $lz === 12;
-							$floor = $ly === 9 || $ly === 13;
+							$floor = $ly === 13;
 							if($lx < 2 || $lx > 9 || $lz < 2 || $lz > 12){
 								continue;
 							}

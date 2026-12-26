@@ -71,7 +71,7 @@ final class StructureManager{
 		foreach($this->structures as $structure){
 			foreach($structure->startChunksNear($this->ctx->seed, $chunkX, $chunkZ) as [$cx, $cz]){
 				$start = $this->start($structure, $cx, $cz);
-				if($start !== null && $start->intersectsColumn($minX, $minZ, $minX + 15, $minZ + 15)){
+				if($start !== null && $start->touches($minX, $minZ, $minX + 15, $minZ + 15)){
 					$result[] = $start;
 				}
 			}
@@ -92,7 +92,7 @@ final class StructureManager{
 		$minX = $chunkX << 4;
 		$minZ = $chunkZ << 4;
 		foreach($starts as $start){
-			foreach($start->pieces as $piece){
+			foreach([...$start->ground, ...$start->pieces] as $piece){
 				if($piece->intersectsColumn($minX, $minZ, $minX + 15, $minZ + 15)){
 					$piece->draw($canvas);
 				}

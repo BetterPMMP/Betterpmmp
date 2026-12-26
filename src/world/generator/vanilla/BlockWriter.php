@@ -108,6 +108,13 @@ final class BlockWriter{
 		$chunk->addPendingTile($x & 15, $y, $z & 15, $nbt);
 	}
 
+	/** The liquid sharing its place with a block (Bedrock's second block layer). */
+	public function setLiquid(int $x, int $y, int $z, int $state) : void{
+		if($y >= Overworld::MIN_Y && $y < Overworld::MAX_Y){
+			$this->chunk($x, $z)?->getSubChunk($y >> 4)->setLiquidStateId($x & 15, $y & 15, $z & 15, $state);
+		}
+	}
+
 	public function getBiome(int $x, int $y, int $z) : int{
 		$chunk = $this->chunk($x, $z);
 		return $chunk === null ? -1 : $chunk->getBiomeId($x & 15, max(Overworld::MIN_Y, min(Overworld::MAX_Y - 1, $y)), $z & 15);

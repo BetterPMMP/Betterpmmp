@@ -54,6 +54,13 @@ final class StructureCanvas{
 		}
 	}
 
+	/** Water in the same place as a block (waterlogged). */
+	public function setLiquid(int $x, int $y, int $z, int $state) : void{
+		if($this->inside($x, $z)){
+			$this->writer->setLiquid($x, $y, $z, $state);
+		}
+	}
+
 	public function get(int $x, int $y, int $z) : int{
 		return $this->writer->get($x, $y, $z);
 	}
