@@ -1,8 +1,8 @@
-![BetterPMMP](https://raw.githubusercontent.com/BetterPMMP/Betterpmmp/v5.90-vanilla-beta.1/release/banner-5.84.png)
+![BetterPMMP](https://raw.githubusercontent.com/BetterPMMP/Betterpmmp/v5.91-vanilla-beta.1/release/banner-5.84.png)
 
-## BetterPMMP 5.90-vanilla-beta.1
+## BetterPMMP 5.91-vanilla-beta.1
 
-PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70 (also 1.26.60 and 1.26.50), with Java Edition players up to 26.4.1 through the built-in bridge. Download `BetterPMMP-5.90.phar` below and start it like PocketMine-MP.
+PocketMine-MP 5 (API 5.51.0) based server for Minecraft: Bedrock Edition 1.26.70 (also 1.26.60 and 1.26.50), with Java Edition players up to 26.4.1 through the built-in bridge. Download `BetterPMMP-5.91.phar` below and start it like PocketMine-MP.
 
 **Beta:** the changes below were simulated, measured and rendered offline, but not yet played on a live server. Back up your worlds first.
 

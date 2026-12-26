@@ -1,4 +1,4 @@
-# BetterPMMP 5.90 — End und Nether
+# BetterPMMP 5.91 — End und Nether
 
 - Beide Dimensionen nutzen die Geländeform von Vanilla (gemischtes Perlin-Rauschen, 8×4×8-Zellen).
 - End: Hauptinsel, äußere Inseln (bei jedem Seed), kleine schwebende Inseln, Chorus, Säulen, Portal, Gateways.
