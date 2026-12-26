@@ -86,13 +86,27 @@ class EndCrystal extends Entity implements Explosive{
 		$this->networkPropertiesDirty = true;
 	}
 
+	private bool $invulnerable = false;
+
+	/** BetterPMMP: crystals cannot be broken while the dragon is being respawned. */
+	public function setInvulnerable(bool $invulnerable) : void{
+		$this->invulnerable = $invulnerable;
+	}
+
 	public function attack(EntityDamageEvent $source) : void{
+		if($this->invulnerable){
+			$source->cancel();
+			return;
+		}
 		parent::attack($source);
 		if(
 			$source->getCause() !== EntityDamageEvent::CAUSE_VOID &&
 			!$source->isCancelled()
 		){
 			$this->primed = true;
+			if($source instanceof \pocketmine\event\entity\EntityDamageByEntityEvent && ($damager = $source->getDamager()) !== null){
+				$this->setOwningEntity($damager);
+			}
 		}
 	}
 
@@ -133,6 +147,11 @@ class EndCrystal extends Entity implements Explosive{
 	}
 
 	public function explode() : void{
+		foreach($this->beamTarget !== null ? $this->getWorld()->getEntities() : [] as $entity){
+			if($entity instanceof \pocketmine\entity\EnderDragonMob){
+				$entity->onCrystalDestroyed($this, $this->getOwningEntity());
+			}
+		}
 		$ev = new EntityPreExplodeEvent($this, 6);
 		$ev->call();
 		if(!$ev->isCancelled()){

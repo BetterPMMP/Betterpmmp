@@ -38,7 +38,7 @@ use pocketmine\world\World;
 use function mt_rand;
 
 class Leaves extends Transparent{
-	private const MAX_LOG_DISTANCE = 4;
+	private const MAX_LOG_DISTANCE = 6;
 
 	protected LeavesType $leavesType; //immutable for now
 	protected bool $noDecay = false;
@@ -76,31 +76,31 @@ class Leaves extends Transparent{
 		return true;
 	}
 
-	/**
-	 * @param true[] $visited reference parameter
-	 * @phpstan-param array<int, true> $visited
-	 * @phpstan-param-out array<int, true> $visited
-	 */
-	protected function findLog(Vector3 $pos, array &$visited = [], int $distance = 0) : bool{
-		$index = World::blockHash($pos->x, $pos->y, $pos->z);
-		if(isset($visited[$index])){
-			return false;
-		}
-		$visited[$index] = true;
-
-		$block = $this->position->getWorld()->getBlock($pos);
-		if($block instanceof Wood){ //type doesn't matter
-			return true;
-		}
-
-		if($block instanceof Leaves && $distance <= self::MAX_LOG_DISTANCE){
-			foreach(Facing::ALL as $side){
-				if($this->findLog($pos->getSide($side), $visited, $distance + 1)){
-					return true;
+	/** Searches outwards through connected leaves, nearest first, so a longer way round never hides a log. */
+	protected function findLog(Vector3 $pos) : bool{
+		$world = $this->position->getWorld();
+		$visited = [World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ()) => true];
+		$edge = [[$pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ()]];
+		for($distance = 1; $distance <= self::MAX_LOG_DISTANCE; ++$distance){
+			$next = [];
+			foreach($edge as [$x, $y, $z]){
+				foreach(Facing::OFFSET as [$ox, $oy, $oz]){
+					$hash = World::blockHash($x + $ox, $y + $oy, $z + $oz);
+					if(isset($visited[$hash])){
+						continue;
+					}
+					$visited[$hash] = true;
+					$block = $world->getBlockAt($x + $ox, $y + $oy, $z + $oz);
+					if($block instanceof Wood){ //type doesn't matter
+						return true;
+					}
+					if($block instanceof Leaves){
+						$next[] = [$x + $ox, $y + $oy, $z + $oz];
+					}
 				}
 			}
+			$edge = $next;
 		}
-
 		return false;
 	}
 

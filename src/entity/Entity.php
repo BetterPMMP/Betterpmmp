@@ -685,7 +685,8 @@ abstract class Entity{
 		}
 
 		$changedProperties = $this->getDirtyNetworkData();
-		if(count($changedProperties) > 0){
+		if(count($changedProperties) > 0 || $this->syncedActorPropertiesDirty){
+			$this->syncedActorPropertiesDirty = false;
 			$this->sendData(null, $changedProperties);
 			$this->networkProperties->clearDirtyProperties();
 		}
@@ -1572,7 +1573,7 @@ abstract class Entity{
 				return new NetworkAttribute($attr->getId(), $attr->getMinValue(), $attr->getMaxValue(), $attr->getValue());
 			}, array_values($this->attributeMap->getAll())),
 			$this->getAllNetworkData(),
-			new PropertySyncData([], []),
+			$this->getSyncedActorProperties(),
 			[], //TODO: entity links
 			null //TODO: cushion
 		));
@@ -1712,6 +1713,42 @@ abstract class Entity{
 		$data = $data ?? $this->getAllNetworkData();
 
 		NetworkBroadcastUtils::broadcastEntityEvent($targets, fn(EntityEventBroadcaster $broadcaster, array $recipients) => $broadcaster->syncActorData($recipients, $this, $data));
+	}
+
+	/** @var array<int, int> BetterPMMP: values of the vanilla actor properties, see ActorProperties */
+	private array $syncedActorProperties = [];
+	private bool $syncedActorPropertiesDirty = false;
+
+	/** BetterPMMP: look and animation state of newer vanilla mobs, e.g. "minecraft:armadillo_state". */
+	public function setSyncedActorProperty(string $name, int|bool|string $value) : void{
+		$encoded = \pocketmine\entity\property\ActorProperties::encode(static::getNetworkTypeId(), $name, $value);
+		if($encoded === null){
+			return;
+		}
+		if($this->syncedActorProperties === []){
+			$this->syncedActorProperties = \pocketmine\entity\property\ActorProperties::defaults(static::getNetworkTypeId());
+			$this->syncedActorPropertiesDirty = true;
+		}
+		if($this->syncedActorProperties[$encoded[0]] !== $encoded[1]){
+			$this->syncedActorProperties[$encoded[0]] = $encoded[1];
+			$this->syncedActorPropertiesDirty = true;
+		}
+	}
+
+	/** The current value of an enum property by name, null when it was never set. */
+	public function getSyncedActorPropertyValue(string $name) : ?string{
+		$type = static::getNetworkTypeId();
+		foreach(\pocketmine\entity\property\ActorProperties::values($type, $name) as $value){
+			$encoded = \pocketmine\entity\property\ActorProperties::encode($type, $name, $value);
+			if($encoded !== null && ($this->syncedActorProperties[$encoded[0]] ?? null) === $encoded[1]){
+				return $value;
+			}
+		}
+		return null;
+	}
+
+	public function getSyncedActorProperties() : PropertySyncData{
+		return new PropertySyncData($this->syncedActorProperties, []);
 	}
 
 	/**

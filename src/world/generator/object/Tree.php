@@ -74,7 +74,7 @@ abstract class Tree{
 	}
 
 	protected function generateTrunkHeight(Random $random) : int{
-		return $this->treeHeight - 1;
+		return $this->treeHeight; //the top leaf layer closes above it
 	}
 
 	protected function placeTrunk(int $x, int $y, int $z, Random $random, int $trunkHeight, BlockTransaction $transaction) : void{

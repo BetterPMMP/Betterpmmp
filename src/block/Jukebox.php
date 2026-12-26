@@ -77,11 +77,21 @@ class Jukebox extends Opaque{
 	public function startSound() : void{
 		if($this->record !== null){
 			$world = $this->position->getWorld();
+			$this->markPlaying($this->record);
 			$world->addSound($this->position, new RecordSound($this->record->getRecordType(), $world->getNextSoundHandleId($this->position)));
 		}
 	}
 
+	/** BetterPMMP: parrots and allays dance while the music plays. */
+	private function markPlaying(?Record $record) : void{
+		$tile = $this->position->getWorld()->getTile($this->position);
+		if($tile instanceof JukeboxTile){
+			$tile->markPlaying($record);
+		}
+	}
+
 	public function stopSound() : void{
+		$this->markPlaying(null);
 		$world = $this->position->getWorld();
 		$soundHandleId = $world->getSoundHandleId($this->position);
 		if($soundHandleId !== null){

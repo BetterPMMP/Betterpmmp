@@ -20,6 +20,7 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\VanillaSound;
 use function cos;
 use function deg2rad;
+use function intdiv;
 use function max;
 use function mt_rand;
 use function sin;
@@ -34,6 +35,8 @@ class Crossbow extends SimpleDurableItem implements Releasable{
 
 	public const TAG_CHARGED = "chargedItem";
 	private const SPEED = 3.15;
+	/** the client counts the draw itself; its "loaded" may arrive a few ticks early when the start was delayed */
+	private const LATENCY_TOLERANCE = 3;
 
 	private bool $justFired = false;
 
@@ -43,6 +46,11 @@ class Crossbow extends SimpleDurableItem implements Releasable{
 
 	public function isCharged() : bool{
 		return $this->getNamedTag()->getTag(self::TAG_CHARGED) instanceof CompoundTag;
+	}
+
+	/** Loads the crossbow directly (mobs charge their own). */
+	public function load(Item $projectile) : void{
+		$this->setCharged((clone $projectile)->setCount(1));
 	}
 
 	private function setCharged(?Item $projectile) : void{
@@ -63,11 +71,11 @@ class Crossbow extends SimpleDurableItem implements Releasable{
 		if($this->isCharged()){
 			return false;
 		}
-		return !$player->hasFiniteResources() || $player->getOffHandInventory()->getItem(0) instanceof FireworkRocket
-			|| $player->getOffHandInventory()->contains($arrow = VanillaItems::ARROW()) || $player->getInventory()->contains($arrow);
+		return !$player->hasFiniteResources() || $player->getOffHandInventory()->getItem(0) instanceof FireworkRocket || Arrow::findAmmo($player) !== null;
 	}
 
 	public function onClickAir(Player $player, Vector3 $directionVector, array &$returnedItems) : ItemUseResult{
+		$this->justFired = false;
 		if($this->isCharged()){
 			$this->fire($player);
 			$this->justFired = true;
@@ -81,7 +89,7 @@ class Crossbow extends SimpleDurableItem implements Releasable{
 	}
 
 	public function onReleaseUsing(Player $player, array &$returnedItems) : ItemUseResult{
-		if($this->isCharged() || $player->getItemUseDuration() < $this->getChargeTicks()){
+		if($this->isCharged() || $player->getItemUseDuration() < $this->getChargeTicks() - self::LATENCY_TOLERANCE){
 			return ItemUseResult::FAIL;
 		}
 		$arrow = VanillaItems::ARROW();
@@ -113,6 +121,14 @@ class Crossbow extends SimpleDurableItem implements Releasable{
 		$quick = $this->getEnchantmentLevel(ExtraEnchantments::get("quick_charge")) > 0;
 		$player->getWorld()->addSound($player->getPosition(), new VanillaSound($quick ? LevelSoundEvent::CROSSBOW_QUICK_CHARGE_END : LevelSoundEvent::CROSSBOW_LOADING_END));
 		return ItemUseResult::SUCCESS;
+	}
+
+	/** The clicking of the string half way through the draw, heard by everyone nearby. */
+	public function tickLoading(Player $player) : void{
+		if(!$this->isCharged() && $player->getItemUseDuration() === max(1, intdiv($this->getChargeTicks(), 2))){
+			$quick = $this->getEnchantmentLevel(ExtraEnchantments::get("quick_charge")) > 0;
+			$player->getWorld()->addSound($player->getPosition(), new VanillaSound($quick ? LevelSoundEvent::CROSSBOW_QUICK_CHARGE_MIDDLE : LevelSoundEvent::CROSSBOW_LOADING_MIDDLE));
+		}
 	}
 
 	private function chargedItem() : ?Item{

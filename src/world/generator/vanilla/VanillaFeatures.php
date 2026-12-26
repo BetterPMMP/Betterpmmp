@@ -11,11 +11,9 @@ namespace pocketmine\world\generator\vanilla;
 
 use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
-use pocketmine\block\utils\MushroomBlockType;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Facing;
 use pocketmine\utils\Random;
-use function abs;
 use function max;
 
 /**
@@ -42,6 +40,34 @@ final class VanillaFeatures{
 		}
 	}
 
+	/** Small and large trees of the usual kinds; false if there was no room. */
+	public static function tree(BlockWriter $w, int $x, int $y, int $z, string $kind, Random $r, bool $snow = false) : bool{
+		[$log, $leaves] = match($kind){
+			"birch", "tall_birch", "fallen_birch" => [VanillaBlocks::BIRCH_LOG(), VanillaBlocks::BIRCH_LEAVES()],
+			"spruce", "pine", "fallen_spruce", "mega_spruce", "mega_pine" => [VanillaBlocks::SPRUCE_LOG(), VanillaBlocks::SPRUCE_LEAVES()],
+			"jungle", "jungle_plain", "fallen_jungle" => [VanillaBlocks::JUNGLE_LOG(), VanillaBlocks::JUNGLE_LEAVES()],
+			default => [VanillaBlocks::OAK_LOG(), VanillaBlocks::OAK_LEAVES()],
+		};
+		$tree = new VanillaTrees($w, $r, $log, $leaves);
+		$grown = match($kind){
+			"birch" => $tree->round($x, $y, $z, 5 + $r->nextBoundedInt(3)),
+			"tall_birch" => $tree->round($x, $y, $z, 5 + $r->nextBoundedInt(3) + $r->nextBoundedInt(7)),
+			"spruce" => $tree->spruce($x, $y, $z),
+			"pine" => $tree->pine($x, $y, $z),
+			"mega_spruce" => $tree->mega($x, $y, $z, false),
+			"mega_pine" => $tree->mega($x, $y, $z, true),
+			"jungle" => $tree->jungle($x, $y, $z),
+			"jungle_plain" => $tree->round($x, $y, $z, 4 + $r->nextBoundedInt(9)), //grown from a sapling: no vines
+			"fancy_oak" => $tree->fancyOak($x, $y, $z),
+			"fallen_oak", "fallen_birch", "fallen_spruce", "fallen_jungle" => $tree->fallen($x, $y, $z, 4 + $r->nextBoundedInt(4)),
+			default => $tree->round($x, $y, $z, 4 + $r->nextBoundedInt(3)),
+		};
+		if($grown && $snow){
+			$tree->snow();
+		}
+		return $grown;
+	}
+
 	private static function hasSpace(BlockWriter $w, int $x, int $y, int $z, int $height, int $radius) : bool{
 		for($yy = 1; $yy <= $height; ++$yy){
 			for($xx = -$radius; $xx <= $radius; ++$xx){
@@ -57,35 +83,7 @@ final class VanillaFeatures{
 
 	/** Roofed (dark) oak: 2x2 trunk with a wide, flat canopy. */
 	public static function darkOak(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		$height = 6 + $r->nextBoundedInt(3);
-		if(!self::hasSpace($w, $x, $y, $z, 3, 1)){
-			return false;
-		}
-		$log = VanillaBlocks::DARK_OAK_LOG();
-		$leaves = VanillaBlocks::DARK_OAK_LEAVES();
-		$dirt = VanillaBlocks::DIRT();
-		for($dx = 0; $dx < 2; ++$dx){
-			for($dz = 0; $dz < 2; ++$dz){
-				$w->setBlock($x + $dx, $y, $z + $dz, $dirt);
-				for($yy = 1; $yy <= $height; ++$yy){
-					self::log($w, $x + $dx, $y + $yy, $z + $dz, $log);
-				}
-			}
-		}
-		$top = $y + $height;
-		for($yy = -1; $yy <= 1; ++$yy){
-			$radius = $yy === 1 ? 2 : 3;
-			for($dx = -$radius; $dx <= $radius + 1; ++$dx){
-				for($dz = -$radius; $dz <= $radius + 1; ++$dz){
-					$edge = ($dx === -$radius || $dx === $radius + 1) && ($dz === -$radius || $dz === $radius + 1);
-					if($edge && ($yy !== -1 || $r->nextBoolean())){
-						continue;
-					}
-					self::leaf($w, $x + $dx, $top + $yy, $z + $dz, $leaves);
-				}
-			}
-		}
-		return true;
+		return (new VanillaTrees($w, $r, VanillaBlocks::DARK_OAK_LOG(), VanillaBlocks::DARK_OAK_LEAVES()))->darkOak($x, $y, $z);
 	}
 
 	/**
@@ -94,41 +92,23 @@ final class VanillaFeatures{
 	 * in about one tree in ten, a dormant natural creaking heart in the trunk.
 	 */
 	public static function paleOak(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		$height = 6 + $r->nextBoundedInt(3);
-		if(!self::hasSpace($w, $x, $y, $z, 3, 1)){
+		$tree = new VanillaTrees($w, $r, VanillaBlocks::PALE_OAK_LOG(), VanillaBlocks::PALE_OAK_LEAVES());
+		if(!$tree->darkOak($x, $y, $z)){
 			return false;
 		}
-		$log = VanillaBlocks::PALE_OAK_LOG();
-		$leaves = VanillaBlocks::PALE_OAK_LEAVES();
-		for($dx = 0; $dx < 2; ++$dx){
-			for($dz = 0; $dz < 2; ++$dz){
-				$w->setBlock($x + $dx, $y, $z + $dz, VanillaBlocks::DIRT());
-				for($yy = 1; $yy <= $height; ++$yy){
-					self::log($w, $x + $dx, $y + $yy, $z + $dz, $log);
-				}
-			}
-		}
-		$top = $y + $height;
+		$air = VanillaBlocks::AIR()->getStateId();
 		$moss = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:pale_hanging_moss");
-		for($yy = -1; $yy <= 1; ++$yy){
-			$radius = $yy === 1 ? 2 : 3;
-			for($dx = -$radius; $dx <= $radius + 1; ++$dx){
-				for($dz = -$radius; $dz <= $radius + 1; ++$dz){
-					$edge = ($dx === -$radius || $dx === $radius + 1) && ($dz === -$radius || $dz === $radius + 1);
-					if($edge && ($yy !== -1 || $r->nextBoolean())){
-						continue;
-					}
-					self::leaf($w, $x + $dx, $top + $yy, $z + $dz, $leaves);
-					// hanging moss under the lowest leaves
-					if($yy === -1 && $moss !== null && $r->nextBoundedInt(5) === 0){
-						$length = 1 + $r->nextBoundedInt(3);
-						for($m = 1; $m <= $length; ++$m){
-							if(!self::canReplace($w, $x + $dx, $top - 1 - $m, $z + $dz) || $w->getBlock($x + $dx, $top - 1 - $m, $z + $dz)->getTypeId() !== \pocketmine\block\BlockTypeIds::AIR){
-								break;
-							}
-							$w->setBlock($x + $dx, $top - 1 - $m, $z + $dz, $moss->withProperties(["tip" => $m === $length]));
-						}
-					}
+		if($moss !== null){
+			foreach($tree->getCrown() as [$lx, $ly, $lz]){
+				if($r->nextBoundedInt(5) !== 0){
+					continue;
+				}
+				$length = 0;
+				for($wanted = 1 + $r->nextBoundedInt(3); $length < $wanted && $w->get($lx, $ly - 1 - $length, $lz) === $air;){
+					++$length;
+				}
+				for($m = 1; $m <= $length; ++$m){
+					$w->setBlock($lx, $ly - $m, $lz, $moss->withProperties(["tip" => $m === $length]));
 				}
 			}
 		}
@@ -160,79 +140,25 @@ final class VanillaFeatures{
 		}
 		// natural creaking heart in one of ten trees
 		$heart = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:creaking_heart");
-		if($heart !== null && $r->nextBoundedInt(10) === 0 && $height >= 5){
-			$hy = $y + 2 + $r->nextBoundedInt($height - 3);
-			$w->setBlock($x + $r->nextBoundedInt(2), $hy, $z + $r->nextBoundedInt(2), $heart->withProperties(["creaking_heart_state" => "dormant", "natural" => true, "pillar_axis" => "y"]));
+		if($heart !== null && $r->nextBoundedInt(10) === 0){
+			$hx = $x + $r->nextBoundedInt(2);
+			$hy = $y + 2 + $r->nextBoundedInt(3);
+			$hz = $z + $r->nextBoundedInt(2);
+			if($w->getBlock($hx, $hy, $hz) instanceof \pocketmine\block\Wood){
+				$w->setBlock($hx, $hy, $hz, $heart->withProperties(["creaking_heart_state" => "dormant", "natural" => true, "pillar_axis" => "y"]));
+			}
 		}
 		return true;
 	}
 
 	/** Old growth (mega) spruce / pine: 2x2 trunk, tall, narrow conical canopy. */
 	public static function megaSpruce(BlockWriter $w, int $x, int $y, int $z, Random $r, bool $pine) : bool{
-		$height = 15 + $r->nextBoundedInt(12);
-		if(!self::hasSpace($w, $x, $y, $z, 4, 1)){
-			return false;
-		}
-		$log = VanillaBlocks::SPRUCE_LOG();
-		$leaves = VanillaBlocks::SPRUCE_LEAVES();
-		for($dx = 0; $dx < 2; ++$dx){
-			for($dz = 0; $dz < 2; ++$dz){
-				$w->setBlock($x + $dx, $y, $z + $dz, VanillaBlocks::PODZOL());
-				for($yy = 1; $yy <= $height; ++$yy){
-					self::log($w, $x + $dx, $y + $yy, $z + $dz, $log);
-				}
-			}
-		}
-		$canopy = $pine ? 5 + $r->nextBoundedInt(3) : (int) ($height * 0.6);
-		for($i = 0; $i <= $canopy; ++$i){
-			$yy = $y + $height + 1 - $i;
-			$radius = $pine ? ($i < 2 ? 1 : 2) : (int) (($i / $canopy) * 4.5) + ($i % 2);
-			$radius = max(0, $radius);
-			for($dx = -$radius; $dx <= $radius + 1; ++$dx){
-				for($dz = -$radius; $dz <= $radius + 1; ++$dz){
-					$cx = $dx <= 0 ? -$dx : $dx - 1;
-					$cz = $dz <= 0 ? -$dz : $dz - 1;
-					if($cx * $cx + $cz * $cz > $radius * $radius + 1){
-						continue;
-					}
-					self::leaf($w, $x + $dx, $yy, $z + $dz, $leaves);
-				}
-			}
-		}
-		return true;
+		return (new VanillaTrees($w, $r, VanillaBlocks::SPRUCE_LOG(), VanillaBlocks::SPRUCE_LEAVES()))->mega($x, $y, $z, $pine);
 	}
 
 	/** Cherry tree: short trunk that forks into two arms with round pink canopies. */
 	public static function cherry(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		if(!self::hasSpace($w, $x, $y, $z, 4, 0)){
-			return false;
-		}
-		$log = VanillaBlocks::CHERRY_LOG();
-		$leaves = VanillaBlocks::CHERRY_LEAVES();
-		$w->setBlock($x, $y, $z, VanillaBlocks::DIRT());
-		$trunk = 3 + $r->nextBoundedInt(2);
-		for($yy = 1; $yy <= $trunk; ++$yy){
-			self::log($w, $x, $y + $yy, $z, $log);
-		}
-		$arms = [Facing::HORIZONTAL[$r->nextBoundedInt(4)]];
-		if($r->nextBoundedInt(3) !== 0){
-			$arms[] = Facing::opposite($arms[0]);
-		}
-		foreach($arms as $face){
-			[$ox, , $oz] = Facing::OFFSET[$face];
-			$len = 2 + $r->nextBoundedInt(2);
-			$ax = $x;
-			$az = $z;
-			$ay = $y + $trunk;
-			for($i = 1; $i <= $len; ++$i){
-				$ax += $ox;
-				$az += $oz;
-				$ay += $i > 1 ? 1 : 0;
-				self::log($w, $ax, $ay, $az, $log);
-			}
-			self::blob($w, $ax, $ay + 2, $az, 3, 2, $leaves, $r);
-		}
-		return true;
+		return (new VanillaTrees($w, $r, VanillaBlocks::CHERRY_LOG(), VanillaBlocks::CHERRY_LEAVES()))->cherry($x, $y, $z);
 	}
 
 	/** Mangrove: trunk standing on arched roots, irregular canopy with hanging leaves. */
@@ -249,6 +175,9 @@ final class VanillaFeatures{
 			for($yy = 0; $yy <= $rootHeight; ++$yy){
 				$reach = $rootHeight - $yy + 1;
 				self::log($w, $x + $ox * $reach, $y + $yy, $z + $oz * $reach, $roots);
+				if($yy > 0){
+					self::log($w, $x + $ox * $reach, $y + $yy - 1, $z + $oz * $reach, $roots); //every step rests on the next one
+				}
 			}
 		}
 		$height = 5 + $r->nextBoundedInt(4);
@@ -261,6 +190,9 @@ final class VanillaFeatures{
 			$hx = $x + $r->nextRange(-2, 2);
 			$hz = $z + $r->nextRange(-2, 2);
 			for($d = 1; $d <= 1 + $r->nextBoundedInt(2); ++$d){
+				if(!$w->getBlock($hx, $top - 1 - $d, $hz) instanceof \pocketmine\block\Leaves){
+					break; //only below other leaves
+				}
 				self::leaf($w, $hx, $top - 2 - $d, $hz, $leaves);
 			}
 		}
@@ -269,92 +201,12 @@ final class VanillaFeatures{
 
 	/** Swamp oak: plain oak with a wider canopy draped in vines. */
 	public static function swampOak(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		$height = 5 + $r->nextBoundedInt(3);
-		if(!self::hasSpace($w, $x, $y, $z, $height, 0)){
-			return false;
-		}
-		$log = VanillaBlocks::OAK_LOG();
-		$leaves = VanillaBlocks::OAK_LEAVES();
-		$w->setBlock($x, $y, $z, VanillaBlocks::DIRT());
-		for($yy = 1; $yy <= $height; ++$yy){
-			self::log($w, $x, $y + $yy, $z, $log);
-		}
-		$top = $y + $height;
-		for($yy = -3; $yy <= 0; ++$yy){
-			$radius = $yy >= -1 ? 2 : 3;
-			for($dx = -$radius; $dx <= $radius; ++$dx){
-				for($dz = -$radius; $dz <= $radius; ++$dz){
-					if(abs($dx) === $radius && abs($dz) === $radius && $r->nextBoolean()){
-						continue;
-					}
-					self::leaf($w, $x + $dx, $top + $yy, $z + $dz, $leaves);
-				}
-			}
-		}
-		//vines hanging from the canopy edge
-		for($dx = -4; $dx <= 4; ++$dx){
-			for($dz = -4; $dz <= 4; ++$dz){
-				if($r->nextBoundedInt(4) !== 0){
-					continue;
-				}
-				foreach(Facing::HORIZONTAL as $face){
-					[$ox, , $oz] = Facing::OFFSET[$face];
-					$lx = $x + $dx + $ox;
-					$lz = $z + $dz + $oz;
-					if($w->getBlock($lx, $top - 3, $lz) instanceof \pocketmine\block\Leaves && self::canReplace($w, $x + $dx, $top - 3, $z + $dz) && $w->get($x + $dx, $top - 3, $z + $dz) === VanillaBlocks::AIR()->getStateId()){
-						$vine = VanillaBlocks::VINES()->setFace($face, true);
-						$len = 1 + $r->nextBoundedInt(4);
-						for($d = 0; $d < $len && $w->get($x + $dx, $top - 3 - $d, $z + $dz) === VanillaBlocks::AIR()->getStateId(); ++$d){
-							$w->setBlock($x + $dx, $top - 3 - $d, $z + $dz, $vine);
-						}
-						break;
-					}
-				}
-			}
-		}
-		return true;
+		return (new VanillaTrees($w, $r, VanillaBlocks::OAK_LOG(), VanillaBlocks::OAK_LEAVES()))->swampOak($x, $y, $z);
 	}
 
 	/** Huge red or brown mushroom. */
 	public static function hugeMushroom(BlockWriter $w, int $x, int $y, int $z, Random $r, bool $red) : bool{
-		$height = 5 + $r->nextBoundedInt(3);
-		if(!self::hasSpace($w, $x, $y, $z, $height, 0)){
-			return false;
-		}
-		$stem = VanillaBlocks::MUSHROOM_STEM();
-		$cap = $red ? VanillaBlocks::RED_MUSHROOM_BLOCK() : VanillaBlocks::BROWN_MUSHROOM_BLOCK();
-		$cap->setMushroomBlockType(MushroomBlockType::ALL_CAP);
-		for($yy = 1; $yy <= $height; ++$yy){
-			self::log($w, $x, $y + $yy, $z, $stem);
-		}
-		$top = $y + $height;
-		if($red){
-			for($yy = -3; $yy <= 0; ++$yy){
-				$radius = $yy === 0 ? 1 : 2;
-				for($dx = -$radius; $dx <= $radius; ++$dx){
-					for($dz = -$radius; $dz <= $radius; ++$dz){
-						$side = abs($dx) === $radius || abs($dz) === $radius;
-						if($yy < 0 && !$side){
-							continue; //hollow skirt
-						}
-						if($yy < 0 && abs($dx) === $radius && abs($dz) === $radius){
-							continue;
-						}
-						self::leaf($w, $x + $dx, $top + $yy, $z + $dz, $cap);
-					}
-				}
-			}
-		}else{
-			for($dx = -3; $dx <= 3; ++$dx){
-				for($dz = -3; $dz <= 3; ++$dz){
-					if(abs($dx) === 3 && abs($dz) === 3){
-						continue;
-					}
-					self::leaf($w, $x + $dx, $top, $z + $dz, $cap);
-				}
-			}
-		}
-		return true;
+		return VanillaTrees::mushroom($w, $x, $y, $z, $r, $red);
 	}
 
 	/** Ice spike: a tall tapering column of packed ice. */
@@ -396,58 +248,12 @@ final class VanillaFeatures{
 
 	/** Jungle bush: one log with a small leaf mound. */
 	public static function jungleBush(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
-		$log = VanillaBlocks::JUNGLE_LOG();
-		$leaves = VanillaBlocks::OAK_LEAVES();
-		self::log($w, $x, $y + 1, $z, $log);
-		for($yy = 1; $yy <= 2; ++$yy){
-			$radius = 3 - $yy;
-			for($dx = -$radius; $dx <= $radius; ++$dx){
-				for($dz = -$radius; $dz <= $radius; ++$dz){
-					if(abs($dx) + abs($dz) <= $radius + 1){
-						self::leaf($w, $x + $dx, $y + $yy, $z + $dz, $leaves);
-					}
-				}
-			}
-		}
+		(new VanillaTrees($w, $r, VanillaBlocks::JUNGLE_LOG(), VanillaBlocks::OAK_LEAVES()))->bush($x, $y, $z);
 	}
 
 	/** Mega jungle tree: 2x2 trunk, vines and a big canopy. */
 	public static function megaJungle(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		$height = 18 + $r->nextBoundedInt(12);
-		if(!self::hasSpace($w, $x, $y, $z, 4, 1)){
-			return false;
-		}
-		$log = VanillaBlocks::JUNGLE_LOG();
-		$leaves = VanillaBlocks::JUNGLE_LEAVES();
-		for($dx = 0; $dx < 2; ++$dx){
-			for($dz = 0; $dz < 2; ++$dz){
-				$w->setBlock($x + $dx, $y, $z + $dz, VanillaBlocks::DIRT());
-				for($yy = 1; $yy <= $height; ++$yy){
-					self::log($w, $x + $dx, $y + $yy, $z + $dz, $log);
-				}
-			}
-		}
-		self::blob($w, $x, $y + $height + 1, $z, 4, 2, $leaves, $r);
-		//side branches with small canopies
-		for($by = $y + $height - 4; $by > $y + 8; $by -= 3 + $r->nextBoundedInt(3)){
-			$face = Facing::HORIZONTAL[$r->nextBoundedInt(4)];
-			[$ox, , $oz] = Facing::OFFSET[$face];
-			self::log($w, $x + $ox * 2, $by, $z + $oz * 2, $log);
-			self::blob($w, $x + $ox * 3, $by + 1, $z + $oz * 3, 2, 1, $leaves, $r);
-		}
-		//vines on the trunk
-		foreach(Facing::HORIZONTAL as $face){
-			[$ox, , $oz] = Facing::OFFSET[$face];
-			$vine = VanillaBlocks::VINES()->setFace(Facing::opposite($face), true);
-			$vx = $x + ($ox > 0 ? 2 : ($ox < 0 ? -1 : 0));
-			$vz = $z + ($oz > 0 ? 2 : ($oz < 0 ? -1 : 0));
-			for($yy = 1; $yy < $height; ++$yy){
-				if($r->nextBoundedInt(3) > 0 && $w->get($vx, $y + $yy, $vz) === VanillaBlocks::AIR()->getStateId()){
-					$w->setBlock($vx, $y + $yy, $vz, $vine);
-				}
-			}
-		}
-		return true;
+		return (new VanillaTrees($w, $r, VanillaBlocks::JUNGLE_LOG(), VanillaBlocks::JUNGLE_LEAVES()))->megaJungle($x, $y, $z);
 	}
 
 	private static function blob(BlockWriter $w, int $x, int $y, int $z, int $radius, int $vertical, Block $leaves, Random $r) : void{

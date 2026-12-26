@@ -135,6 +135,11 @@ class PreSpawnPacketHandler extends PacketHandler{
 			$this->session->getLogger()->debug("Sending actor identifiers");
 			$this->session->sendDataPacket(\pocketmine\entity\custom\CustomEntities::actorIdentifiers(StaticPacketCache::getInstance()->getAvailableActorIdentifiers()));
 
+			//BetterPMMP: names of the vanilla actor properties (rolled up armadillo, frozen creaking, warm cows ...)
+			foreach(\pocketmine\entity\property\ActorProperties::packets() as $propertyPacket){
+				$this->session->sendDataPacket($propertyPacket);
+			}
+
 			$this->session->getLogger()->debug("Sending biome definitions");
 			$this->session->sendDataPacket(StaticPacketCache::getInstance()->getBiomeDefs());
 

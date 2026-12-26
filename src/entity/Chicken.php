@@ -25,7 +25,7 @@ class Chicken extends Animal implements \pocketmine\entity\riding\Rideable{
 	public function isControlledByDriver() : bool{ return false; }
 
 	public static function getNetworkTypeId() : string{ return EntityIds::CHICKEN; }
-	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(0.7, 0.4); }
+	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(0.8, 0.6); }
 	public function getName() : string{ return "Chicken"; }
 	public function getDrops() : array{
 		$drops = [VanillaItems::RAW_CHICKEN()->setCount(mt_rand(1, 2))];

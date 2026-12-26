@@ -54,7 +54,7 @@ trait AnimalBreedingTrait{
 		if($this->baby === $baby){ return; }
 		$this->baby = $baby;
 		$this->babyGrowthTicks = $baby ? self::BABY_GROWTH_TICKS : 0;
-		$this->setScale($baby ? 0.5 : 1.0);
+		$this->setScale(ai\MobStats::scale(static::getNetworkTypeId(), $baby));
 		$this->networkPropertiesDirty = true;
 	}
 	public function getLoveTicks() : int{ return $this->loveTicks; }
@@ -174,7 +174,7 @@ trait AnimalBreedingTrait{
 		};
 	}
 
-	private function isBreedingFood(Item $item) : bool{
+	protected function isBreedingFood(Item $item) : bool{
 		foreach($this->getBreedingFoods() as $food){
 			if($item->equals($food, false, false)){ return true; }
 		}
@@ -215,6 +215,9 @@ trait AnimalBreedingTrait{
 		}
 		$child = new static(new Location(($position->x + $other->x) / 2, min($position->y, $other->y), ($position->z + $other->z) / 2, $this->getWorld(), (float) mt_rand(0, 359), 0.0));
 		$child->setBaby(true);
+		if($child instanceof Mob && $this instanceof Mob && $partner instanceof Mob){
+			\pocketmine\entity\property\MobVariants::inherit($child, $this, $partner);
+		}
 		$child->spawnToAll();
 		$this->setLoveTicks(0);
 		$partner->setLoveTicks(0);

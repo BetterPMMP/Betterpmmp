@@ -282,8 +282,14 @@ trait MountableAnimalTrait{
 	protected function tickWandering(int $tickDiff) : void{
 		$driver = RidingManager::getDriver($this);
 		if($driver === null){
+			if($this->tickHorseIdle($tickDiff)){
+				return;
+			}
 			parent::tickWandering($tickDiff);
 			return;
+		}
+		if($this->grazeTicks > 0){
+			$this->setGrazing(0);
 		}
 		$this->getNavigator()->stop();
 		//BetterPMMP: riding a nautilus lets the rider breathe under water
@@ -318,6 +324,37 @@ trait MountableAnimalTrait{
 		}
 	}
 
+	private int $grazeTicks = 0;
+
+	private function setGrazing(int $ticks) : void{
+		$this->grazeTicks = $ticks;
+		$this->setAnimationFlag(EntityMetadataFlags::EATING, $ticks > 0);
+		$this->getNetworkProperties()->setInt(\pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties::HORSE_FLAGS, $ticks > 0 ? 0x20 : 0);
+	}
+
+	/** BetterPMMP: a loose horse lowers its head to graze and rears up now and then. */
+	private function tickHorseIdle(int $tickDiff) : bool{
+		if($this->mountKind() !== "horse" && $this->mountKind() !== "skeleton_horse"){
+			return false;
+		}
+		if($this->grazeTicks > 0){
+			$this->setGrazing($this->isPanicking() ? 0 : max(0, $this->grazeTicks - $tickDiff));
+			$motion = $this->getMotion();
+			$this->setMotion(new Vector3(0, $motion->y, 0));
+			return $this->grazeTicks > 0;
+		}
+		if($this->isOnGround() && !$this->isPanicking() && !$this->getNavigator()->isMoving()){
+			if(mt_rand(1, 300) === 1 && $this->getWorld()->getBlock($this->getPosition()->down())->getTypeId() === \pocketmine\block\BlockTypeIds::GRASS){
+				$this->setGrazing(50);
+				return true;
+			}
+			if(mt_rand(1, 2000) === 1){
+				$this->setAnimationFlag(EntityMetadataFlags::REARING, true, 20);
+			}
+		}
+		return false;
+	}
+
 	/** Vanilla taming: each try succeeds with temper/100, otherwise the horse throws the rider off. */
 	private function tickTaming(Player $driver, int $tickDiff) : void{
 		$this->tameCheckTicks += $tickDiff;
@@ -334,6 +371,8 @@ trait MountableAnimalTrait{
 			return;
 		}
 		$this->temper = min(100, $this->temper + 5);
+		$this->setAnimationFlag(EntityMetadataFlags::REARING, true, 20); //throws the rider off on its hind legs
+		$this->playMobSound(\pocketmine\network\mcpe\protocol\types\LevelSoundEvent::MAD);
 		RidingManager::dismount($driver);
 		for($i = 0; $i < 7; ++$i){
 			$this->getWorld()->addParticle($this->getPosition()->add(mt_rand(-10, 10) / 10, 1.5, mt_rand(-10, 10) / 10), new SmokeParticle());

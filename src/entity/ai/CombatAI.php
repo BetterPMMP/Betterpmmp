@@ -21,11 +21,9 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\player\Player;
 use pocketmine\world\World;
 use function abs;
-use function atan2;
 use function in_array;
 use function max;
 use function mt_rand;
-use function rad2deg;
 
 /**
  * Target selection like vanilla's NearestAttackableTargetGoal and
@@ -126,6 +124,9 @@ trait CombatAI{
 		$end = $target->getEyePos();
 		if($start->distanceSquared($end) > 128 * 128){
 			return false;
+		}
+		if($start->equals($end)){
+			return true; // two mobs in exactly the same spot: there is no ray to trace
 		}
 		$startBlock = $start->floor();
 		$endBlock = $end->floor();
@@ -238,7 +239,28 @@ trait CombatAI{
 				$this->combatTarget = $found;
 			}
 		}
+		$this->showCombatTarget();
 		return $this->combatTarget;
+	}
+
+	/** BetterPMMP: whether the client is told the target by itself (attack pose); archers do it while they aim. */
+	protected function showsCombatTarget() : bool{ return true; }
+
+	/** The client raises zombie arms, axes, golem arms ... while the mob has a target. */
+	private function showCombatTarget() : void{
+		$target = $this->combatTarget;
+		if($this->showsCombatTarget() && $this->getTargetEntityId() !== $target?->getId() && ($target === null || !$target->isClosed())){
+			$this->setTargetEntity($target);
+		}
+		if($target !== null){
+			$this->resetHead();
+		}
+	}
+
+	/** Turns to the target and looks at it. */
+	protected function faceTarget(Living $target) : void{
+		[$yaw, $pitch] = $this->anglesTo($target->getEyePos());
+		$this->setRotation($yaw, $pitch);
 	}
 
 	/** MeleeAttackGoal: path to the target and hit it when in reach. */
@@ -249,11 +271,7 @@ trait CombatAI{
 		$reachSq = MobStats::reachSq($this->getSize()->getWidth(), $target->getSize()->getWidth());
 		$navigator->moveTo($targetPos, $this->getWalkSpeed(true), 0.8);
 		$navigator->tick($tickDiff);
-		$dx = $targetPos->x - $this->getPosition()->x;
-		$dz = $targetPos->z - $this->getPosition()->z;
-		if($dx * $dx + $dz * $dz > 0.0001){
-			$this->setRotation(rad2deg(atan2(-$dx, $dz)), 0.0);
-		}
+		$this->faceTarget($target);
 		if($distanceSq <= $reachSq && $this->meleeCooldown <= 0 && abs($targetPos->y - $this->getPosition()->y) < 2.5){
 			$damage = $this->meleeDamage();
 			if($damage <= 0){

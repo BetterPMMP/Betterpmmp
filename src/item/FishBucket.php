@@ -16,6 +16,7 @@ use pocketmine\entity\AxolotlMob;
 use pocketmine\entity\CodMob;
 use pocketmine\entity\Entity;
 use pocketmine\entity\Location;
+use pocketmine\entity\property\MobVariants;
 use pocketmine\entity\PufferfishMob;
 use pocketmine\entity\SalmonMob;
 use pocketmine\entity\TadpoleMob;
@@ -44,7 +45,15 @@ class FishBucket extends GenericBedrockItem{
 	/** The bucket item a mob is caught into, or null if it cannot be. */
 	public static function bucketFor(Entity $mob) : ?Item{
 		$name = array_search($mob::class, self::MOBS, true);
-		return $name === false ? null : ExtraVanillaItems::get($name);
+		$bucket = $name === false ? null : ExtraVanillaItems::get($name);
+		//the caught fish keeps its colours
+		$look = $mob instanceof \pocketmine\entity\Mob ? $mob->getLook() : null;
+		if($bucket !== null && $look !== null){
+			$tag = $bucket->getNamedTag();
+			MobVariants::writeLook($tag, $look);
+			$bucket->setNamedTag($tag);
+		}
+		return $bucket;
 	}
 
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
@@ -59,6 +68,10 @@ class FishBucket extends GenericBedrockItem{
 		$class = self::MOBS[$this->getBedrockName()] ?? null;
 		if($class !== null){
 			$mob = new $class(Location::fromObject($pos->add(0.5, 0.1, 0.5), $world, mt_rand(0, 359), 0));
+			$look = MobVariants::readLook($this->getNamedTag());
+			if($look !== null){
+				$mob->setLook($look);
+			}
 			$mob->spawnToAll();
 		}
 		$world->addSound($pos->add(0.5, 0.5, 0.5), new VanillaSound(LevelSoundEvent::BUCKET_EMPTY_FISH));

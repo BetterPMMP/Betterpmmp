@@ -67,6 +67,13 @@ abstract class Projectile extends Entity{
 		}
 	}
 
+	private bool $leftOwner = false;
+
+	/** BetterPMMP: like vanilla, a slow projectile cannot hit its shooter before it has left them once. */
+	private function hasLeftOwner(Entity $owner) : bool{
+		return $this->leftOwner = $this->leftOwner || !$owner->getBoundingBox()->expandedCopy(1, 1, 1)->intersectsWith($this->boundingBox);
+	}
+
 	public function attack(EntityDamageEvent $source) : void{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			parent::attack($source);
@@ -170,7 +177,7 @@ abstract class Projectile extends Entity{
 		$hitResult = null;
 
 		$world = $this->getWorld();
-		foreach(VoxelRayTrace::betweenPoints($start, $end) as $vector3){
+		foreach($start->equals($end) ? [] : VoxelRayTrace::betweenPoints($start, $end) as $vector3){
 			$block = $world->getBlockAt($vector3->x, $vector3->y, $vector3->z);
 
 			$blockHitResult = $this->calculateInterceptWithBlock($block, $start, $end);
@@ -185,7 +192,7 @@ abstract class Projectile extends Entity{
 
 		$newDiff = $end->subtractVector($start);
 		foreach($world->getCollidingEntities($this->boundingBox->addCoord($newDiff->x, $newDiff->y, $newDiff->z)->expand(1, 1, 1), $this) as $entity){
-			if($entity->getId() === $this->getOwningEntityId() && $this->ticksLived < 5){
+			if($entity->getId() === $this->getOwningEntityId() && ($this->ticksLived < 5 || !$this->hasLeftOwner($entity))){
 				continue;
 			}
 

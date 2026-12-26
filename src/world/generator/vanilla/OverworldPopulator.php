@@ -47,6 +47,7 @@ use function count;
 use function in_array;
 use function max;
 use function min;
+use function str_starts_with;
 
 /**
  * Decorates generated overworld chunks: ores (1.18 height distribution),
@@ -155,7 +156,7 @@ final class OverworldPopulator{
 		$starts = $this->structures->populate($w, $chunkX, $chunkZ);
 		$this->decorateCaves($w, $baseX, $baseZ, $random);
 		$surfaceY = $w->highest($baseX + 8, $baseZ + 8) ?? 64;
-		$this->features->populateSurface($w, $baseX, $baseZ, $w->getBiome($baseX + 8, $surfaceY, $baseZ + 8), $random);
+		$this->features->populateSurface($w, $baseX, $baseZ, $w->getBiome($baseX + 8, $surfaceY, $baseZ + 8), $random, $starts);
 
 		$this->decorateSurface($w, $baseX, $baseZ, $random, $starts);
 	}
@@ -443,54 +444,37 @@ final class OverworldPopulator{
 
 	private function tree(BlockWriter $w, int $x, int $z, string $kind, Random $r) : void{
 		$y = $this->ground($w, $x, $z);
+		if($y === null && $kind === "swamp_oak"){
+			$y = $w->highest($x, $z);
+			for($depth = 0; $y !== null && $depth < 2 && $w->get($x, $y, $z) === $this->water; ++$depth){
+				--$y; //swamp oaks also stand in shallow water
+			}
+		}
 		if($y === null || !in_array($w->get($x, $y, $z), $this->soil, true)){
 			return;
 		}
-		switch($kind){
-			case "dark_oak":
-				VanillaFeatures::darkOak($w, $x, $y, $z, $r);
-				return;
-			case "pale_oak":
-				VanillaFeatures::paleOak($w, $x, $y, $z, $r);
-				return;
-			case "mega_spruce":
-				VanillaFeatures::megaSpruce($w, $x, $y, $z, $r, false);
-				return;
-			case "mega_pine":
-				VanillaFeatures::megaSpruce($w, $x, $y, $z, $r, true);
-				return;
-			case "cherry":
-				VanillaFeatures::cherry($w, $x, $y, $z, $r);
-				return;
-			case "mangrove":
-				VanillaFeatures::mangrove($w, $x, $y, $z, $r);
-				return;
-			case "swamp_oak":
-				VanillaFeatures::swampOak($w, $x, $y, $z, $r);
-				return;
-			case "mega_jungle":
-				VanillaFeatures::megaJungle($w, $x, $y, $z, $r);
-				return;
-			case "jungle_bush":
-				VanillaFeatures::jungleBush($w, $x, $y, $z, $r);
-				return;
-			case "huge_red_mushroom":
-				VanillaFeatures::hugeMushroom($w, $x, $y, $z, $r, true);
-				return;
-			case "huge_brown_mushroom":
-				VanillaFeatures::hugeMushroom($w, $x, $y, $z, $r, false);
-				return;
+		if(str_starts_with($kind, "huge_")){
+			VanillaFeatures::hugeMushroom($w, $x, $y, $z, $r, $kind === "huge_red_mushroom");
+			return;
 		}
-		$type = match($kind){
-			"birch", "tall_birch" => TreeType::BIRCH,
-			"spruce" => TreeType::SPRUCE,
-			"jungle" => TreeType::JUNGLE,
-			"acacia" => TreeType::ACACIA,
-			"azalea" => TreeType::AZALEA,
-			default => TreeType::OAK,
+		if($w->getBiome($x, $y, $z) === B::ROOFED_FOREST && VanillaTrees::mushroomNear($w, $x, $y, $z)){
+			return; //no crown on top of a huge mushroom
+		}
+		match($kind){
+			"dark_oak" => VanillaFeatures::darkOak($w, $x, $y, $z, $r),
+			"pale_oak" => VanillaFeatures::paleOak($w, $x, $y, $z, $r),
+			"cherry" => VanillaFeatures::cherry($w, $x, $y, $z, $r),
+			"mangrove" => VanillaFeatures::mangrove($w, $x, $y, $z, $r),
+			"swamp_oak" => VanillaFeatures::swampOak($w, $x, $y, $z, $r),
+			"mega_jungle" => VanillaFeatures::megaJungle($w, $x, $y, $z, $r),
+			"jungle_bush" => VanillaFeatures::jungleBush($w, $x, $y, $z, $r),
+			"acacia", "azalea" => $this->treeObject($w, $x, $y, $z, $kind === "acacia" ? TreeType::ACACIA : TreeType::AZALEA, $r),
+			default => VanillaFeatures::tree($w, $x, $y, $z, $kind, $r, in_array($w->getBiome($x, $y, $z), [B::COLD_TAIGA, B::GROVE, B::ICE_PLAINS], true)),
 		};
-		$tree = $kind === "tall_birch" ? new \pocketmine\world\generator\object\BirchTree(true) : TreeFactory::get($r, $type);
-		$transaction = $tree?->getBlockTransaction($w->getWorld(), $x, $y + 1, $z, $r);
+	}
+
+	private function treeObject(BlockWriter $w, int $x, int $y, int $z, TreeType $type, Random $r) : void{
+		$transaction = TreeFactory::get($r, $type)?->getBlockTransaction($w->getWorld(), $x, $y + 1, $z, $r);
 		if($transaction === null){
 			return;
 		}
@@ -512,35 +496,45 @@ final class OverworldPopulator{
 			VanillaBlocks::RED_TULIP(), VanillaBlocks::ORANGE_TULIP(), VanillaBlocks::WHITE_TULIP(), VanillaBlocks::PINK_TULIP()];
 		$allFlowers = [...$plainsFlowers, VanillaBlocks::ALLIUM(), VanillaBlocks::LILY_OF_THE_VALLEY()];
 		return match($biome){
-			B::PLAINS => [0, [["oak", 9], ["birch", 1]], 30, $plainsFlowers, 4],
-			B::SUNFLOWER_PLAINS => [0, [["oak", 1]], 30, $plainsFlowers, 6],
-			B::FOREST => [10, [["oak", 8], ["birch", 2]], 6, [...$basicFlowers, VanillaBlocks::LILY_OF_THE_VALLEY()], 3],
-			B::FLOWER_FOREST => [6, [["oak", 8], ["birch", 2]], 4, $allFlowers, 40],
-			B::BIRCH_FOREST => [10, [["birch", 1]], 6, $basicFlowers, 3],
-			B::BIRCH_FOREST_MUTATED => [10, [["tall_birch", 3], ["birch", 1]], 6, $basicFlowers, 3],
+			B::PLAINS => [0, [["oak", 66], ["fancy_oak", 33], ["fallen_oak", 1]], 30, $plainsFlowers, 4],
+			B::SUNFLOWER_PLAINS => [0, [["oak", 66], ["fancy_oak", 33], ["fallen_oak", 1]], 30, $plainsFlowers, 6],
+			B::FOREST => [10, [["oak", 71], ["birch", 20], ["fancy_oak", 8], ["fallen_oak", 1]], 6, [...$basicFlowers, VanillaBlocks::LILY_OF_THE_VALLEY()], 3],
+			B::FLOWER_FOREST => [6, [["oak", 72], ["birch", 20], ["fancy_oak", 8]], 4, $allFlowers, 40],
+			B::BIRCH_FOREST => [10, [["birch", 79], ["fallen_birch", 1]], 6, $basicFlowers, 3],
+			B::BIRCH_FOREST_MUTATED => [10, [["tall_birch", 40], ["birch", 39], ["fallen_birch", 1]], 6, $basicFlowers, 3],
 			B::PALE_GARDEN => [16, [["pale_oak", 1]], 2, array_filter([\pocketmine\block\ExtraVanillaBlocks::get("minecraft:closed_eyeblossom")]), 2],
-			B::ROOFED_FOREST => [16, [["dark_oak", 12], ["huge_red_mushroom", 1], ["huge_brown_mushroom", 1], ["oak", 2], ["birch", 2]], 4, $basicFlowers, 2],
-			B::TAIGA => [10, [["spruce", 1]], 8, $basicFlowers, 1],
-			B::COLD_TAIGA => [10, [["spruce", 1]], 4, [], 0],
-			B::MEGA_TAIGA => [12, [["mega_pine", 3], ["spruce", 4], ["mega_spruce", 1]], 10, [], 0],
-			B::REDWOOD_TAIGA_MUTATED => [12, [["mega_spruce", 3], ["spruce", 4]], 10, [], 0],
+			B::ROOFED_FOREST => [16, [["dark_oak", 618], ["huge_red_mushroom", 49], ["huge_brown_mushroom", 25], ["birch", 62], ["fancy_oak", 24], ["fallen_oak", 3], ["oak", 219]], 4, $basicFlowers, 2],
+			B::TAIGA => [10, [["spruce", 66], ["pine", 33], ["fallen_spruce", 1]], 8, $basicFlowers, 1],
+			B::COLD_TAIGA => [10, [["spruce", 66], ["pine", 33], ["fallen_spruce", 1]], 4, [], 0],
+			B::MEGA_TAIGA => [12, [["mega_pine", 30], ["spruce", 45], ["pine", 22], ["mega_spruce", 3], ["fallen_spruce", 1]], 10, [], 0],
+			B::REDWOOD_TAIGA_MUTATED => [12, [["mega_spruce", 33], ["spruce", 44], ["pine", 22], ["fallen_spruce", 1]], 10, [], 0],
 			B::ICE_PLAINS => [0, [["spruce", 1]], 0, [], 0],
-			B::GROVE => [8, [["spruce", 1]], 0, [], 0],
+			B::GROVE => [10, [["spruce", 2], ["pine", 1]], 0, [], 0],
 			B::SAVANNA, B::SAVANNA_PLATEAU => [1, [["acacia", 4], ["oak", 1]], 40, $basicFlowers, 1],
 			B::SAVANNA_MUTATED => [1, [["acacia", 4], ["oak", 1]], 20, [], 0],
-			B::JUNGLE => [40, [["jungle", 4], ["mega_jungle", 1], ["jungle_bush", 5]], 25, $basicFlowers, 2],
-			B::JUNGLE_EDGE => [2, [["jungle", 4], ["jungle_bush", 4]], 25, $basicFlowers, 2],
-			B::BAMBOO_JUNGLE => [12, [["jungle", 3], ["mega_jungle", 1], ["jungle_bush", 4]], 15, $basicFlowers, 1],
+			B::JUNGLE => [50, [["jungle", 30], ["mega_jungle", 15], ["jungle_bush", 45], ["fancy_oak", 10]], 25, $basicFlowers, 2],
+			B::JUNGLE_EDGE => [2, [["jungle", 45], ["jungle_bush", 45], ["fancy_oak", 10]], 25, $basicFlowers, 2],
+			B::BAMBOO_JUNGLE => [12, [["jungle", 3], ["mega_jungle", 3], ["jungle_bush", 4], ["fancy_oak", 1]], 15, $basicFlowers, 1],
 			B::SWAMPLAND => [2, [["swamp_oak", 1]], 5, [VanillaBlocks::BLUE_ORCHID()], 1],
 			B::MANGROVE_SWAMP => [16, [["mangrove", 1]], 0, [], 0],
-			B::MEADOW => [0, [["oak", 1], ["birch", 1]], 50, [...$plainsFlowers, VanillaBlocks::ALLIUM()], 12],
+			B::MEADOW => [0, [["fancy_oak", 1], ["tall_birch", 1]], 50, [...$plainsFlowers, VanillaBlocks::ALLIUM()], 12],
 			B::CHERRY_GROVE => [4, [["cherry", 1]], 20, [], 0],
-			B::EXTREME_HILLS, B::EXTREME_HILLS_MUTATED => [0, [["oak", 1], ["spruce", 2]], 6, $basicFlowers, 1],
-			B::EXTREME_HILLS_PLUS_TREES => [5, [["spruce", 2], ["oak", 1]], 6, $basicFlowers, 1],
-			B::MESA_PLATEAU_STONE => [3, [["oak", 1]], 4, [], 0],
+			B::EXTREME_HILLS, B::EXTREME_HILLS_MUTATED => [0, [["oak", 30], ["spruce", 66], ["fancy_oak", 3], ["fallen_spruce", 1]], 6, $basicFlowers, 1],
+			B::EXTREME_HILLS_PLUS_TREES => [3, [["spruce", 66], ["oak", 30], ["fancy_oak", 3], ["fallen_spruce", 1]], 6, $basicFlowers, 1],
+			B::MESA_PLATEAU_STONE => [5, [["oak", 79], ["fallen_oak", 1]], 4, [], 0],
 			B::MUSHROOM_ISLAND => [1, [["huge_red_mushroom", 1], ["huge_brown_mushroom", 1]], 0, [], 0],
 			B::RIVER, B::BEACH => [0, [["oak", 1]], 3, [], 0],
 			default => [0, [["oak", 1]], 2, [], 0],
+		};
+	}
+
+	/** One chunk in this many gets an extra tree. */
+	private function rareTrees(int $biome) : int{
+		return match($biome){
+			B::PLAINS, B::SUNFLOWER_PLAINS => 20,
+			B::MEADOW => 100,
+			B::DESERT, B::MESA, B::MESA_BRYCE, B::BEACH, B::STONE_BEACH, B::COLD_BEACH => 100000,
+			default => 10,
 		};
 	}
 
@@ -578,7 +572,7 @@ final class OverworldPopulator{
 		$centerBiome = $columnBiome($baseX + 8, $baseZ + 8);
 		[$trees, , $grassPatches, , $flowerCount] = $this->profile($centerBiome);
 
-		//lakes are not generated; ice spikes, boulders and wells are biome specific
+		//ice spikes, boulders and wells are biome specific
 		if($centerBiome === B::ICE_PLAINS_SPIKES){
 			for($i = 0; $i < 3; ++$i){
 				$x = $baseX + 2 + $r->nextBoundedInt(12);
@@ -602,7 +596,8 @@ final class OverworldPopulator{
 		}
 
 		//trees (vanilla adds an occasional extra tree to most biomes)
-		$count = $trees + ($r->nextBoundedInt(10) === 0 ? 1 : 0);
+		$count = $trees + ($r->nextBoundedInt($this->rareTrees($centerBiome)) === 0 ? 1 : 0);
+		$spots = [];
 		for($i = 0; $i < $count; ++$i){
 			$x = $baseX + $r->nextBoundedInt(16);
 			$z = $baseZ + $r->nextBoundedInt(16);
@@ -610,7 +605,15 @@ final class OverworldPopulator{
 				continue;
 			}
 			[, $kinds] = $this->profile($columnBiome($x, $z));
-			$this->tree($w, $x, $z, $this->pickWeighted($kinds, $r), $r);
+			$kind = $this->pickWeighted($kinds, $r);
+			if(str_starts_with($kind, "huge_")){
+				$this->tree($w, $x, $z, $kind, $r); //mushrooms first, the crowns grow around them
+			}else{
+				$spots[] = [$x, $z, $kind];
+			}
+		}
+		foreach($spots as [$x, $z, $kind]){
+			$this->tree($w, $x, $z, $kind, $r);
 		}
 
 		//grass, ferns and double plants

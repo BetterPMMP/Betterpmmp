@@ -61,7 +61,7 @@ class ArmorStand extends Living{
 		$armor = $nbt->getListTag("BetterPMMPArmor");
 		if($armor !== null){
 			foreach($armor as $slot => $tag){
-				if($tag instanceof CompoundTag && $slot < 4){
+				if($tag instanceof CompoundTag && $tag->count() > 0 && $slot < 4){
 					try{ $this->armorInventory->setItem($slot, Item::nbtDeserialize($tag)); }catch(\Exception){}
 				}
 			}
@@ -76,10 +76,13 @@ class ArmorStand extends Living{
 		$nbt = parent::saveNBT()->setInt("Pose", $this->pose);
 		$armor = [];
 		for($slot = 0; $slot < 4; ++$slot){
-			$armor[] = $this->armorInventory->getItem($slot)->nbtSerialize();
+			$item = $this->armorInventory->getItem($slot);
+			$armor[] = $item->isNull() ? new CompoundTag() : $item->nbtSerialize(); // an empty slot has no saved item
 		}
 		$nbt->setTag("BetterPMMPArmor", new ListTag($armor));
-		$nbt->setTag("BetterPMMPHand", $this->heldItem->nbtSerialize());
+		if(!$this->heldItem->isNull()){
+			$nbt->setTag("BetterPMMPHand", $this->heldItem->nbtSerialize());
+		}
 		return $nbt;
 	}
 

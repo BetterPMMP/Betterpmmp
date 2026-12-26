@@ -339,7 +339,7 @@ class AreaEffectCloud extends Entity{
 			$radiusChange = 0.0;
 			$maxAgeChange = 0;
 			foreach($this->getWorld()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
-				if(!$entity instanceof Living || isset($this->victims[$entity->getId()])){
+				if(!$entity instanceof Living || isset($this->victims[$entity->getId()]) || ($this->particleId !== null && $entity === $this->getOwningEntity())){
 					continue;
 				}
 				$entityPosition = $entity->getPosition();
@@ -400,8 +400,19 @@ class AreaEffectCloud extends Entity{
 		return $hasUpdate;
 	}
 
+	private ?int $particleId = null;
+
+	/** BetterPMMP: another particle than the potion swirls (dragon's breath). */
+	public function setParticle(?int $particleId) : void{
+		$this->particleId = $particleId;
+		$this->networkPropertiesDirty = true;
+	}
+
 	protected function syncNetworkData(EntityMetadataCollection $properties) : void{
 		parent::syncNetworkData($properties);
+		if($this->particleId !== null){
+			$properties->setInt(EntityMetadataProperties::AREA_EFFECT_CLOUD_PARTICLE_ID, $this->particleId);
+		}
 
 		//visual properties
 		$properties->setFloat(EntityMetadataProperties::AREA_EFFECT_CLOUD_RADIUS, $this->radius);

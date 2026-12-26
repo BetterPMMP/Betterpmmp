@@ -471,6 +471,9 @@ class Overworld extends Generator{
 						continue; //BetterPMMP: keep a wall to flooded caves (aquifers), like vanilla carvers
 					}
 					$chunk->setBlockStateId($lx, $y, $lz, $y <= self::LAVA_LEVEL ? $this->lava : $this->air);
+					if($y + 1 < self::MAX_Y && $chunk->getBlockStateId($lx, $y + 1, $lz) === $this->snowLayer){
+						$chunk->setBlockStateId($lx, $y + 1, $lz, $this->air); //snow does not float over a ravine
+					}
 				}
 			}
 		}

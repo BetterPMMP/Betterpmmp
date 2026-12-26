@@ -103,8 +103,8 @@ class VanillaEndGateway extends GenericBedrockBlock{
 				$gateway = ExtraVanillaBlocks::get("minecraft:end_gateway");
 				if($gateway !== null && $world->getBlockAt($x, $gy, $z)->getTypeId() !== $gateway->getTypeId()){
 					$bedrock = VanillaBlocks::BEDROCK();
-					foreach([-1, 1] as $dy){
-						$world->setBlockAt($x, $gy + $dy, $z, $bedrock);
+					foreach(EndDragonFight::gatewayShape() as [$ox, $oy, $oz]){
+						$world->setBlockAt($x + $ox, $gy + $oy, $z + $oz, $bedrock);
 					}
 					$world->setBlockAt($x, $gy, $z, $gateway);
 				}
