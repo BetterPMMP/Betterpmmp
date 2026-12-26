@@ -16,6 +16,8 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\utils\Binary;
 use pocketmine\world\weather\Weather;
 use function count;
+use function max;
+use function min;
 use function mt_rand;
 use function str_contains;
 
@@ -27,7 +29,8 @@ use function str_contains;
  */
 final class MobVariants{
 
-	private const TAG_LOOK = "BetterPMMPLook";
+	/** NBT tag that holds the look of a mob, also on fish buckets */
+	public const TAG_LOOK = "BetterPMMPLook";
 	private const TAG_CLIMATE = "BetterPMMPClimate";
 	private const TAG_SOUND = "BetterPMMPSoundVariant";
 
@@ -83,8 +86,12 @@ final class MobVariants{
 		};
 	}
 
-	/** @return array{int, int, int, int}|null */
-	private static function roll(Mob $mob) : ?array{
+	/**
+	 * A random look as a naturally spawned mob would get it at its place, null if this kind has none.
+	 *
+	 * @return array{int, int, int, int}|null
+	 */
+	public static function randomLook(Mob $mob) : ?array{
 		switch($mob::getNetworkTypeId()){
 			case EntityIds::AXOLOTL: return [mt_rand(0, 3), -1, -1, -1];
 			case EntityIds::CAT: return [mt_rand(0, 10), -1, -1, -1];
@@ -132,30 +139,61 @@ final class MobVariants{
 			$sound = $nbt->getString(self::TAG_SOUND, "");
 			$mob->setSyncedActorProperty("minecraft:sound_variant", $sound !== "" ? $sound : $sounds[mt_rand(0, count($sounds) - 1)]);
 		}
-		$saved = self::readLook($nbt, self::TAG_LOOK);
+		$saved = self::readLook($nbt);
 		if($id === EntityIds::SHEEP && $nbt->getTag(self::TAG_LOOK) === null && $nbt->getTag("Sheared") !== null){
 			return [-1, -1, 0, -1]; // sheep of older builds stay white
 		}
-		return $saved ?? self::roll($mob);
+		return $saved ?? self::randomLook($mob);
 	}
 
 	/**
+	 * Saves a look, for example in the NBT of an item or an entity.
+	 *
+	 * @param array{int, int, int, int} $look
+	 */
+	public static function writeLook(CompoundTag $nbt, array $look) : void{
+		self::checkLook($look);
+		$nbt->setIntArray(self::TAG_LOOK, $look);
+	}
+
+	/**
+	 * @param int[] $look
+	 *
+	 * @throws \InvalidArgumentException if the client could not be sent this look
+	 */
+	public static function checkLook(array $look) : void{
+		if(count($look) !== 4 || !isset($look[0], $look[1], $look[2], $look[3])){
+			throw new \InvalidArgumentException("A look needs four numbers: variant, mark variant, colour, second colour");
+		}
+		if(min($look) < -1 || max($look[0], $look[1]) > 0x7fffffff || max($look[2], $look[3]) > 0x7f){
+			throw new \InvalidArgumentException("Look values must be -1 (not used) or more, colours at most 127");
+		}
+	}
+
+	/**
+	 * Reads a look saved by {@link writeLook()}, null if there is none or it is damaged.
 	 * NBT gives the numbers of int arrays back unsigned: a saved -1 returns as 4294967295.
 	 *
 	 * @return array{int, int, int, int}|null
 	 */
-	public static function readLook(CompoundTag $nbt, string $tag) : ?array{
-		$saved = $nbt->getIntArray($tag, []);
+	public static function readLook(CompoundTag $nbt) : ?array{
+		$saved = $nbt->getIntArray(self::TAG_LOOK, []);
 		if(count($saved) !== 4){
 			return null;
 		}
-		return [Binary::signInt($saved[0]), Binary::signInt($saved[1]), Binary::signInt($saved[2]), Binary::signInt($saved[3])];
+		$look = [Binary::signInt($saved[0]), Binary::signInt($saved[1]), Binary::signInt($saved[2]), Binary::signInt($saved[3])];
+		try{
+			self::checkLook($look);
+		}catch(\InvalidArgumentException){
+			return null; // damaged data
+		}
+		return $look;
 	}
 
 	/** @param array{int, int, int, int}|null $look */
 	public static function save(Mob $mob, CompoundTag $nbt, ?array $look) : void{
 		if($look !== null){
-			$nbt->setIntArray(self::TAG_LOOK, $look);
+			self::writeLook($nbt, $look);
 		}
 		foreach(["minecraft:climate_variant" => self::TAG_CLIMATE, "minecraft:sound_variant" => self::TAG_SOUND] as $property => $tag){
 			$value = $mob->getSyncedActorPropertyValue($property);

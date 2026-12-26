@@ -31,8 +31,6 @@ use function mt_rand;
 /** Empties water and releases the mob it holds, like vanilla. */
 class FishBucket extends GenericBedrockItem{
 
-	private const TAG_LOOK = "BetterPMMPLook";
-
 	/** bucket name => mob class */
 	private const MOBS = [
 		"minecraft:cod_bucket" => CodMob::class,
@@ -52,7 +50,7 @@ class FishBucket extends GenericBedrockItem{
 		$look = $mob instanceof \pocketmine\entity\Mob ? $mob->getLook() : null;
 		if($bucket !== null && $look !== null){
 			$tag = $bucket->getNamedTag();
-			$tag->setIntArray(self::TAG_LOOK, $look);
+			MobVariants::writeLook($tag, $look);
 			$bucket->setNamedTag($tag);
 		}
 		return $bucket;
@@ -70,7 +68,7 @@ class FishBucket extends GenericBedrockItem{
 		$class = self::MOBS[$this->getBedrockName()] ?? null;
 		if($class !== null){
 			$mob = new $class(Location::fromObject($pos->add(0.5, 0.1, 0.5), $world, mt_rand(0, 359), 0));
-			$look = MobVariants::readLook($this->getNamedTag(), self::TAG_LOOK);
+			$look = MobVariants::readLook($this->getNamedTag());
 			if($look !== null){
 				$mob->setLook($look);
 			}

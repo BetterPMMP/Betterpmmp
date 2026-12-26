@@ -72,8 +72,13 @@ abstract class Mob extends Living{
 		return $this->look;
 	}
 
-	/** @param array{int, int, int, int} $look */
+	/**
+	 * @param array{int, int, int, int} $look variant, mark variant, colour, second colour (-1 = not used)
+	 *
+	 * @throws \InvalidArgumentException
+	 */
 	public function setLook(array $look) : void{
+		\pocketmine\entity\property\MobVariants::checkLook($look);
 		$this->look = $look;
 		$this->networkPropertiesDirty = true;
 	}
