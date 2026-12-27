@@ -14,15 +14,38 @@ use pocketmine\data\bedrock\BiomeIds as B;
 use pocketmine\utils\Random;
 use function array_splice;
 use function count;
+use function explode;
 use function in_array;
+use function intdiv;
 
 /**
  * Ocean monument, 58x58 blocks after the measurements of the game: a stepped body between two wings, arches in front
- * of the entrance and the penthouse on top. Inside is a grid of 8x4x8 rooms (5x4 on two storeys, 3x2 on the third)
- * whose doors form a maze; the core with eight gold blocks takes eight of them. Placement: spacing 32, separation 5,
- * triangular.
+ * of the entrance and the penthouse on top. Inside is a grid of 8x4x8 units (5x4 on two storeys, 3x2 on the third).
+ * All of them are open to each other at first, then walls close at random as long as every unit still has a way to the
+ * entrance. Open neighbours join to rooms of two or four units; the core with eight gold blocks takes eight.
+ * Placement: spacing 32, separation 5, triangular.
  */
 final class OceanMonument extends SimpleStructure{
+
+	private const ENTRY = 0;
+	private const CORE = 1;
+	private const DOUBLE_XY = 2;
+	private const DOUBLE_YZ = 3;
+	private const DOUBLE_Z = 4;
+	private const DOUBLE_X = 5;
+	private const DOUBLE_Y = 6;
+	private const SPONGE = 7;
+	private const PLUS = 8;
+	private const PILLARS = 9;
+	private const DARK = 10;
+
+	/** Size of the kinds of rooms in units: x, y, z. */
+	private const SIZE = [
+		self::ENTRY => [1, 1, 1], self::CORE => [2, 2, 2], self::DOUBLE_XY => [2, 2, 1], self::DOUBLE_YZ => [1, 2, 2],
+		self::DOUBLE_Z => [1, 1, 2], self::DOUBLE_X => [2, 1, 1], self::DOUBLE_Y => [1, 2, 1], self::SPONGE => [1, 1, 1],
+		self::PLUS => [1, 1, 1], self::PILLARS => [1, 1, 1], self::DARK => [1, 1, 1]
+	];
+	private const DIRECTIONS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
 	public function __construct(){
 		parent::__construct("ocean_monument", 32, 5, 10387313, 3, [B::DEEP_OCEAN, B::DEEP_COLD_OCEAN, B::DEEP_LUKEWARM_OCEAN, B::DEEP_FROZEN_OCEAN], true, true);
@@ -42,15 +65,18 @@ final class OceanMonument extends SimpleStructure{
 		$start->markers["mob:elder_guardian:0"] = [$x0 + 12, $y + 2, $z0 + 9];
 		$start->markers["mob:elder_guardian:1"] = [$x0 + 45, $y + 2, $z0 + 9];
 		$start->markers["mob:elder_guardian:2"] = [$x0 + 28, $y + 14, $z0 + 28];
-		$core = [1 + $random->nextBoundedInt(2), 1 + $random->nextBoundedInt(2)];
+		//at the back of the ground floor
+		$core = [$random->nextBoundedInt(4), 2];
 		$doors = self::maze($random, $core);
-		$start->add(new StructurePiece($x0, $y - 20, $z0, $x0 + 57, $y + 23, $z0 + 57, static function(StructureCanvas $c, Random $r) use ($x0, $y, $z0, $core, $doors) : void{
+		$rooms = self::plan($random, $core, $doors);
+		$roomWing = $random->nextBoundedInt(2);
+		$start->add(new StructurePiece($x0, $y - 20, $z0, $x0 + 57, $y + 23, $z0 + 57, static function(StructureCanvas $c, Random $r) use ($x0, $y, $z0, $rooms, $doors, $roomWing) : void{
 			$t = new Transform($c, $x0, $y, $z0, 0);
 			self::legs($t);
-			self::wings($t, $r);
+			self::wings($t, $roomWing);
 			self::front($t);
 			self::steps($t);
-			self::rooms($t, $r, $core, $doors);
+			self::rooms($t, $r, $rooms, $doors);
 			self::penthouse($t);
 		}, $random->nextInt()));
 		return true;
@@ -67,47 +93,145 @@ final class OceanMonument extends SimpleStructure{
 	}
 
 	/**
-	 * A maze through all rooms: every room can be reached, and some more doors are open.
+	 * Starts with every unit open to its neighbours and closes up to two sides of each, as long as all units can still
+	 * be reached from the entrance.
 	 * @param array{int, int} $core
-	 * @return array<string, true> "x:y:z:axis" => open towards the next room along that axis
+	 * @return array<string, true> "x:y:z:axis" => open towards the next unit along that axis
 	 */
 	private static function maze(Random $random, array $core) : array{
-		$doors = [];
-		$seen = ["2:0:0" => true];
-		$stack = [[2, 0, 0]];
-		while(count($stack) > 0){
-			//mostly go on from the last room, that makes long ways
-			$i = $random->nextBoundedInt(4) === 0 ? $random->nextBoundedInt(count($stack)) : count($stack) - 1;
-			[$x, $y, $z] = $stack[$i];
-			$open = [];
-			foreach([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as [$dx, $dy, $dz]){
-				if(self::isRoom($x + $dx, $y + $dy, $z + $dz) && !isset($seen[($x + $dx) . ":" . ($y + $dy) . ":" . ($z + $dz)])){
-					$open[] = [$dx, $dy, $dz];
-				}
-			}
-			if($open === []){
-				array_splice($stack, $i, 1);
-				continue;
-			}
-			[$dx, $dy, $dz] = $open[$random->nextBoundedInt(count($open))];
-			$next = [$x + $dx, $y + $dy, $z + $dz];
-			$doors[self::door($x, $y, $z, $dx, $dy, $dz)] = true;
-			$seen[$next[0] . ":" . $next[1] . ":" . $next[2]] = true;
-			$stack[] = $next;
-		}
+		$doors = $units = [];
 		for($y = 0; $y < 3; ++$y){
 			for($x = 0; $x < 5; ++$x){
 				for($z = 0; $z < 4; ++$z){
+					if(!self::isRoom($x, $y, $z)){
+						continue;
+					}
+					$units[] = [$x, $y, $z];
 					foreach([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as [$dx, $dy, $dz]){
-						if(self::isRoom($x, $y, $z) && self::isRoom($x + $dx, $y + $dy, $z + $dz)
-							&& ($random->nextBoundedInt(4) === 0 || (self::inCore($core, $x, $y, $z) && self::inCore($core, $x + $dx, $y + $dy, $z + $dz)))){
+						if(self::isRoom($x + $dx, $y + $dy, $z + $dz)){
 							$doors[self::door($x, $y, $z, $dx, $dy, $dz)] = true;
 						}
 					}
 				}
 			}
 		}
+		foreach(self::shuffled($random, $units) as [$x, $y, $z]){
+			for($closed = $try = 0; $closed < 2 && $try < 5; ++$try){
+				[$dx, $dy, $dz] = self::DIRECTIONS[$random->nextBoundedInt(6)];
+				$door = self::door($x, $y, $z, $dx, $dy, $dz);
+				if(!isset($doors[$door]) || (self::inCore($core, $x, $y, $z) && self::inCore($core, $x + $dx, $y + $dy, $z + $dz))){
+					continue;
+				}
+				unset($doors[$door]);
+				if(self::reachable($doors) < count($units)){
+					$doors[$door] = true;
+				}else{
+					++$closed;
+				}
+			}
+		}
+		//the entrance, the ways to the wings and the penthouse, and from a core at the side to the passage around it
+		$doors["2:0:-1:z"] = $doors["0:1:-1:z"] = $doors["4:1:-1:z"] = $doors["2:2:0:y"] = true;
+		if($core[0] === 0){
+			$doors["-1:0:2:x"] = $doors["-1:0:3:x"] = true;
+		}elseif($core[0] === 3){
+			$doors["4:0:2:x"] = $doors["4:0:3:x"] = true;
+		}
 		return $doors;
+	}
+
+	/**
+	 * Number of units with a way to the entrance.
+	 * @param array<string, true> $doors
+	 */
+	private static function reachable(array $doors) : int{
+		$seen = ["2:0:0" => true];
+		$queue = [[2, 0, 0]];
+		for($i = 0; $i < count($queue); ++$i){
+			[$x, $y, $z] = $queue[$i];
+			foreach(self::DIRECTIONS as [$dx, $dy, $dz]){
+				$key = ($x + $dx) . ":" . ($y + $dy) . ":" . ($z + $dz);
+				if(!isset($seen[$key]) && isset($doors[self::door($x, $y, $z, $dx, $dy, $dz)])){
+					$seen[$key] = true;
+					$queue[] = [$x + $dx, $y + $dy, $z + $dz];
+				}
+			}
+		}
+		return count($queue);
+	}
+
+	/**
+	 * @param list<array{int, int, int}> $units
+	 * @return list<array{int, int, int}>
+	 */
+	private static function shuffled(Random $random, array $units) : array{
+		$result = [];
+		while(count($units) > 0){
+			$result[] = array_splice($units, $random->nextBoundedInt(count($units)), 1)[0];
+		}
+		return $result;
+	}
+
+	/**
+	 * Joins open units to rooms, the big ones first.
+	 * @param array{int, int}     $core
+	 * @param array<string, true> $doors
+	 * @return list<array{int, int, int, int, bool}> kind, unit x, y, z, with a pillar in the middle
+	 */
+	private static function plan(Random $random, array $core, array $doors) : array{
+		$rooms = [[self::ENTRY, 2, 0, 0, false], [self::CORE, $core[0], 0, $core[1], false]];
+		$free = $units = [];
+		for($y = 0; $y < 3; ++$y){
+			for($x = 0; $x < 5; ++$x){
+				for($z = 0; $z < 4; ++$z){
+					if(self::isRoom($x, $y, $z) && !self::inCore($core, $x, $y, $z) && [$x, $y, $z] !== [2, 0, 0]){
+						$free["$x:$y:$z"] = true;
+						$units[] = [$x, $y, $z];
+					}
+				}
+			}
+		}
+		$open = static fn(int $x, int $y, int $z, string $axis) : bool => isset($doors["$x:$y:$z:$axis"]);
+		foreach(self::shuffled($random, $units) as [$x, $y, $z]){
+			if(!isset($free["$x:$y:$z"])){
+				continue;
+			}
+			$east = $open($x, $y, $z, "x") && isset($free[($x + 1) . ":$y:$z"]);
+			$up = $open($x, $y, $z, "y") && isset($free["$x:" . ($y + 1) . ":$z"]);
+			$back = $open($x, $y, $z, "z") && isset($free["$x:$y:" . ($z + 1)]);
+			$kind = match(true){
+				$east && $up && $open($x, $y + 1, $z, "x") && isset($free[($x + 1) . ":" . ($y + 1) . ":$z"]) => self::DOUBLE_XY,
+				$back && $up && $open($x, $y + 1, $z, "z") && isset($free["$x:" . ($y + 1) . ":" . ($z + 1)]) => self::DOUBLE_YZ,
+				$back => self::DOUBLE_Z,
+				$east => self::DOUBLE_X,
+				$up => self::DOUBLE_Y,
+				default => null
+			};
+			$pillar = false;
+			if($kind === null){
+				$sides = 0;
+				foreach([[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]] as [$dx, $dy, $dz]){
+					$sides += isset($doors[self::door($x, $y, $z, $dx, $dy, $dz)]) ? 1 : 0;
+				}
+				$above = $open($x, $y, $z, "y");
+				if($sides === 0 && !$above){
+					$kind = self::SPONGE;
+				}else{
+					$kind = [self::PLUS, self::PILLARS, self::DARK][$random->nextBoundedInt(3)];
+					$pillar = $kind !== self::PLUS && $random->nextBoolean() && $sides > 1 && !$above && !$open($x, $y - 1, $z, "y");
+				}
+			}
+			[$w, $h, $d] = self::SIZE[$kind];
+			for($i = 0; $i < $w; ++$i){
+				for($j = 0; $j < $h; ++$j){
+					for($k = 0; $k < $d; ++$k){
+						unset($free[($x + $i) . ":" . ($y + $j) . ":" . ($z + $k)]);
+					}
+				}
+			}
+			$rooms[] = [$kind, $x, $y, $z, $pillar];
+		}
+		return $rooms;
 	}
 
 	private static function door(int $x, int $y, int $z, int $dx, int $dy, int $dz) : string{
@@ -133,11 +257,12 @@ final class OceanMonument extends SimpleStructure{
 		}
 	}
 
-	private static function wings(Transform $t, Random $r) : void{
+	private static function wings(Transform $t, int $roomWing) : void{
 		$gray = VanillaBlocks::PRISMARINE();
 		$bricks = VanillaBlocks::PRISMARINE_BRICKS();
 		$dark = VanillaBlocks::DARK_PRISMARINE();
 		$lamp = VanillaBlocks::SEA_LANTERN();
+		$water = VanillaBlocks::WATER();
 		foreach([0, 33] as $wing => $x){
 			$t->fill($x, 0, 0, $x + 24, 0, 20, $gray);
 			//two steps of four slanting rows each
@@ -163,28 +288,55 @@ final class OceanMonument extends SimpleStructure{
 			for($i = 8; $i <= 17; $i += 3){
 				$t->set($x + $i, 5, 5, $bricks);
 			}
-			//the hall of the elder guardian: a pillar in the middle, one of two kinds of decoration
-			$t->fill($x + 11, 1, 12, $x + 13, 7, 12, $gray);
-			$t->fill($x + 12, 1, 11, $x + 12, 7, 13, $gray);
-			if($r->nextBoolean()){
-				foreach([[7, 7], [17, 7], [7, 16], [17, 16]] as [$dx, $z]){
-					$t->fill($x + $dx, 1, $z, $x + $dx, 3, $z, $bricks);
-					$t->set($x + $dx, 2, $z, $lamp);
+			//back wall; the passage around the building starts at the outer side
+			$outer = $wing === 0 ? 0 : 8;
+			$t->fill($x + 9 - $outer, 1, 20, $x + 23 - $outer, 3, 20, $bricks);
+			$t->fill($x + 8, 1, 21, $x + 16, 7, 21, $bricks);
+			if($wing === $roomWing){
+				//a room with lamps in its walls, a pillar in the middle and stairs to the second storey
+				foreach([7, 17] as $dx){
+					$t->fill($x + $dx, 1, 7, $x + $dx, 4, 20, $bricks);
+					for($z = 8; $z <= 17; $z += 3){
+						$t->set($x + $dx, 3, $z, $lamp);
+					}
+					$t->fill($x + $dx, 1, 12, $x + $dx, 2, 13, $water);
 				}
-				$t->fill($x + 8, 1, 6, $x + 16, 1, 6, $dark);
+				$t->fill($x + 7, 1, 7, $x + 17, 4, 7, $bricks);
+				$t->fill($x + 9, 3, 7, $x + 9, 3, 7, $lamp);
+				$t->fill($x + 15, 3, 7, $x + 15, 3, 7, $lamp);
+				$t->fill($x + 11, 1, 7, $x + 13, 2, 7, $water);
+				$t->fill($x + 8, 0, 8, $x + 16, 0, 20, $bricks);
+				$t->fill($x + 8, 0, 8, $x + 8, 0, 16, $dark);
+				$t->fill($x + 16, 0, 8, $x + 16, 0, 16, $dark);
+				$t->fill($x + 9, 0, 8, $x + 15, 0, 8, $dark);
+				$t->fill($x + 11, 1, 13, $x + 13, 1, 13, $bricks);
+				$t->fill($x + 12, 1, 12, $x + 12, 7, 14, $bricks);
+				foreach([12, 14] as $z){
+					$t->set($x + 12, 3, $z, $lamp);
+					$t->set($x + 12, 6, $z, $lamp);
+				}
+				for($i = 0; $i < 4; ++$i){
+					$t->fill($x + 10, 1, 17 + $i, $x + 14, $i + 1, 17 + $i, $bricks);
+					$t->set($x + 9, $i + 1, 17 + $i, $lamp);
+					$t->set($x + 15, $i + 1, 17 + $i, $lamp);
+				}
 			}else{
-				foreach([5, 9, 15, 19] as $dx){
-					$t->fill($x + $dx, 1, 18, $x + $dx, 3, 18, $dark);
-					$t->set($x + $dx, 3, 17, $lamp);
+				//open towards the front, with a platform on pillars before the way to the second storey
+				$t->fill($x + 8, 4, 14, $x + 16, 4, 20, $gray);
+				$t->fill($x + 8, 4, 13, $x + 16, 4, 13, $dark);
+				foreach([8, 16] as $dx){
+					$t->fill($x + $dx, 5, 14, $x + $dx, 5, 20, $bricks);
+					foreach([13, 17] as $z){
+						$t->fill($x + $dx, 1, $z, $x + $dx, 3, $z, $bricks);
+						$t->set($x + $dx, 2, $z, $lamp);
+						$t->set($x + $dx, 5, $z, $lamp);
+					}
 				}
-				$t->fill($x + 6, 1, 8, $x + 6, 1, 15, $bricks);
-				$t->fill($x + 18, 1, 8, $x + 18, 1, 15, $bricks);
+				$t->fill($x + 7, 0, 7, $x + 17, 0, 7, $dark);
+				$t->set($x + 12, 4, 17, $lamp);
 			}
-			//back wall of the wing with the way into the second storey
-			$t->fill($x + 1, 1, 20, $x + 23, 3, 20, $bricks);
 			$inner = $wing === 0 ? $x + 12 : $x + 11;
-			$t->fill($x + 8, 5, 21, $x + 16, 7, 21, $bricks);
-			$t->fill($inner, 5, 21, $inner + 1, 6, 21, VanillaBlocks::WATER());
+			$t->fill($inner, 5, 21, $inner + 1, 6, 21, $water);
 		}
 	}
 
@@ -290,128 +442,206 @@ final class OceanMonument extends SimpleStructure{
 	}
 
 	/**
-	 * @param array{int, int}     $core
-	 * @param array<string, true> $doors
+	 * @param list<array{int, int, int, int, bool}> $rooms
+	 * @param array<string, true>                   $doors
 	 */
-	private static function rooms(Transform $t, Random $r, array $core, array $doors) : void{
+	private static function rooms(Transform $t, Random $r, array $rooms, array $doors) : void{
+		$gray = VanillaBlocks::PRISMARINE();
+		$bricks = VanillaBlocks::PRISMARINE_BRICKS();
+		$dark = VanillaBlocks::DARK_PRISMARINE();
+		$water = VanillaBlocks::WATER();
+		foreach($rooms as [$kind, $rx, $ry, $rz, $pillar]){
+			[$w, $h, $d] = self::SIZE[$kind];
+			$x = 9 + $rx * 8;
+			$y = $ry * 4;
+			$z = 22 + $rz * 8;
+			$ex = $w * 8 - 1;
+			$ey = $h * 4 - 1;
+			$ez = $d * 8 - 1;
+			$t->fill($x, $y, $z, $x + $ex, $y, $z + $ez, $gray);
+			//walls: bricks with a band of prismarine at eye level; where two rooms meet, both have one
+			$band = $kind === self::DARK || $kind === self::SPONGE ? $dark : $gray;
+			for($i = 1; $i <= $ey; ++$i){
+				$block = $i % 4 === 2 ? $band : $bricks;
+				$t->fill($x, $y + $i, $z, $x + $ex, $y + $i, $z, $block);
+				$t->fill($x, $y + $i, $z + $ez, $x + $ex, $y + $i, $z + $ez, $block);
+				$t->fill($x, $y + $i, $z, $x, $y + $i, $z + $ez, $block);
+				$t->fill($x + $ex, $y + $i, $z, $x + $ex, $y + $i, $z + $ez, $block);
+			}
+			$t->fill($x + 1, $y + 1, $z + 1, $x + $ex - 1, $y + $ey, $z + $ez - 1, $water);
+			//the ceiling is the floor above, except where the next storey is smaller
+			for($i = 0; $i < $w; ++$i){
+				for($k = 0; $k < $d; ++$k){
+					if(!self::isRoom($rx + $i, $ry + $h, $rz + $k)){
+						$cx = $x + $i * 8;
+						$t->fill($rx + $i === 0 ? $cx + 2 : $cx, $y + $ey + 1, $z + $k * 8, $rx + $i === 4 ? $cx + 5 : $cx + 7, $y + $ey + 1, $z + $k * 8 + 7, $gray);
+					}
+				}
+			}
+			self::furnish($t, $r, $kind, $x, $y, $z);
+			if($pillar){
+				$t->fill($x + 3, $y + 1, $z + 3, $x + 4, $y + 3, $z + 4, $bricks);
+				$t->fill($x + 3, $y + 2, $z + 3, $x + 4, $y + 2, $z + 4, $gray);
+			}
+		}
+		//doors, 2 wide and 2 high; shafts 2x2 with a frame of bricks in the floor
+		$inside = [];
+		foreach($rooms as $number => [$kind, $rx, $ry, $rz]){
+			[$w, $h, $d] = self::SIZE[$kind];
+			for($i = 0; $i < $w; ++$i){
+				for($j = 0; $j < $h; ++$j){
+					for($k = 0; $k < $d; ++$k){
+						$inside[($rx + $i) . ":" . ($ry + $j) . ":" . ($rz + $k)] = [$number, $kind];
+					}
+				}
+			}
+		}
+		foreach($doors as $door => $_){
+			[$rx, $ry, $rz, $axis] = explode(":", $door);
+			$rx = (int) $rx;
+			$ry = (int) $ry;
+			$rz = (int) $rz;
+			$from = $inside["$rx:$ry:$rz"] ?? null;
+			$to = $inside[($axis === "x" ? $rx + 1 : $rx) . ":" . ($axis === "y" ? $ry + 1 : $ry) . ":" . ($axis === "z" ? $rz + 1 : $rz)] ?? null;
+			if($from !== null && $to !== null && $from[0] === $to[0]){
+				continue;
+			}
+			$x = 9 + $rx * 8;
+			$y = $ry * 4;
+			$z = 22 + $rz * 8;
+			//the entry has thicker walls, the room with four pillars wider openings
+			$near = ($from[1] ?? null) === self::ENTRY ? 1 : 0;
+			$far = ($to[1] ?? null) === self::ENTRY ? 1 : 0;
+			if($axis === "x"){
+				$t->fill($x + 7 - $near, $y + 1, $z + 3, $x + 8 + $far, $y + 2, $z + 4, $water);
+				if(($from[1] ?? null) === self::PILLARS){
+					$t->fill($x + 7, $y + 1, $z + 2, $x + 7, $y + 2, $z + 5, $water);
+				}
+				if(($to[1] ?? null) === self::PILLARS){
+					$t->fill($x + 8, $y + 1, $z + 2, $x + 8, $y + 2, $z + 5, $water);
+				}
+			}elseif($axis === "z"){
+				$t->fill($x + 3, $y + 1, $z + 7 - $near, $x + 4, $y + 2, $z + 8, $water);
+				if(($from[1] ?? null) === self::PILLARS){
+					$t->fill($x + 2, $y + 1, $z + 7, $x + 5, $y + 2, $z + 7, $water);
+				}
+				if(($to[1] ?? null) === self::PILLARS){
+					$t->fill($x + 2, $y + 1, $z + 8, $x + 5, $y + 2, $z + 8, $water);
+				}
+			}else{
+				$t->fill($x + 3, $y + 4, $z + 2, $x + 4, $y + 4, $z + 5, $bricks);
+				$t->fill($x + 2, $y + 4, $z + 3, $x + 5, $y + 4, $z + 4, $bricks);
+				$t->fill($x + 3, $y + 4, $z + 3, $x + 4, $y + 4, $z + 4, $water);
+			}
+		}
+		//the entrance is wider than a door
+		$t->fill(27, 1, 22, 30, 2, 22, $water);
+		$t->fill(28, 3, 22, 29, 3, 22, $water);
+	}
+
+	/** What stands in a room; its walls, floor and doors are the same for all kinds. */
+	private static function furnish(Transform $t, Random $r, int $kind, int $x, int $y, int $z) : void{
 		$gray = VanillaBlocks::PRISMARINE();
 		$bricks = VanillaBlocks::PRISMARINE_BRICKS();
 		$dark = VanillaBlocks::DARK_PRISMARINE();
 		$lamp = VanillaBlocks::SEA_LANTERN();
 		$water = VanillaBlocks::WATER();
-		$sponge = VanillaBlocks::SPONGE()->setWet(true);
-		for($ry = 0; $ry < 3; ++$ry){
-			for($rx = 0; $rx < 5; ++$rx){
-				for($rz = 0; $rz < 4; ++$rz){
-					$design = $r->nextBoundedInt(5);
-					$spongeRoom = $r->nextBoundedInt(8) === 0;
-					$sponges = [];
+		switch($kind){
+			case self::ENTRY:
+				$t->fill($x + 1, $y + 1, $z + 1, $x + 1, $y + 3, $z + 6, $bricks);
+				$t->fill($x + 6, $y + 1, $z + 1, $x + 6, $y + 3, $z + 6, $bricks);
+				$t->fill($x + 2, $y + 1, $z + 6, $x + 5, $y + 3, $z + 6, $bricks);
+				break;
+			case self::CORE:
+				//eight gold blocks in a dark shell between four lit pillars
+				foreach([[5, 5], [10, 5], [5, 10], [10, 10]] as [$dx, $dz]){
+					$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 7, $z + $dz, $bricks);
+					$t->set($x + $dx, $y + 2, $z + $dz, $lamp);
+					$t->set($x + $dx, $y + 6, $z + $dz, $lamp);
+				}
+				foreach([[6, 6], [9, 6], [6, 9], [9, 9]] as [$dx, $dz]){
+					$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 2, $z + $dz, $bricks);
+				}
+				$t->fill($x + 6, $y + 3, $z + 6, $x + 9, $y + 6, $z + 9, $dark);
+				$t->fill($x + 7, $y + 3, $z + 7, $x + 8, $y + 6, $z + 8, $gray);
+				$t->fill($x + 7, $y + 4, $z + 7, $x + 8, $y + 5, $z + 8, VanillaBlocks::GOLD());
+				break;
+			case self::DOUBLE_XY:
+				//two hollow pillars, open at the bottom and the top; shafts end inside them
+				foreach([2, 10] as $dx){
+					$t->fill($x + $dx, $y + 3, $z + 2, $x + $dx + 3, $y + 5, $z + 5, $bricks);
+					foreach([[0, 2], [3, 2], [0, 5], [3, 5]] as [$px, $dz]){
+						$t->fill($x + $dx + $px, $y + 1, $z + $dz, $x + $dx + $px, $y + 7, $z + $dz, $bricks);
+					}
+					$t->fill($x + $dx + 1, $y + 1, $z + 3, $x + $dx + 2, $y + 7, $z + 4, $water);
+				}
+				foreach([[2, 2], [2, 5], [13, 2], [13, 5]] as [$dx, $dz]){
+					$t->set($x + $dx, $y + 3, $z + $dz, $lamp);
+				}
+				break;
+			case self::DOUBLE_YZ:
+				//one dark pillar through both storeys
+				$t->fill($x + 3, $y + 1, $z + 7, $x + 4, $y + 7, $z + 8, $dark);
+				$t->fill($x + 3, $y + 2, $z + 7, $x + 4, $y + 2, $z + 8, $lamp);
+				$t->fill($x + 3, $y + 6, $z + 7, $x + 4, $y + 6, $z + 8, $lamp);
+				break;
+			case self::DOUBLE_Z:
+				//an open frame in the middle
+				foreach([2, 5] as $dx){
+					$t->fill($x + $dx, $y + 1, $z + 5, $x + $dx, $y + 1, $z + 10, $bricks);
+					$t->fill($x + $dx, $y + 3, $z + 5, $x + $dx, $y + 3, $z + 10, $bricks);
+				}
+				foreach([5, 10] as $dz){
+					$t->fill($x + 3, $y + 3, $z + $dz, $x + 4, $y + 3, $z + $dz, $bricks);
+					$t->set($x + 2, $y + 2, $z + $dz, $lamp);
+					$t->set($x + 5, $y + 2, $z + $dz, $lamp);
+				}
+				break;
+			case self::DOUBLE_X:
+				//a block that grows out of the front wall
+				$t->fill($x + 5, $y + 1, $z, $x + 10, $y + 1, $z + 3, $bricks);
+				$t->fill($x + 5, $y + 3, $z, $x + 10, $y + 3, $z + 3, $bricks);
+				$t->fill($x + 6, $y + 2, $z, $x + 9, $y + 2, $z + 3, $gray);
+				$t->set($x + 6, $y + 2, $z + 3, $lamp);
+				$t->set($x + 9, $y + 2, $z + 3, $lamp);
+				break;
+			case self::DOUBLE_Y:
+				foreach([[1, 1], [6, 1], [1, 6], [6, 6]] as [$dx, $dz]){
+					$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 7, $z + $dz, $bricks);
+				}
+				break;
+			case self::SPONGE:
+			case self::DARK:
+				//closed doors are dark down to the floor
+				foreach([0, 7] as $edge){
+					$t->fill($x + 3, $y + 1, $z + $edge, $x + 4, $y + 1, $z + $edge, $dark);
+					$t->fill($x + $edge, $y + 1, $z + 3, $x + $edge, $y + 1, $z + 4, $dark);
+				}
+				if($kind === self::SPONGE){
+					$sponge = VanillaBlocks::SPONGE()->setWet(true);
 					for($i = 0; $i < 36; ++$i){
-						$sponges[] = $r->nextBoundedInt(3) === 0 ? 0 : 1 + ($r->nextBoundedInt(4) === 0 ? 1 : 0);
-					}
-					if(!self::isRoom($rx, $ry, $rz)){
-						continue;
-					}
-					$x = 9 + $rx * 8;
-					$y = $ry * 4;
-					$z = 22 + $rz * 8;
-					$above = self::isRoom($rx, $ry + 1, $rz);
-					$isCore = self::inCore($core, $rx, $ry, $rz);
-					//floor: gray with a border of bricks; the ceiling is the floor above
-					$t->fill($x, $y, $z, $x + 7, $y, $z + 7, $bricks);
-					$t->fill($x + 1, $y, $z + 1, $x + 6, $y, $z + 6, $gray);
-					if(!$above){
-						$t->fill($rx === 0 ? $x + 2 : $x, $y + 4, $z, $rx === 4 ? $x + 5 : $x + 7, $y + 4, $z + 7, $gray);
-					}
-					//walls with a dark band at eye level; where two rooms meet, both have one
-					foreach([[0, 0, 7, 0], [0, 7, 7, 7], [0, 0, 0, 7], [7, 0, 7, 7]] as [$x1, $z1, $x2, $z2]){
-						$t->fill($x + $x1, $y + 1, $z + $z1, $x + $x2, $y + 3, $z + $z2, $bricks);
-						$t->fill($x + $x1, $y + 2, $z + $z1, $x + $x2, $y + 2, $z + $z2, $dark);
-					}
-					$t->fill($x + 1, $y + 1, $z + 1, $x + 6, $y + 3, $z + 6, $water);
-					if($isCore){
-						continue;
-					}
-					$down = isset($doors[self::door($rx, $ry, $rz, 0, -1, 0)]);
-					$up = isset($doors[self::door($rx, $ry, $rz, 0, 1, 0)]);
-					if($spongeRoom && $ry > 0 && !$above){
-						foreach($sponges as $i => $hang){
-							if($hang > 0){
-								$t->fill($x + 1 + $i % 6, $y + 4 - $hang, $z + 1 + intdiv($i, 6), $x + 1 + $i % 6, $y + 3, $z + 1 + intdiv($i, 6), $sponge);
-							}
+						if($r->nextBoundedInt(3) !== 0){
+							$t->fill($x + 1 + $i % 6, $y + ($r->nextBoundedInt(4) === 0 ? 2 : 3), $z + 1 + intdiv($i, 6), $x + 1 + $i % 6, $y + 3, $z + 1 + intdiv($i, 6), $sponge);
 						}
-					}elseif($design === 0){
-						foreach([[1, 1], [6, 1], [1, 6], [6, 6]] as [$dx, $dz]){
-							$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 3, $z + $dz, $bricks);
-							$t->set($x + $dx, $y + 2, $z + $dz, $lamp);
-						}
-					}elseif($design === 1 && !$down && !$up){
-						$t->fill($x + 3, $y + 1, $z + 3, $x + 4, $y + 3, $z + 4, $bricks);
-						$t->fill($x + 3, $y + 2, $z + 3, $x + 4, $y + 2, $z + 4, $dark);
-						$t->set($x + 3, $y + 2, $z + 3, $lamp);
-						$t->set($x + 4, $y + 2, $z + 4, $lamp);
-					}elseif($design === 2){
-						foreach([[2, 2], [5, 2], [2, 5], [5, 5]] as [$dx, $dz]){
-							$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 3, $z + $dz, $gray);
-						}
-						$t->set($x + 2, $y + 3, $z + 2, $lamp);
-						$t->set($x + 5, $y + 3, $z + 5, $lamp);
-					}elseif($design === 3){
-						$t->fill($x + 1, $y + 3, $z + 1, $x + 6, $y + 3, $z + 1, $dark);
-						$t->fill($x + 1, $y + 3, $z + 6, $x + 6, $y + 3, $z + 6, $dark);
-						$t->set($x + 1, $y + 1, $z + 1, $lamp);
-						$t->set($x + 6, $y + 1, $z + 6, $lamp);
 					}
 				}
-			}
-		}
-		//doors, 2 wide and 2 high; shafts 2x2
-		for($ry = 0; $ry < 3; ++$ry){
-			for($rx = 0; $rx < 5; ++$rx){
-				for($rz = 0; $rz < 4; ++$rz){
-					$x = 9 + $rx * 8;
-					$y = $ry * 4;
-					$z = 22 + $rz * 8;
-					if(isset($doors["$rx:$ry:$rz:x"])){
-						$t->fill($x + 7, $y + 1, $z + 3, $x + 8, $y + 2, $z + 4, $water);
+				break;
+			case self::PLUS:
+				//the corners are filled except for a niche with a lamp
+				foreach([[0, 0, 1], [5, 0, 6], [0, 5, 1], [5, 5, 6]] as [$dx, $dz, $lx]){
+					foreach([1, 3] as $dy){
+						$t->fill($x + $dx, $y + $dy, $z + $dz, $x + $dx + 2, $y + $dy, $z + $dz + 2, $bricks);
 					}
-					if(isset($doors["$rx:$ry:$rz:z"])){
-						$t->fill($x + 3, $y + 1, $z + 7, $x + 4, $y + 2, $z + 8, $water);
-					}
-					if(isset($doors["$rx:$ry:$rz:y"])){
-						$t->fill($x + 3, $y + 4, $z + 3, $x + 4, $y + 4, $z + 4, $water);
-					}
+					$t->set($x + $lx, $y + 2, $z + ($dz === 0 ? 1 : 6), $lamp);
 				}
-			}
+				break;
+			case self::PILLARS:
+				foreach([[2, 2], [5, 2], [2, 5], [5, 5]] as [$dx, $dz]){
+					$t->fill($x + $dx, $y + 1, $z + $dz, $x + $dx, $y + 3, $z + $dz, $bricks);
+					$t->set($x + $dx, $y + 2, $z + $dz, $lamp);
+				}
+				break;
 		}
-		//entrance and the ways from the wings and to the penthouse
-		$t->fill(27, 1, 22, 30, 2, 22, $water);
-		$t->fill(28, 3, 22, 29, 3, 22, $water);
-		$t->fill(12, 5, 22, 13, 6, 22, $water);
-		$t->fill(44, 5, 22, 45, 6, 22, $water);
-		$t->fill(28, 12, 25, 29, 12, 26, $water);
-
-		//the core: a hall two storeys high, the gold in a dark block that stands on four legs
-		$x = 9 + $core[0] * 8;
-		$z = 22 + $core[1] * 8;
-		$t->fill($x + 1, 1, $z + 1, $x + 14, 7, $z + 14, $water);
-		foreach([0, 15] as $edge){
-			$t->fill($x + $edge, 4, $z, $x + $edge, 4, $z + 15, $bricks);
-			$t->fill($x, 4, $z + $edge, $x + 15, 4, $z + $edge, $bricks);
-		}
-		foreach([[1, 1], [14, 1], [1, 14], [14, 14]] as [$dx, $dz]){
-			$t->fill($x + $dx, 1, $z + $dz, $x + $dx, 7, $z + $dz, $bricks);
-			$t->set($x + $dx, 4, $z + $dz, $lamp);
-		}
-		foreach([[5, 5], [10, 5], [5, 10], [10, 10]] as [$dx, $dz]){
-			$t->fill($x + $dx, 1, $z + $dz, $x + $dx, 7, $z + $dz, $bricks);
-			$t->set($x + $dx, 2, $z + $dz, $lamp);
-			$t->set($x + $dx, 6, $z + $dz, $lamp);
-		}
-		$t->fill($x + 6, 1, $z + 6, $x + 9, 6, $z + 9, $dark);
-		$t->fill($x + 7, 1, $z + 6, $x + 8, 2, $z + 9, $water);
-		$t->fill($x + 6, 1, $z + 7, $x + 9, 2, $z + 8, $water);
-		$t->fill($x + 7, 4, $z + 7, $x + 8, 5, $z + 8, VanillaBlocks::GOLD());
 	}
 
 	/** The top: the roof on four slanting rows, its frame, and the room of the third elder guardian. */
@@ -444,6 +674,10 @@ final class OceanMonument extends SimpleStructure{
 		foreach([[23, 23], [34, 23], [23, 34], [34, 34]] as [$x, $z]){
 			$t->set($x, 13, $z, $lamp);
 		}
+		foreach([[25, 25], [32, 25], [25, 32], [32, 32]] as [$x, $z]){
+			$t->set($x, 15, $z, $lamp);
+		}
 		$t->fill(22, 12, 34, 35, 12, 36, $gray);
+		$t->fill(22, 12, 30, 35, 12, 30, VanillaBlocks::DARK_PRISMARINE());
 	}
 }
