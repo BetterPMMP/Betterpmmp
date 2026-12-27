@@ -48,7 +48,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Blöcke ohne Funktion | Tafel und Kamera (Education Edition), veraltete Einträge; der Puzzleblock speichert seine Werte, setzt aber nichts zusammen. Liste: `AUDIT-ITEMS-BLOCKS.md` |
 | Fortschritt | Xbox-Erfolge kann ein Server nicht vergeben; Rezeptbuch und Erfolge der Java-Spieler zeigt die Bridge nicht als Fenster |
 | Befehle | bei `/place structure` die Schalter ignoreStartHeight, keepJigsaws und Wasser; `/event` kennt die Ereignisse mit sichtbarer Wirkung, nicht jedes aus den Dateien des Spiels |
-| Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleiben die Räume im Ozeanmonument und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
+| Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleibt der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
 ## Neu in 5.92
@@ -66,6 +66,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Geysire | Blieben nach einem Neustart stehen – behoben |
 | Verweiltrank | Wurde als Wurftrank angezeigt und verlor beim Speichern im Flug seine Wolke – behoben |
 | Pilzblöcke | Gaben zu oft Pilze – behoben |
+| Räume im Ozeanmonument | 🟡 offline geprüft – elf Arten wie im Spiel: Eingang, Kern, Vierer- und Doppelräume, drei kleine Räume und der Schwammraum. Wände schließen sich zufällig, jeder Raum bleibt erreichbar (270 Monumente geprüft). Ein Flügel mit Raum, einer offen. Eigener Code nach Beschreibung und Blockzahlen des Wikis, einzelne Blöcke können abweichen |
 | Bauwerke | Netherfestung, Festung, Mine, Ozeanmonument, Wüsten- und Dschungeltempel und Hexenhütte nach Raumgrößen, Häufigkeiten und Aufbau des Spiels neu gebaut. Neu: Bogenbrücken und Burgen, Lager und Gefängnis, Truhenloren, Pfeilfallen und Hebelrätsel, verschütteter Keller, schwarze Katze. Offline geprüft, nicht im Client. Schon erzeugte Gebiete bleiben, wie sie sind |
 | Waldanwesen | Neu geplant: Halle mit zwei Flügeln, verzweigte Flure, Räume mit 1, 2 oder 4 Feldern, Geheimräume ohne Tür, Treppenhaus in ein kleineres drittes Stockwerk, vier Richtungen, gespiegelte Räume. 109 Häuser abgelaufen: jeder Raum mit Tür erreichbar, nur `1x2_a6` ist in Mojangs Vorlage hinter der Tür zugebrettert |
 | Stolperdraht | War ohne Funktion. Jetzt: bis 40 Fäden zwischen zwei Haken, Signal 15 bei Berührung, Zerreißen gibt einen kurzen Impuls, Schere entschärft. Offline geprüft (280 Prüfungen) |

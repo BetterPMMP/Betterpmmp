@@ -223,6 +223,8 @@ or be deleted.
 - Command blocks run where they stand: `~ ~ ~` and `@p` used to start at the world spawn
 - Structures rebuilt after the game's measurements: nether fortresses with arched bridges and castles, strongholds,
   mineshafts with chest minecarts, ocean monuments, desert and jungle temples, witch huts with a black cat
+- Ocean monuments have the game's kinds of rooms: large rooms of two and four units, sponge rooms, the core at the
+  back, one closed and one open wing
 - Woodland mansions with three storeys, branching corridors, secret rooms and a different floor plan every time
 - Tripwires work: they set off redstone when something touches them; shears cut them without a signal
 - Copper golem: sorts copper chests into your other chests, oxidises and turns into a statue with four poses
@@ -290,7 +292,7 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 
 - Worlds are not identical to the official server with the same seed
 - Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts follow the
-  game's measurements, but are our own code: rooms inside the ocean monument and some details differ
+  game's measurements, but are our own code: some details differ
 - In worlds from before 5.92, eyes of ender may miss a stronghold that was already generated
 - New biomes only appear in areas nobody has visited yet; the border to old areas can be visible
 - Achievements are kept on the server; the game does not let servers give Xbox achievements

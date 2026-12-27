@@ -135,7 +135,7 @@ und nur in passenden Biomen. Große Strukturen gehen über viele Chunks.
 | Ruinenportal | Zerbrochener Obsidianrahmen, Netherrack, Magma, Gold, Truhe; Varianten je Biom; auch im Nether |
 | Schiffswrack | Rumpf, Mast, Kajüte, 3 Truhen (Vorrat, Karte, Schatz); auch kopfüber |
 | Ozeanruinen | Stein- bzw. Sandsteinruinen mit Truhe, große Ruinen mit Nebenruinen |
-| Ozeanmonument | 58×58 Prismarin: Stufenbau, zwei Flügel, Bögen, Aufsatz; innen 46 Räume (5×4, 5×4, 3×2) als Labyrinth, Kern mit 8 Goldblöcken, Schwammräume, 3 Großwächter |
+| Ozeanmonument | 58×58 Prismarin: Stufenbau, zwei Flügel, Bögen, Aufsatz; innen 46 Einheiten (5×4, 5×4, 3×2), die sich zu Räumen mit 1, 2 oder 4 Einheiten verbinden, Kern mit 8 Goldblöcken, Schwammräume, 3 Großwächter |
 | Waldanwesen | Mojangs Räume auf einem Raster aus 8×8-Feldern: Eingangshalle, zwei Flügel mit verzweigten Fluren, drei Stockwerke, Geheimräume (auch mit Spawner oder Obsidianraum), Diener (Vindicator), Magier (Evoker) und Hilfsgeister (Allay). Ohne Baupläne ein einfacheres eigenes Haus |
 | Antike Stadt | Riesige Höhle im Tiefen Dunkel auf y −51, Tor aus verstärktem Deepslate, Gebäude, Sculk, Seelenlaternen, Kerzen, Truhen |
 | Pfadruinen | Vergrabene Terrakotta/Schlammziegel-Ruinen |

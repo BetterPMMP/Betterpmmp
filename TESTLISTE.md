@@ -95,6 +95,7 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] 5.92: Kupfertruhe beim Schleichen mit Honigwabe wachsen und mit der Axt abkratzen
 - [ ] 5.92, Java: neue Biome, Schwefelwürfel und neue Blöcke – was wird angezeigt?
 - [ ] 5.92, neue Gebiete: `/locate fortress` (im Nether), `stronghold`, `mineshaft`, `ocean_monument`, `desert_pyramid`, `jungle_temple`, `swamp_hut` – alles vollständig?
+- [ ] 5.92, neue Gebiete: `/locate ocean_monument` – alle Räume erreichbar, Gold im Kern, drei Älteste Wächter (zwei Flügel, einer oben), Schwammraum mit Loch im Boden
 - [ ] 5.92: Dschungeltempel – Faden berühren schießt Pfeile; rechter Hebel an, linker an und aus öffnet das Loch im Boden
 - [ ] 5.92: Mine – Truhenloren stehen auf Schienen und haben Beute; Hexenhütte mit Hexe und schwarzer Katze
 - [ ] 5.92, neue Gebiete: `/locate woodland_mansion` – drei Stockwerke, Treppe im zweiten Stock führt hoch, Türen passen, Räume ohne Tür sind Geheimräume
