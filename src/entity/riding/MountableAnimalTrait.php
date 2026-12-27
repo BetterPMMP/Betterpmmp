@@ -234,6 +234,7 @@ trait MountableAnimalTrait{
 			$tamed = mt_rand(0, 2) === 0;
 			if($tamed){
 				$this->tamed = true;
+				\pocketmine\achievement\Achievements::onTame($player, $this);
 				$this->networkPropertiesDirty = true;
 			}
 			for($i = 0; $i < 7; ++$i){
@@ -364,6 +365,7 @@ trait MountableAnimalTrait{
 		$this->tameCheckTicks = 0;
 		if(mt_rand(0, 99) < $this->temper){
 			$this->tamed = true;
+			\pocketmine\achievement\Achievements::onTame($driver, $this);
 			$this->networkPropertiesDirty = true;
 			for($i = 0; $i < 7; ++$i){
 				$this->getWorld()->addParticle($this->getPosition()->add(mt_rand(-10, 10) / 10, 1.5, mt_rand(-10, 10) / 10), new HeartParticle());

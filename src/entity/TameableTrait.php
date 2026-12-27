@@ -73,6 +73,7 @@ trait TameableTrait{
 
 	public function tameBy(Player $player) : void{
 		$this->tamed = true;
+		\pocketmine\achievement\Achievements::onTame($player, $this);
 		$this->ownerUuid = $player->getUniqueId()->toString();
 		$this->setOwningEntity($player);
 		$this->setSitting(true);

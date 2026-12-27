@@ -84,6 +84,14 @@ hand-swap:
   double-sneak: true   # zweimal schnell schleichen tauscht die Hände
 
 # ---------------------------------------------------------------
+# Erfolge (eigene von BetterPMMP, keine Xbox-Erfolge). Spieler sehen sie
+# mit /achievements. Rezepte: /gamerule recipesunlock und dolimitedcrafting.
+achievements:
+  enabled: true        # false = keine Erfolge
+  vanilla: true        # false = nur die Erfolge von Plugins
+  broadcast: true      # false = nur der Spieler selbst sieht die Chat-Nachricht
+
+# ---------------------------------------------------------------
 # Java-Bridge (Java-Edition-Spieler auf BetterPMMP)
 # ---------------------------------------------------------------
 # Läuft automatisch: BetterPMMP lädt beim ersten Start Java 21 (falls keins

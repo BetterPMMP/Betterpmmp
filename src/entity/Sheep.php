@@ -63,6 +63,7 @@ class Sheep extends Animal{
 		$held = $player->getInventory()->getItemInHand();
 		if(!$this->isBaby() && !$this->sheared && $held instanceof Shears){
 			$this->sheared = true;
+			\pocketmine\achievement\Achievements::earn($player, "shearful_day"); //BetterPMMP
 			$this->networkPropertiesDirty = true;
 			$this->playMobSound(LevelSoundEvent::SHEAR);
 			$this->getWorld()->dropItem($this->getPosition()->add(0, 1, 0), $this->wool(mt_rand(1, 3)));

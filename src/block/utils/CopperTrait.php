@@ -79,6 +79,9 @@ trait CopperTrait{
 			//TODO: orange particles are supposed to appear when applying wax
 			$this->position->getWorld()->addSound($this->position, new CopperWaxApplySound());
 			$item->pop();
+			if($player !== null){
+				\pocketmine\achievement\Achievements::step($player, "wax_on_wax_off", "on"); //BetterPMMP
+			}
 			return true;
 		}
 
@@ -89,6 +92,9 @@ trait CopperTrait{
 				//TODO: white particles are supposed to appear when removing wax
 				$this->position->getWorld()->addSound($this->position, new CopperWaxRemoveSound());
 				$item->applyDamage(1);
+				if($player !== null){
+					\pocketmine\achievement\Achievements::step($player, "wax_on_wax_off", "off"); //BetterPMMP
+				}
 				return true;
 			}
 

@@ -120,6 +120,7 @@ class EnchantingTransaction extends InventoryTransaction{
 			$this->source->getXpManager()->subtractXpLevels(min($this->cost, $this->source->getXpManager()->getXpLevel()));
 		}
 		$this->source->regenerateEnchantmentSeed();
+		\pocketmine\achievement\Achievements::earn($this->source, "enchanted"); //BetterPMMP
 	}
 
 	protected function callExecuteEvent() : bool{

@@ -84,8 +84,11 @@ class CraftingManager{
 	/** @phpstan-var ObjectSet<\Closure() : void> */
 	private ObjectSet $recipeRegisteredCallbacks;
 
+	private RecipeUnlocks $unlocks;
+
 	public function __construct(){
 		$this->recipeRegisteredCallbacks = new ObjectSet();
+		$this->unlocks = new RecipeUnlocks($this);
 		foreach(FurnaceType::cases() as $furnaceType){
 			$this->furnaceRecipeManagers[spl_object_id($furnaceType)] = new FurnaceRecipeManager();
 		}
@@ -99,6 +102,9 @@ class CraftingManager{
 			});
 		}
 	}
+
+	/** BetterPMMP: what a player has to do to unlock a recipe */
+	public function getUnlocks() : RecipeUnlocks{ return $this->unlocks; }
 
 	/** @phpstan-return ObjectSet<\Closure() : void> */
 	public function getRecipeRegisteredCallbacks() : ObjectSet{ return $this->recipeRegisteredCallbacks; }

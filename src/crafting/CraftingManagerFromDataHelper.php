@@ -206,6 +206,26 @@ final class CraftingManagerFromDataHelper{
 		return $result;
 	}
 
+	/**
+	 * BetterPMMP: the unlock condition of the recipe registered last.
+	 * @param RecipeIngredientData[] $data
+	 */
+	private static function setUnlocking(CraftingManager $manager, array $data, ?Item $result) : void{
+		$index = count($manager->getCraftingRecipeIndex()) - 1;
+		$ingredients = [];
+		foreach($data as $ingredientData){
+			$ingredient = self::deserializeIngredient($ingredientData);
+			if($ingredient !== null){
+				$ingredients[] = $ingredient;
+			}
+		}
+		if(count($ingredients) > 0){
+			$manager->getUnlocks()->setByIndex($index, $ingredients);
+		}elseif(count($data) === 0 && $result !== null){
+			$manager->getUnlocks()->setContext($index, RecipeUnlocks::vanillaContext($result));
+		}
+	}
+
 	public static function make(string $directoryPath) : CraftingManager{
 		$result = new CraftingManager();
 
@@ -241,8 +261,6 @@ final class CraftingManagerFromDataHelper{
 				}
 				$outputs[] = $output;
 			}
-			//TODO: check unlocking requirements - our current system doesn't support this
-
 			if($recipeType instanceof FurnaceType){
 				if(count($inputs) !== 1 || count($outputs) !== 1){
 					throw new SavedDataLoadingException("Furnace recipes must have exactly 1 input and 1 output");
@@ -258,6 +276,9 @@ final class CraftingManagerFromDataHelper{
 					$outputs,
 					$recipeType
 				));
+				if($recipeType === ShapelessRecipeType::CRAFTING){
+					self::setUnlocking($result, $recipe->unlockingIngredients, $outputs[0] ?? null);
+				}
 			}
 		}
 		foreach(self::loadJsonArrayOfObjectsFile(Path::join($directoryPath, 'shaped_crafting.json'), ShapedRecipeData::class) as $recipe){
@@ -280,12 +301,12 @@ final class CraftingManagerFromDataHelper{
 				}
 				$outputs[] = $output;
 			}
-			//TODO: check unlocking requirements - our current system doesn't support this
 			$result->registerShapedRecipe(new ShapedRecipe(
 				$recipe->shape,
 				$inputs,
 				$outputs
 			));
+			self::setUnlocking($result, $recipe->unlockingIngredients, $outputs[0] ?? null);
 		}
 
 		foreach(self::loadJsonArrayOfObjectsFile(Path::join($directoryPath, 'potion_type.json'), PotionTypeRecipeData::class) as $recipe){

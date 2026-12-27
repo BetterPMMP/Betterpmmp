@@ -99,6 +99,7 @@ final class TradingTransaction extends InventoryTransaction{
 		$this->offer->use($this->times);
 		$villager = $this->window->getVillager();
 		$villager->onTrade($this->source, $this->offer, $this->times);
+		\pocketmine\achievement\Achievements::onTrade($this->source, $this->offer, $this->times);
 		//vanilla gives the player 3-6 experience per trade
 		$xp = 0;
 		for($i = 0; $i < $this->times; ++$i){

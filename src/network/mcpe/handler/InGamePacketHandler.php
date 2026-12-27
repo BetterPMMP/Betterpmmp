@@ -790,6 +790,7 @@ class InGamePacketHandler extends PacketHandler{
 		}
 		if($packet->action === InteractPacket::ACTION_OPEN_INVENTORY && $target === $this->player){
 			$this->inventoryManager->onClientOpenMainInventory();
+			\pocketmine\achievement\Achievements::earn($this->player, "taking_inventory"); //BetterPMMP
 			return true;
 		}
 		return false; //TODO
