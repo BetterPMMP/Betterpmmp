@@ -291,7 +291,7 @@ final class EndDragonFight implements ChunkLoader{
 
 		$dragons = $this->dragons();
 		if(count($dragons) === 0){
-			if(!$this->world->isChunkLoaded(0, 0) || $this->isDragonDying()){
+			if(!$this->world->isChunkLoaded(0, 0) || $this->isDragonDying() || !MobEvents::allowed($this->world->getServer(), MobEvents::DRAGON)){
 				return;
 			}
 			$dragon = new EnderDragonMob(new Location(0.5, 128.0, 0.5, $this->world, 0.0, 0.0));

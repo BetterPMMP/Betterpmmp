@@ -28,10 +28,10 @@ final class PillagerOutpost extends SimpleStructure{
 	}
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
-		if($random->nextBoundedInt(5) !== 0){
+		if($random->nextBoundedInt(5) !== 0 && !$this->forced){
 			return false;
 		}
-		if($this->nearVillage !== null && ($this->nearVillage)($x >> 4, $z >> 4)){
+		if(!$this->forced && $this->nearVillage !== null && ($this->nearVillage)($x >> 4, $z >> 4)){
 			return false;
 		}
 		$y = self::groundLevel($ctx, $x - 5, $z - 5, $x + 5, $z + 5);

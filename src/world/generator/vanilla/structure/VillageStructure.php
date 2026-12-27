@@ -110,12 +110,12 @@ final class VillageStructure extends Structure{
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
 		$x = ($chunkX << 4) + 8;
 		$z = ($chunkZ << 4) + 8;
-		$group = self::biomeGroup($ctx->biomeAt($x, 64, $z));
+		$group = self::biomeGroup($ctx->biomeAt($x, 64, $z)) ?? ($this->forced ? self::biomeGroup(B::PLAINS) : null);
 		if($group === null){
 			return null;
 		}
 		$y = $ctx->heightAt($x, $z);
-		if($y <= 62 || $y > 140){
+		if(!$this->forced && ($y <= 62 || $y > 140)){
 			return null;
 		}
 		$start = new StructureStart($this->getName(), $chunkX, $chunkZ, true);

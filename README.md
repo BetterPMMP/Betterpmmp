@@ -229,7 +229,13 @@ or be deleted.
 - Custom items, blocks and mobs rewritten: models, recipes, armour, flying, swimming and ranged mobs, boss bars,
   taming, breeding, riding, spawn eggs, and a plugin API for all of it
 - New commands: `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`,
-  `/inputpermission`, `/clearspawnpoint`
+  `/inputpermission`, `/clearspawnpoint`, `/titleraw`, `/camerashake`, `/controlscheme`, `/aimassist`,
+  `/scriptevent`, `/event entity`, `/mobevent`, `/setmaxplayers`, `/reload`, `/allowlist`
+- `/place` builds structures, features and jigsaw pieces in an existing world, spread over many ticks
+- `/music` plays, queues, fades and stops music
+- NPCs talk: `/dialogue`, dialogue files of behavior packs, an editor for operators in creative mode;
+  Java players see a form. Buttons only run commands that the server knows
+- Creepers can be lit with flint and steel
 - Wool muffles vibrations; in ominous trials potions, arrows and fire charges fall from the ceiling
 - Less lag with many players: structure lookups are remembered (longest tick in a simulation with 20 players
   about 385 ms before, about 35 ms after)

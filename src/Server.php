@@ -355,6 +355,14 @@ class Server{
 		return $this->maxPlayers;
 	}
 
+	/** BetterPMMP: changes the player limit until the next restart (/setmaxplayers). */
+	public function setMaxPlayers(int $maxPlayers) : void{
+		if($maxPlayers < 1){
+			throw new \InvalidArgumentException("The player limit must be at least 1");
+		}
+		$this->maxPlayers = $maxPlayers;
+	}
+
 	/**
 	 * Returns whether the server requires that players be authenticated to Xbox Live. If true, connecting players who
 	 * are not logged into Xbox Live will be disconnected.
@@ -1952,6 +1960,8 @@ class Server{
 		}
 		\pocketmine\command\defaults\ScheduleCommand::tick($this);
 		\pocketmine\command\defaults\TickingareaCommand::tick($this);
+		\pocketmine\network\mcpe\MusicPlayer::tick($this);
+		\pocketmine\world\StructurePlacer::tick($this);
 
 		Timings::$scheduler->startTiming();
 		$this->pluginManager->tickSchedulers($this->tickCounter);

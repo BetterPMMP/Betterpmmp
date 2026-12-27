@@ -43,7 +43,8 @@ class WhitelistCommand extends VanillaCommand{
 		parent::__construct(
 			"whitelist",
 			KnownTranslationFactory::pocketmine_command_whitelist_description(),
-			KnownTranslationFactory::commands_whitelist_usage()
+			KnownTranslationFactory::commands_whitelist_usage(),
+			["allowlist"]
 		);
 		$this->setPermissions([
 			DefaultPermissionNames::COMMAND_WHITELIST_RELOAD,

@@ -40,7 +40,7 @@ abstract class SimpleStructure extends Structure{
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
 		$x = ($chunkX << 4) + 8;
 		$z = ($chunkZ << 4) + 8;
-		if(count($this->biomes) > 0 && !in_array($ctx->biomeAt($x, 64, $z), $this->biomes, true)){
+		if(!$this->forced && count($this->biomes) > 0 && !in_array($ctx->biomeAt($x, 64, $z), $this->biomes, true)){
 			return null;
 		}
 		$start = new StructureStart($this->name, $chunkX, $chunkZ, $this->surface);

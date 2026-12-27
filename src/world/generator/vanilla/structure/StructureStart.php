@@ -25,6 +25,8 @@ final class StructureStart{
 	public array $markers = [];
 	/** Built from the game's templates: the mobs are marked, nothing else has to be added. */
 	public bool $templates = false;
+	/** @var array<string, true> names of the templates that drawing needs; read ahead by StructurePlacer */
+	public array $templateNames = [];
 	/** @var (\Closure() : list<array{int, int, int, int}>)|null some blocks (x, y, z, type id) by which one sees whether it was really built */
 	public ?\Closure $evidence = null;
 	/** @var StructurePiece[] ground work around the buildings, drawn first; does not count for the size */

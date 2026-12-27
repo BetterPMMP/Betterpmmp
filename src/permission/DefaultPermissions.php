@@ -108,6 +108,18 @@ abstract class DefaultPermissions{
 		self::registerPermission(new Permission(Names::COMMAND_RECIPE, "Allows the user to unlock recipes for players"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS, "Allows the user to see their own achievements"), [$everyoneRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS_OTHER, "Allows the user to see, give and take the achievements of others"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_PLACE, "Allows the user to place structures and features"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_MUSIC, "Allows the user to control the music"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_DIALOGUE, "Allows the user to open and change NPC dialogues"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_MOBEVENT, "Allows the user to switch mob events on and off"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_EVENT, "Allows the user to trigger entity events"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_SCRIPTEVENT, "Allows the user to send script events to plugins"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_AIMASSIST, "Allows the user to control aim assist"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_CONTROLSCHEME, "Allows the user to set control schemes"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_CAMERASHAKE, "Allows the user to shake cameras"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_TITLERAW, "Allows the user to show titles with JSON messages"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_SETMAXPLAYERS, "Allows the user to change the maximum number of players"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_RELOAD, "Allows the user to reload function and dialogue files"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_SWAPHANDS, "Allows the user to swap the items in both hands"), [$everyoneRoot]);
 
 		self::registerNoArgsDesc(Names::COMMAND_DUMPMEMORY, [$consoleRoot]);

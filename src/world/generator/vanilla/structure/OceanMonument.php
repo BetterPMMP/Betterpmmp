@@ -33,7 +33,7 @@ final class OceanMonument extends SimpleStructure{
 		$z0 = $z - 29;
 		//all corners must be deep ocean too
 		foreach([[$x0, $z0], [$x0 + 57, $z0], [$x0, $z0 + 57], [$x0 + 57, $z0 + 57]] as [$cx, $cz]){
-			if($ctx->heightAt($cx, $cz) > 50){
+			if(!$this->forced && $ctx->heightAt($cx, $cz) > 50){
 				return false;
 			}
 		}

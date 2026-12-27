@@ -97,7 +97,7 @@ final class NaturalMobSpawner{
 			$this->tickPillagers($world, $eligiblePlayers);
 			$this->ensureOutpostGuards($world, $eligiblePlayers);
 		}
-		if($world->getDimensionId() === DimensionIds::OVERWORLD && \pocketmine\BetterPMMPConfig::spawns($world, "wandering-trader")){
+		if($world->getDimensionId() === DimensionIds::OVERWORLD && \pocketmine\BetterPMMPConfig::spawns($world, "wandering-trader") && MobEvents::allowed($world->getServer(), MobEvents::TRADER)){
 			$this->tickWanderingTrader($world, $eligiblePlayers);
 		}
 		if(\pocketmine\BetterPMMPConfig::spawns($world, "wardens")){
@@ -676,6 +676,9 @@ final class NaturalMobSpawner{
 		}
 
 		//patrols
+		if(!MobEvents::allowed($world->getServer(), MobEvents::PATROLS)){
+			return;
+		}
 		$id = $world->getId();
 		$tick = $world->getServer()->getTick();
 		$this->nextPatrolTick[$id] ??= $tick + 12000 + mt_rand(0, 1200);
