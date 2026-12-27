@@ -326,6 +326,7 @@ class ComposerStaticInit01c34b5648e4177bfa963b48f7da5526
         'pocketmine\\world\\generator\\vanilla\\structure\\Bastion' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/Bastion.php',
         'pocketmine\\world\\generator\\vanilla\\structure\\NetherFortress' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/NetherFortress.php',
         'pocketmine\\world\\generator\\vanilla\\structure\\VillageStructure' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/VillageStructure.php',
+        'pocketmine\\world\\generator\\vanilla\\structure\\PiecewiseStructure' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/PiecewiseStructure.php',
         'pocketmine\\world\\generator\\vanilla\\structure\\TemplateMansion' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/TemplateMansion.php',
         'pocketmine\\world\\generator\\vanilla\\structure\\TemplateStructure' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/TemplateStructure.php',
         'pocketmine\\world\\generator\\vanilla\\structure\\JigsawFeatures' => __DIR__ . '/../..' . '/src/world/generator/vanilla/structure/JigsawFeatures.php',

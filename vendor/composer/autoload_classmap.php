@@ -192,6 +192,7 @@ return array(
     'pocketmine\\world\\generator\\vanilla\\structure\\Bastion' => $baseDir . '/src/world/generator/vanilla/structure/Bastion.php',
     'pocketmine\\world\\generator\\vanilla\\structure\\NetherFortress' => $baseDir . '/src/world/generator/vanilla/structure/NetherFortress.php',
     'pocketmine\\world\\generator\\vanilla\\structure\\VillageStructure' => $baseDir . '/src/world/generator/vanilla/structure/VillageStructure.php',
+    'pocketmine\\world\\generator\\vanilla\\structure\\PiecewiseStructure' => $baseDir . '/src/world/generator/vanilla/structure/PiecewiseStructure.php',
     'pocketmine\\world\\generator\\vanilla\\structure\\TemplateMansion' => $baseDir . '/src/world/generator/vanilla/structure/TemplateMansion.php',
     'pocketmine\\world\\generator\\vanilla\\structure\\TemplateStructure' => $baseDir . '/src/world/generator/vanilla/structure/TemplateStructure.php',
     'pocketmine\\world\\generator\\vanilla\\structure\\JigsawFeatures' => $baseDir . '/src/world/generator/vanilla/structure/JigsawFeatures.php',

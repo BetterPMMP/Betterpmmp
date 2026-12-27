@@ -48,13 +48,16 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
 | Fortschritt | Xbox-Erfolge kann ein Server nicht vergeben; Rezeptbuch und Erfolge der Java-Spieler zeigt die Bridge nicht als Fenster |
 | Befehle | `/dialogue`, `/event`, `/mobevent`, `/music`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/place` |
-| Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
+| Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleiben die Räume im Ozeanmonument und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
 ## Neu in 5.92
 
 | System | Stand |
 |---|---|
+| Bauwerke | Netherfestung, Festung, Mine, Ozeanmonument, Wüsten- und Dschungeltempel und Hexenhütte nach Raumgrößen, Häufigkeiten und Aufbau des Spiels neu gebaut. Neu: Bogenbrücken und Burgen, Lager und Gefängnis, Truhenloren, Pfeilfallen und Hebelrätsel, verschütteter Keller, schwarze Katze. Offline geprüft, nicht im Client. Schon erzeugte Gebiete bleiben, wie sie sind |
+| Stolperdraht | War ohne Funktion. Jetzt: bis 40 Fäden zwischen zwei Haken, Signal 15 bei Berührung, Zerreißen gibt einen kurzen Impuls, Schere entschärft. Offline geprüft (280 Prüfungen) |
+| Mobs der Netherfestung | Lohen und Witherskelette erscheinen nur in den Teilen der Festung, nicht mehr im ganzen Rechteck darum |
 | Kupfer altert | 🟡 offline geprüft – jeder ungewachste Kupferblock, auch Türen, Truhen, Statuen und Blitzableiter; jüngeres Kupfer in der Nähe bremst, älteres beschleunigt; Blitze reinigen |
 | Kupfergolem | 🟡 offline geprüft – trägt bis zu 16 Items aus Kupfertruhen in passende oder leere Truhen, altert in vier Stufen, wird zur Statue, Wachs, Axt, Schere und Blitz wirken, Blume vom Eisengolem. Beim Bauen wird der Kupferblock zur Kupfertruhe |
 | Kupfergolem-Statue | 🟡 offline geprüft – vier Posen, Axt weckt den Golem wieder auf, sein Name bleibt |
@@ -107,7 +110,7 @@ Kurz auf einem echten Server angesehen: End, Nether, Dörfer, Bogen und Armbrust
 | Waldanwesen | 🟡 offline geprüft – echte Räume, Grundriss nach eigenem Verfahren |
 | Iglu, Schiffswrack, Ozeanruine, Ruinenportal, Fossilien, Wüstenbrunnen, Verlassenes Lager | 🟡 offline geprüft – echte Baupläne |
 | Bewohner | 🟡 Plätze offline geprüft, Erscheinen im Spiel ungetestet – Dorfbewohner, Zombiedorfbewohner, Eisengolem, Katzen, Tiere, Kamele, Piglins, Piglin-Grobiane, Hoglins, Ertrunkene, Diener, Magier und Hilfsgeister stehen dort, wo der Bauplan sie vorsieht |
-| Ozeanmonument, Festung, Wüsten- und Dschungeltempel | 🟡 offline geprüft – Monument neu gebaut; Festungen haben immer ein Endportal und mindestens 30 Räume; Tempel stehen eben |
+| Ozeanmonument, Festung, Wüsten- und Dschungeltempel | 🟡 offline geprüft – seit 5.92 nach den Maßen des Spiels neu gebaut; 300 Festungen durchgerechnet, alle mit Endportal; Truhen, Spawner und Portale zu Fuß erreichbar; Tempel stehen eben |
 | Verliese | 🟡 offline geprüft – mehr Versuche in den oberen Höhlen |
 | Bestehende Welten | Neue Strukturen entstehen nur in neuen Chunks; am Rand erkundeter Gebiete kann ein Bauwerk abgeschnitten sein |
 

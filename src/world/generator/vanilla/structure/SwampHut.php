@@ -11,12 +11,14 @@ namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
-use pocketmine\math\Facing;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\utils\Random;
+use pocketmine\world\format\io\GlobalBlockStateHandlers;
+use function max;
 
 /**
- * Spruce plank hut on four oak log stilts in a swamp, with a cauldron,
- * crafting table, flower pot and fence windows.
+ * Witch hut after the measurements of the game: spruce planks on four oak posts in the swamp, a porch, a roof with
+ * eaves all round, and inside a cauldron, a crafting table and a mushroom in a pot. A witch and her cat live there.
  */
 final class SwampHut extends SimpleStructure{
 
@@ -26,49 +28,55 @@ final class SwampHut extends SimpleStructure{
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
 		$rot = $random->nextBoundedInt(4);
-		$ox = $x - 3;
-		$oz = $z - 4;
+		[$ox, $oz] = self::origin($x, $z, $rot, 7, 9);
 		[$minX, $minZ, $maxX, $maxZ] = Transform::bounds($ox, $oz, $rot, 7, 9);
-		$y = max(64, self::averageLevel($ctx, $minX, $minZ, $maxX, $maxZ) + 2);
-		$start->markers["mob:witch:0"] = [intdiv($minX + $maxX, 2), $y + 2, intdiv($minZ + $maxZ, 2)];
-		$start->add(new StructurePiece($minX, $y - 8, $minZ, $maxX, $y + 7, $maxZ, function(StructureCanvas $c, Random $r) use ($ox, $y, $oz, $rot) : void{
+		$y = max(63, self::averageLevel($ctx, $minX, $minZ, $maxX, $maxZ) + 1);
+		foreach(["witch" => [3, 4], "black_cat" => [2, 5]] as $mob => [$lx, $lz]){
+			[$wx, $wz] = Transform::column($ox, $oz, $rot, $lx, $lz);
+			$start->markers["mob:" . $mob . ":0"] = [$wx, $y + 2, $wz];
+		}
+		$start->add(new StructurePiece($minX, $y - 8, $minZ, $maxX, $y + 6, $maxZ, static function(StructureCanvas $c, Random $r) use ($ox, $y, $oz, $rot) : void{
 			$t = new Transform($c, $ox, $y, $oz, $rot);
 			$planks = VanillaBlocks::SPRUCE_PLANKS();
 			$log = VanillaBlocks::OAK_LOG();
 			$air = VanillaBlocks::AIR();
-			//stilts down to the ground
-			foreach([[1, 2], [5, 2], [1, 7], [5, 7]] as [$lx, $lz]){
-				$t->fill($lx, 0, $lz, $lx, 1, $lz, $log);
-				$t->foundation($lx, 0, $lz, $log, 10);
-			}
-			//floor, walls, roof
+			$fence = VanillaBlocks::OAK_FENCE();
+			$t->fill(0, 1, 0, 6, 6, 8, $air);
 			$t->fill(1, 1, 1, 5, 1, 7, $planks);
-			$t->fill(1, 2, 2, 5, 4, 7, $planks);
-			$t->fill(2, 2, 3, 4, 4, 6, $air);
-			$t->fill(1, 2, 1, 5, 4, 1, $air); //porch
-			$t->set(3, 2, 2, $air);
-			$t->set(3, 3, 2, $air);
-			foreach([2, 3, 4] as $ly){
-				$t->set(1, $ly, 2, $log);
-				$t->set(5, $ly, 2, $log);
-				$t->set(1, $ly, 7, $log);
-				$t->set(5, $ly, 7, $log);
+			$t->fill(2, 1, 0, 4, 1, 0, $planks);
+			$t->fill(1, 4, 2, 5, 4, 7, $planks);
+			//walls; the door is the gap at x = 4
+			$t->fill(2, 2, 2, 3, 3, 2, $planks);
+			$t->fill(1, 2, 3, 1, 3, 6, $planks);
+			$t->fill(5, 2, 3, 5, 3, 6, $planks);
+			$t->fill(2, 2, 7, 4, 3, 7, $planks);
+			foreach([1, 5] as $lx){
+				foreach([2, 7] as $lz){
+					$t->fill($lx, 0, $lz, $lx, 3, $lz, $log);
+					$t->foundation($lx, 0, $lz, $log, 10);
+				}
 			}
-			$t->set(1, 3, 4, VanillaBlocks::OAK_FENCE());
-			$t->set(5, 3, 4, VanillaBlocks::OAK_FENCE());
-			$t->set(3, 3, 7, VanillaBlocks::OAK_FENCE());
-			$t->set(1, 2, 1, VanillaBlocks::OAK_FENCE());
-			$t->set(5, 2, 1, VanillaBlocks::OAK_FENCE());
-			$stairs = VanillaBlocks::SPRUCE_STAIRS();
-			for($lz = 0; $lz <= 8; ++$lz){
-				$t->set(0, 4, $lz, (clone $stairs)->setFacing($t->facing(Facing::EAST)));
-				$t->set(6, 4, $lz, (clone $stairs)->setFacing($t->facing(Facing::WEST)));
-				$t->fill(1, 5, $lz, 5, 5, $lz, $planks);
-			}
+			//windows and porch
+			$t->set(2, 3, 2, $fence);
+			$t->set(3, 3, 7, $fence);
+			$t->set(1, 3, 4, $air);
+			$t->set(5, 3, 4, $air);
+			$t->set(5, 3, 5, $air);
+			$t->set(1, 2, 1, $fence);
+			$t->set(5, 2, 1, $fence);
 			//furniture
+			$t->put(1, 3, 5, "flower_pot", [], CompoundTag::create()->setTag("PlantBlock", GlobalBlockStateHandlers::getSerializer()->serialize(VanillaBlocks::RED_MUSHROOM()->getStateId())->toNbt()));
+			$t->set(3, 2, 6, VanillaBlocks::CRAFTING_TABLE());
 			$t->set(4, 2, 6, VanillaBlocks::CAULDRON());
-			$t->set(2, 2, 6, VanillaBlocks::CRAFTING_TABLE());
-			$t->set(2, 3, 3, VanillaBlocks::FLOWER_POT());
+			//eaves
+			for($lx = 0; $lx <= 6; ++$lx){
+				$t->put($lx, 4, 1, "spruce_stairs", ["facing" => "south", "half" => "bottom"]);
+				$t->put($lx, 4, 8, "spruce_stairs", ["facing" => "north", "half" => "bottom"]);
+			}
+			for($lz = 2; $lz <= 7; ++$lz){
+				$t->put(0, 4, $lz, "spruce_stairs", ["facing" => "east", "half" => "bottom"]);
+				$t->put(6, 4, $lz, "spruce_stairs", ["facing" => "west", "half" => "bottom"]);
+			}
 		}, $random->nextInt()));
 		return true;
 	}
