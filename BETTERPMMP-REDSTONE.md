@@ -152,7 +152,7 @@ Kein Live-Test mit Client; nur statische Analyse (PHPStan Level 6) der geändert
 Getestet mit einer Testwelt, die die echte Block-Logik und die Update-Reihenfolge von
 `World` nachbildet: 13 Grundschaltungen und 15 Kolben/Beobachter/Werfer-Fälle.
 
-## Nach 5.91 — Kolben mit bewegten Blöcken, Chunkgrenzen
+## 5.92 — Kolben mit bewegten Blöcken, Chunkgrenzen
 
 - **Bewegte Blöcke** (`VanillaMovingBlock`, Tile `MovingBlock`): Während eines Schubs stehen am Ziel
   `minecraft:moving_block`-Blöcke. Das Tile enthält den Block und seine Block-Entity, der Kolben nennt dem Client in

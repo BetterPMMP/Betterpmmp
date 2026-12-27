@@ -84,21 +84,24 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
 - [ ] 5.91: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
-- [ ] nach 5.91: Kolben und Klebekolben schieben und ziehen Blöcke sichtbar gleitend, auch Schleimgebilde
-- [ ] nach 5.91: Truhe mit Inhalt schieben und zurückziehen – alles noch da
-- [ ] nach 5.91: auf Kolben stehen, mit Schleimblock hochschleudern
-- [ ] nach 5.91: Repeater-Schaltung verlassen (weit weg) und zurückkommen – läuft weiter
-- [ ] nach 5.91, Java: Kolben und geschobene Blöcke werden richtig angezeigt
-- [ ] nach 5.91: eigener Block lässt sich geben, setzen, abbauen (richtige Zeit, richtiger Drop) und ist nach Neustart noch da
-- [ ] nach 5.91: eigener Block mit Modell und Drehung schaut zum Spieler, Kollision passt
-- [ ] nach 5.91: Lampe mit `interact: next-variant` schaltet per Rechtsklick um
-- [ ] nach 5.91: eigenes Schwert, eigene Rüstung (am Körper sichtbar), Getränk mit Effekt, Rezepte
-- [ ] nach 5.91: Goblin läuft und schlägt sichtbar animiert, hält das Schwert in der Hand, zwei verschiedene Skins
-- [ ] nach 5.91: Goblin-König zeigt die Bossleiste und schießt Feuerbälle
-- [ ] nach 5.91: Geist ist durchsichtig, fliegt und lässt sich reiten (Blickrichtung steuert, Springen steigt)
-- [ ] nach 5.91: Riesenschnecke mit Apfel zähmen, reiten, mit Schleichen hinsetzen, mit Weizen züchten
-- [ ] nach 5.91: Spawn-Eier eigener Mobs funktionieren, auch auf einem Spawner; Mobs sind nach Neustart noch da
-- [ ] nach 5.91, Java: eigene Blöcke und Items – was wird angezeigt, bleibt die Verbindung stehen?
+- [ ] 5.92: Kupfergolem bauen (Kupferblock, geschnitzter Kürbis) – er öffnet die Kupfertruhe sichtbar und sortiert in andere Truhen
+- [ ] 5.92: Honigwabe, Axt und Schere am Kupfergolem; Rechtsklick auf die Statue wechselt die Pose
+- [ ] 5.92: `/inputpermission set @s jump disabled` sperrt das Springen, `enabled` gibt es wieder frei
+- [ ] 5.92: Kolben und Klebekolben schieben und ziehen Blöcke sichtbar gleitend, auch Schleimgebilde
+- [ ] 5.92: Truhe mit Inhalt schieben und zurückziehen – alles noch da
+- [ ] 5.92: auf Kolben stehen, mit Schleimblock hochschleudern
+- [ ] 5.92: Repeater-Schaltung verlassen (weit weg) und zurückkommen – läuft weiter
+- [ ] 5.92, Java: Kolben und geschobene Blöcke werden richtig angezeigt
+- [ ] 5.92: eigener Block lässt sich geben, setzen, abbauen (richtige Zeit, richtiger Drop) und ist nach Neustart noch da
+- [ ] 5.92: eigener Block mit Modell und Drehung schaut zum Spieler, Kollision passt
+- [ ] 5.92: Lampe mit `interact: next-variant` schaltet per Rechtsklick um
+- [ ] 5.92: eigenes Schwert, eigene Rüstung (am Körper sichtbar), Getränk mit Effekt, Rezepte
+- [ ] 5.92: Goblin läuft und schlägt sichtbar animiert, hält das Schwert in der Hand, zwei verschiedene Skins
+- [ ] 5.92: Goblin-König zeigt die Bossleiste und schießt Feuerbälle
+- [ ] 5.92: Geist ist durchsichtig, fliegt und lässt sich reiten (Blickrichtung steuert, Springen steigt)
+- [ ] 5.92: Riesenschnecke mit Apfel zähmen, reiten, mit Schleichen hinsetzen, mit Weizen züchten
+- [ ] 5.92: Spawn-Eier eigener Mobs funktionieren, auch auf einem Spawner; Mobs sind nach Neustart noch da
+- [ ] 5.92, Java: eigene Blöcke und Items – was wird angezeigt, bleibt die Verbindung stehen?
 - [ ] 5.91: vier Endkristalle auf dem Portal beschwören den Drachen neu, die Säulen stehen wieder
 - [ ] 5.91: Gateway führt zu den äußeren Inseln, dort gibt es End-Städte
 - [ ] 5.91, neuer Nether: Lavameere, Basaltdelta, Pilzwälder; keine Ruckler beim Fliegen

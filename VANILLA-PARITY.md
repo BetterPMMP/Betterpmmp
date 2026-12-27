@@ -17,12 +17,12 @@ Legende: ✅ weitgehend umgesetzt · 🟡 teilweise · ❌ fehlt
 | Zauntore | ✅ | **neu in 4.4** |
 | Notenblock | ✅ | **neu in 4.4**: Stimmen, Schlagen, steigende Flanke, Instrument nach Block darunter, nur mit Luft darüber |
 | Trichter | ✅ | **neu in 4.4**: Schieben/Ziehen, Item-Aufsammeln, 8-Tick-Cooldown, Sperre durch Redstone, Ofen-Seitenregeln, Doppeltruhen. Komposter und Braustand-Seitenregeln (5.86) |
-| Kolben / Klebekolben | 🟡 | Bedrock-Regeln (keine Quasi-Konnektivität), Limit 12, Schleim/Honig ziehen Nachbarn mit. Nach 5.91: Blöcke gleiten sichtbar (`moving_block`), Behälter wandern mit Inhalt, Lebewesen werden geschoben |
+| Kolben / Klebekolben | 🟡 | Bedrock-Regeln (keine Quasi-Konnektivität), Limit 12, Schleim/Honig ziehen Nachbarn mit. Seit 5.92: Blöcke gleiten sichtbar (`moving_block`), Behälter wandern mit Inhalt, Lebewesen werden geschoben |
 | Beobachter | ✅ | **neu in 4.7**: 2 Ticks Verzögerung, 2 Ticks Impuls, stark versorgt nach hinten |
 | Werfer / Spender | ✅/🟡 | **neu in 4.7**: Inventar-UI, Pfeile, Schneebälle, Eier, EP-Flaschen, Wurftränke, Wasser/Lava-Eimer setzen und aufnehmen, Feuerzeug, Feuerkugel, Knochenmehl, TNT; Werfer füllt Container. Rüstung anlegen, Boote/Loren (5.86), Shulker |
-| Schienen + Loren | ✅/🟡 | **neu in 5.2**: Lore zum Mitfahren, folgt geraden, gebogenen und schrägen Schienen, Schwung mit Reibung, Antriebsschienen beschleunigen/bremsen, Aktivierungsschienen werfen ab. Fehlt: Truhen-/Trichter-/TNT-Lore, Sensorschiene |
+| Schienen + Loren | ✅/🟡 | **neu in 5.2**: Lore zum Mitfahren, folgt geraden, gebogenen und schrägen Schienen, Schwung mit Reibung, Antriebsschienen beschleunigen/bremsen, Aktivierungsschienen werfen ab. Truhen-, Trichter- und TNT-Lore sowie Sensorschiene sind da |
 | Zielblock | ✅ | **neu in 4.7**: Signalstärke nach Trefferpunkt, 20 Ticks (Pfeil/Dreizack) bzw. 8 Ticks |
-| Sculk-Sensor-Logik, Tageslichtsensor-Feinheiten | ❌ | Blöcke vorhanden (4.7), Vibrationen fehlen |
+| Sculk-Sensor-Logik | 🟡 | Vibrationen von Schritten, Bauen, Abbauen, Treffern und Geschossen; kalibrierter Sensor hört nur auf seine Frequenz. **5.92**: Wolle dämpft |
 
 ## Welt & Dimensionen
 
@@ -46,14 +46,20 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 |---|---|
 | Kern | – |
 | Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
-| Mobs mit Standard-KI | Kupfergolem (sortiert keine Kisten, oxidiert nicht) |
+| Fortschritt | Keine Erfolge; das Rezeptbuch ist von Anfang an ganz freigeschaltet |
+| Befehle | `/dialogue`, `/event`, `/mobevent`, `/music`, `/recipe`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/place` |
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
-## Nach 5.91 (noch nicht veröffentlicht)
+## Neu in 5.92
 
 | System | Stand |
 |---|---|
+| Kupfer altert | 🟡 offline geprüft – jeder ungewachste Kupferblock, auch Türen, Truhen, Statuen und Blitzableiter; jüngeres Kupfer in der Nähe bremst, älteres beschleunigt; Blitze reinigen |
+| Kupfergolem | 🟡 offline geprüft – trägt bis zu 16 Items aus Kupfertruhen in passende oder leere Truhen, altert in vier Stufen, wird zur Statue, Wachs, Axt, Schere und Blitz wirken, Blume vom Eisengolem. Beim Bauen wird der Kupferblock zur Kupfertruhe |
+| Kupfergolem-Statue | 🟡 offline geprüft – vier Posen, Axt weckt den Golem wieder auf, sein Name bleibt |
+| Befehle | 🟡 offline geprüft – `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`, `/inputpermission`, `/clearspawnpoint` |
+| Böse Prüfungen | 🟡 offline geprüft – alle 8 Sekunden fallen Trank, Pfeil, Feuerkugel oder Windkugel von oben |
 | Ruckler mit vielen Spielern | Der Server suchte alle halbe Sekunde für jeden Spieler alle Bauwerke der Umgebung neu – behoben, das Ergebnis wird gemerkt. Simulation mit 20 Spielern: längster Tick von rund 385 auf rund 35 ms. Prüfungsspawner und Sculk-Kreischer werden sparsamer gesucht. Auf einem echten Server noch nicht gemessen |
 | Haken in neuen Gebieten | Dörfer, Prüfungskammern und Ruinenportale werden fast doppelt so schnell berechnet, mit genau demselben Ergebnis (445 Bauwerke verglichen). Pro Tick gibt es dafür ein Zeitlimit. Simulation: längster Haken beim Betreten von rund 105 auf rund 50 ms; eine große Ozeanruine kann beim ersten Mal noch länger brauchen |
 | Kolben | 🟡 Blöcke gleiten sichtbar statt zu springen und liegen nach 2 Spielticks an ihrem Platz. Truhen, Öfen, Fässer, Trichter usw. lassen sich wie in Bedrock samt Inhalt schieben. Kolben schieben Mobs und Items, Schleim schleudert, Honig trägt. Beobachter geben nach dem Schieben einen Impuls. Wird der Server mitten im Schub gespeichert, geht kein Block verloren. Java-Spieler sehen die Blöcke sofort am Ziel (ohne Gleiten) |
@@ -648,7 +654,7 @@ Kurz auf einem echten Server angesehen: End, Nether, Dörfer, Bogen und Armbrust
 | System | Stand |
 |---|---|
 | Crafter | ✅ Redstone-Impuls stellt ein Teil nach dem Rezept im 3x3-Raster her (alle Werkbank-Rezepte), gibt es nach vorn aus (in einen Behälter oder als Gegenstand), Eimer/Flaschen bleiben zurück, Plätze per Klick sperren (gespeichert), Ausrichtung beim Platzieren |
-| Sculk-Sensor | ✅ Vibrationen durch Laufen (nicht Schleichen), Abbauen, Bauen, Treffer und landende Geschosse; Reichweite 8 (kalibriert 16), Signal 15 minus Entfernung, 30 Ticks aktiv, 10 Ticks Abklingzeit, Töne. Fehlt: Wolle dämpft nicht, Frequenzen des kalibrierten Sensors |
+| Sculk-Sensor | ✅ Vibrationen durch Laufen (nicht Schleichen), Abbauen, Bauen, Treffer und landende Geschosse; Reichweite 8 (kalibriert 16), Signal 15 minus Entfernung, 30 Ticks aktiv, 10 Ticks Abklingzeit, Töne. Wolle dämpft seit 5.92 |
 | Hexe | ✅ wirft Wurftränke (Langsamkeit, Gift, Schwäche, Schaden nach Vanilla-Regeln), trinkt Heilung/Feuerschutz/Wasseratmung, nur 15 % Magieschaden |
 | Papagei auf der Schulter | ✅ gezähmte, stehende Papageien springen dem Besitzer auf die Schulter (max. 2), springen ab beim Springen/Fallen, Schwimmen, Fliegen, Schlafen |
 

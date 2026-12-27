@@ -1,41 +1,40 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="BetterPMMP" width="320">
+  <a href="https://betterpmmp.github.io/Betterpmmp/"><img src="docs/assets/social-preview.png" alt="BetterPMMP: one server for Java and Bedrock players" width="820"></a>
+</p>
+
+<h1 align="center">BetterPMMP</h1>
+
+<p align="center">
+  <b>One Minecraft server for Java and Bedrock players, with vanilla survival and PocketMine plugins.</b><br>
+  Free and open source, by <b>Leon Development</b>
 </p>
 
 <p align="center">
-  <b>A vanilla game engine for PocketMine-MP 5.</b><br>
-  Developed by <b>Leon Development</b><br>
-  <a href="https://betterpmmp.github.io/Betterpmmp/"><b>Website & documentation</b></a> ·
-  <a href="https://betterpmmp.github.io/Betterpmmp/plugins.html">Plugin development</a> ·
-  <a href="https://github.com/BetterPMMP/Betterpmmp/releases">Download</a><br>
-  Minecraft: Bedrock Edition 1.26.70 (also 1.26.60 and 1.26.50) · Java Edition players through the built-in bridge · PocketMine plugins keep working
+  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><b>Download</b></a> ·
+  <a href="https://betterpmmp.github.io/Betterpmmp/"><b>Website</b></a> ·
+  <a href="https://betterpmmp.github.io/Betterpmmp/install.html">Installation</a> ·
+  <a href="https://betterpmmp.github.io/Betterpmmp/hub.html">Plugins</a> ·
+  <a href="https://betterpmmp.github.io/Betterpmmp/plugins.html">Plugin development</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><img src="https://img.shields.io/badge/version-5.91--vanilla--beta.1-3fb950?style=flat-square" alt="Version"></a>
-  <img src="https://img.shields.io/badge/Bedrock-1.26.70-2f81f7?style=flat-square" alt="Bedrock 1.26.70">
-  <img src="https://img.shields.io/badge/API-5.51.0-8957e5?style=flat-square" alt="API 5.51.0">
-  <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square" alt="PHP 8.1+">
-  <img src="https://img.shields.io/badge/license-LGPL--3.0-lightgrey?style=flat-square" alt="LGPL-3.0">
-</p>
+| | Java Edition | Bedrock Edition |
+|---|---|---|
+| **Versions** | 1.7.2 to 26.4.1 | 1.26.50, 1.26.60, 1.26.70 |
+| **Port** | 25565 (TCP) | 19132 (UDP) |
+| **Needed on the client** | nothing | nothing |
 
----
+Both editions play in the same world, with the same chests, mobs, chat and plugins. The bridge for Java players
+is built in: on the first start the server downloads what it needs and runs it in the background.
 
-> **PocketMine-MP was discontinued.** The official repository was archived on 9 July 2026 and gets no more
-> updates for new Minecraft versions. BetterPMMP keeps going: same plugin API, updated for Bedrock 1.26.70,
-> and actively developed.
+BetterPMMP is based on PocketMine-MP 5. It keeps the network layer, the world storage and the plugin API
+(5.51.0) and adds the game that was missing: 1.18+ terrain, villages and strongholds, redstone, mob AI, the
+Nether and the End with their bosses.
 
-PocketMine-MP is fast and has a great plugin API, but as a game it is mostly empty: no redstone, a flat
-world generator, mobs that stand around, no structures, and a lot of blocks that do nothing when you
-right-click them. That is fine for minigames. It is not fine if you want people to play survival.
+> **PocketMine-MP was discontinued.** The official repository was archived on 9 July 2026. BetterPMMP keeps
+> going, with the same plugin API and updates for new Minecraft versions.
 
-BetterPMMP keeps everything PocketMine is good at (network layer, world storage, the plugin API) and puts
-a vanilla game engine on top of it. You get 1.18+ terrain, villages and strongholds, redstone, mob AI,
-the Nether and the End with their bosses, and Java Edition players can join the same server.
-
-> **Beta.** A lot works like vanilla, but not every detail matches the official Bedrock server yet.
-> [`VANILLA-PARITY.md`](VANILLA-PARITY.md) lists the state of every system, honestly. Back up your
-> worlds before you switch.
+> **Beta.** Much of BetterPMMP is checked in simulations and still needs time on real servers. Back up your
+> worlds before you switch. [`VANILLA-PARITY.md`](VANILLA-PARITY.md) (German) lists the state of every system.
 
 ## Contents
 
@@ -52,16 +51,12 @@ the Nether and the End with their bosses, and Java Edition players can join the 
 
 ## Why BetterPMMP
 
-- **Vanilla gameplay.** Most PocketMine-based servers are an empty shell. BetterPMMP plays like vanilla:
-  mob AI with pathfinding, the Nether with 3D biomes and the End with their bosses, 1.18+ world generation
-  with cave biomes, redstone and the vanilla commands.
-- **Smooth performance.** Multithreading where it counts: world generation, chunk sending and mob path finding
-  run in worker threads, so the main thread stays free for the game tick. Even with many players and mobs the
-  server stays stable.
-- **Java and Bedrock together.** Java Edition players join the same world through the built-in bridge,
-  no extra setup.
-- **Your plugins keep working, even old ones.** BetterPMMP keeps the PocketMine-MP 5 API (5.51.0), and plugins
-  written for API 3 and 4 load in a compatibility mode that adapts their code automatically.
+- **Java and Bedrock together.** Friends on a phone, a console or a PC join the same world, without mods or a
+  separate proxy to look after.
+- **Vanilla gameplay.** Terrain, structures, redstone, mobs, bosses and commands follow the official game.
+- **Your plugins keep working, even old ones.** PocketMine-MP 5 plugins run as they are; plugins for API 3 and 4
+  load in a compatibility mode that adapts their code.
+- **Work in worker threads.** World generation, chunk sending and mob path finding run beside the game tick.
 
 ## Features
 
@@ -107,13 +102,13 @@ Download the one for your system from
 [pmmp/PHP-Binaries](https://github.com/pmmp/PHP-Binaries/releases) and unpack it into an empty folder.
 You should end up with a `bin` folder.
 
-**2. Get BetterPMMP.** Download `BetterPMMP-5.91.phar` from the
+**2. Get BetterPMMP.** Download `BetterPMMP-5.92.phar` from the
 [latest release](https://github.com/BetterPMMP/Betterpmmp/releases) and put it next to the `bin` folder.
 
 ```
 my-server/
 ├── bin/
-└── BetterPMMP-5.91.phar
+└── BetterPMMP-5.92.phar
 ```
 
 **3. Start it.**
@@ -121,13 +116,13 @@ my-server/
 Linux and macOS:
 
 ```bash
-./bin/php7/bin/php BetterPMMP-5.91.phar
+./bin/php7/bin/php BetterPMMP-5.92.phar
 ```
 
 Windows (in the server folder):
 
 ```
-bin\php\php.exe BetterPMMP-5.91.phar
+bin\php\php.exe BetterPMMP-5.92.phar
 ```
 
 The setup wizard asks for the language, server name and port, like PocketMine-MP does. After that the server
@@ -151,8 +146,9 @@ port 25565 and play on the same world as Bedrock players.
 Open TCP **25565** (game) and TCP **25566** (resource packs) in your firewall or router. If you already have
 Java installed, set `java-path` in `betterpmmp.yml`.
 
-Java players can use crafting, furnaces, brewing stands, hoppers, chests and the smithing table.
-Some windows are still missing, see [known issues](#known-issues).
+Java players can build, fight, craft, trade and use furnaces, brewing stands, hoppers, chests, the smithing table,
+anvil, grindstone, enchanting table and more. The [Java page](https://betterpmmp.github.io/Betterpmmp/java.html)
+lists settings and help.
 
 ## Configuration
 
@@ -184,9 +180,9 @@ are packed into a resource pack and sent to Bedrock players automatically.
 
 | File | Textures and models | What you can add |
 |---|---|---|
-| `custom_items.yml` | `custom_items/` | items, food, tools, armour |
-| `custom_blocks.yml` | `custom_blocks/` | full blocks with one texture or top/side/bottom textures, light, hardness |
-| `custom_entities.yml` | `custom_entities/` | creatures with a Blockbench model, animations and natural spawning |
+| `custom_items.yml` | `custom_items/` | items, food, drinks, tools, armour, recipes |
+| `custom_blocks.yml` | `custom_blocks/` | blocks with textures or Blockbench models, rotation, variants, drops, light |
+| `custom_entities.yml` | `custom_entities/` | hostile, neutral, passive, flying and swimming mobs with models, spawn eggs and natural spawning |
 
 ```yaml
 # custom_items.yml
@@ -217,6 +213,20 @@ Don't rename or remove a block or creature that already exists in a world. It wo
 or be deleted.
 
 ## What's new
+
+**5.92**
+- Copper golem: sorts copper chests into your other chests, oxidises and turns into a statue with four poses
+- Copper oxidises in the world; wax, axes and lightning work on every copper block, door and chest
+- Pistons move blocks smoothly, slime and honey stick, chests and furnaces move with their contents
+- Custom items, blocks and mobs rewritten: models, recipes, armour, flying, swimming and ranged mobs, boss bars,
+  taming, breeding, riding, spawn eggs, and a plugin API for all of it
+- New commands: `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`,
+  `/inputpermission`, `/clearspawnpoint`
+- Wool muffles vibrations; in ominous trials potions, arrows and fire charges fall from the ceiling
+- Less lag with many players: structure lookups are remembered (longest tick in a simulation with 20 players
+  about 385 ms before, about 35 ms after)
+- Fixed: custom mobs with natural spawning crashed the server
+- Checked offline, not yet on a live server
 
 **5.91**
 - The End and the Nether are shaped like vanilla: terrain, pillars, outer islands, gateways, lava seas, basalt deltas
@@ -256,9 +266,11 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 
 ## Known issues
 
-- A redstone repeater problem was reported and is being looked into
-- Bows and crossbows held by players were reported to behave oddly; also being looked into
-- Bundles, nautilus armour and pottery sherd patterns on decorated pots don't work yet
+- Worlds are not identical to the official server with the same seed
+- Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts are
+  rebuilt by hand, not from Mojang's plans
+- There are no achievements, and recipes are all unlocked from the start
+- How Java players see custom blocks, items and mobs has not been tested much
 
 [`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists every block and item that is registered but has no
 behaviour yet.
