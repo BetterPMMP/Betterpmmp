@@ -33,6 +33,7 @@ use function count;
 use function dirname;
 use function file_get_contents;
 use function gzdecode;
+use function implode;
 use function is_file;
 use function ksort;
 use function max;
@@ -43,6 +44,7 @@ use function str_ends_with;
 use function str_starts_with;
 use function strlen;
 use function strtolower;
+use function strtr;
 use function strtoupper;
 use function substr;
 
@@ -82,6 +84,42 @@ final class JavaTemplate{
 		$dir = VanillaTemplates::dir();
 		$template = $dir !== null ? self::read($dir . "/structure/" . $name . ".nbt") : null;
 		return self::$cache[$name] = $template ?? self::read(dirname(__DIR__, 5) . "/resources/structures/" . $name . ".nbt");
+	}
+
+	private ?self $mirrored = null;
+
+	/** The same template seen in a mirror: east and west are swapped. */
+	public function mirrored() : self{
+		if($this->mirrored === null){
+			$blocks = [];
+			$known = [];
+			foreach($this->blocks as [$x, $y, $z, $name, $properties, $marker, $tile]){
+				$key = $name . "|" . implode("|", $properties);
+				$blocks[] = [$this->sizeX - 1 - $x, $y, $z, $name, $known[$key] ??= self::mirrorProperties($properties), $marker, $tile];
+			}
+			$this->mirrored = new self($this->sizeX, $this->sizeY, $this->sizeZ, $blocks);
+		}
+		return $this->mirrored;
+	}
+
+	/** @param array<string, string> $p @return array<string, string> */
+	private static function mirrorProperties(array $p) : array{
+		$result = $p;
+		foreach($p as $key => $value){
+			$result[$key] = match($key){
+				"facing" => strtr($value, ["east" => "west", "west" => "east"]),
+				"shape" => strtr($value, ["left" => "right", "right" => "left", "east" => "west", "west" => "east"]),
+				"hinge", "type" => strtr($value, ["left" => "right", "right" => "left"]),
+				"rotation" => (string) ((16 - (int) $value) % 16),
+				default => $value,
+			};
+		}
+		foreach(["east" => "west", "west" => "east"] as $from => $to){
+			if(isset($p[$from])){
+				$result[$to] = $p[$from];
+			}
+		}
+		return $result;
 	}
 
 	private static function read(string $path) : ?self{

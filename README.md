@@ -217,6 +217,7 @@ or be deleted.
 **5.92**
 - Structures rebuilt after the game's measurements: nether fortresses with arched bridges and castles, strongholds,
   mineshafts with chest minecarts, ocean monuments, desert and jungle temples, witch huts with a black cat
+- Woodland mansions with three storeys, branching corridors, secret rooms and a different floor plan every time
 - Tripwires work: they set off redstone when something touches them; shears cut them without a signal
 - Copper golem: sorts copper chests into your other chests, oxidises and turns into a statue with four poses
 - Copper oxidises in the world; wax, axes and lightning work on every copper block, door and chest

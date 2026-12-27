@@ -56,6 +56,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | System | Stand |
 |---|---|
 | Bauwerke | Netherfestung, Festung, Mine, Ozeanmonument, Wüsten- und Dschungeltempel und Hexenhütte nach Raumgrößen, Häufigkeiten und Aufbau des Spiels neu gebaut. Neu: Bogenbrücken und Burgen, Lager und Gefängnis, Truhenloren, Pfeilfallen und Hebelrätsel, verschütteter Keller, schwarze Katze. Offline geprüft, nicht im Client. Schon erzeugte Gebiete bleiben, wie sie sind |
+| Waldanwesen | Neu geplant: Halle mit zwei Flügeln, verzweigte Flure, Räume mit 1, 2 oder 4 Feldern, Geheimräume ohne Tür, Treppenhaus in ein kleineres drittes Stockwerk, vier Richtungen, gespiegelte Räume. 109 Häuser abgelaufen: jeder Raum mit Tür erreichbar, nur `1x2_a6` ist in Mojangs Vorlage hinter der Tür zugebrettert |
 | Stolperdraht | War ohne Funktion. Jetzt: bis 40 Fäden zwischen zwei Haken, Signal 15 bei Berührung, Zerreißen gibt einen kurzen Impuls, Schere entschärft. Offline geprüft (280 Prüfungen) |
 | Mobs der Netherfestung | Lohen und Witherskelette erscheinen nur in den Teilen der Festung, nicht mehr im ganzen Rechteck darum |
 | Kupfer altert | 🟡 offline geprüft – jeder ungewachste Kupferblock, auch Türen, Truhen, Statuen und Blitzableiter; jüngeres Kupfer in der Nähe bremst, älteres beschleunigt; Blitze reinigen |
@@ -107,7 +108,7 @@ Kurz auf einem echten Server angesehen: End, Nether, Dörfer, Bogen und Armbrust
 | Dörfer | 🟡 offline geprüft – alle fünf Stile mit den echten Häusern, Straßen, Feldern und Verzierungen, dazu verlassene Zombiedörfer. Das Gelände wird angepasst, und das Dorf sucht sich in der Nähe den ebensten Platz |
 | Plünderer-Außenposten | 🟡 offline geprüft – echter Wachturm, Zelte, Käfige und Zielscheiben |
 | Bastion, Antike Stadt, Pfadruine, Prüfungskammer | 🟡 offline geprüft – aus den echten Räumen zusammengesetzt; Prüfungsspawner bekommen ihre Mobs |
-| Waldanwesen | 🟡 offline geprüft – echte Räume, Grundriss nach eigenem Verfahren |
+| Waldanwesen | 🟡 offline geprüft – echte Räume, Treppen, Flurbögen und Dächer; seit 5.92 drei Stockwerke, verzweigte Flure, Geheimräume; Grundriss nach eigenem Verfahren |
 | Iglu, Schiffswrack, Ozeanruine, Ruinenportal, Fossilien, Wüstenbrunnen, Verlassenes Lager | 🟡 offline geprüft – echte Baupläne |
 | Bewohner | 🟡 Plätze offline geprüft, Erscheinen im Spiel ungetestet – Dorfbewohner, Zombiedorfbewohner, Eisengolem, Katzen, Tiere, Kamele, Piglins, Piglin-Grobiane, Hoglins, Ertrunkene, Diener, Magier und Hilfsgeister stehen dort, wo der Bauplan sie vorsieht |
 | Ozeanmonument, Festung, Wüsten- und Dschungeltempel | 🟡 offline geprüft – seit 5.92 nach den Maßen des Spiels neu gebaut; 300 Festungen durchgerechnet, alle mit Endportal; Truhen, Spawner und Portale zu Fuß erreichbar; Tempel stehen eben |

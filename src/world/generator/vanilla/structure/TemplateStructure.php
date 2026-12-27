@@ -247,8 +247,9 @@ final class TemplateStructure extends SimpleStructure{
 	 * @param list<array<string, mixed>> $processors
 	 * @param array<string, array{string, string|null}> $loot see {@link JigsawStructure::place()}
 	 * @param array<string, string> $mobs data marker => mob
+	 * @param bool $mirror east and west swapped before turning
 	 */
-	public static function part(StructureStart $start, Random $random, string $name, int $x, int $y, int $z, int $rotation, array $processors = [], array $loot = [], bool $skipAir = true, array $mobs = ["drowned" => "drowned"]) : void{
+	public static function part(StructureStart $start, Random $random, string $name, int $x, int $y, int $z, int $rotation, array $processors = [], array $loot = [], bool $skipAir = true, array $mobs = ["drowned" => "drowned"], bool $mirror = false) : void{
 		//the blocks are only needed when the part is drawn; laying it out must stay cheap, it also happens on the main thread
 		if(VanillaTemplates::info($name) === null && JavaTemplate::get($name) === null){
 			return;
@@ -260,8 +261,11 @@ final class TemplateStructure extends SimpleStructure{
 			$first = new JigsawPiece($element, $x, $y, $z, $rotation, $box, 0);
 			$start->evidence = static fn() : array => JigsawStructure::evidence([$first]);
 		}
-		$start->add(new StructurePiece($box[0], $box[1], $box[2], $box[3], $box[4], $box[5], static function(StructureCanvas $c, Random $r) use ($name, $x, $y, $z, $rotation, $processors, $loot, $skipAir) : void{
+		$start->add(new StructurePiece($box[0], $box[1], $box[2], $box[3], $box[4], $box[5], static function(StructureCanvas $c, Random $r) use ($name, $x, $y, $z, $rotation, $processors, $loot, $skipAir, $mirror) : void{
 			$template = JavaTemplate::get($name);
+			if($mirror){
+				$template = $template?->mirrored();
+			}
 			if($template !== null){
 				JigsawStructure::place($c, $r, $template, $x, $y, $z, $rotation, $processors, $skipAir, false, $loot, true);
 			}
@@ -269,6 +273,9 @@ final class TemplateStructure extends SimpleStructure{
 		JigsawStructure::markMobs($start, $name, $x, $y, $z, $rotation);
 		foreach($mobs === [] ? [] : self::dataMarkers($name) as [$bx, $by, $bz, $marker]){
 			if(isset($mobs[$marker])){
+				if($mirror){
+					$bx = (VanillaTemplates::info($name)["size"][0] ?? 1) - 1 - $bx;
+				}
 				[$rx, $rz] = Jigsaw::rotate($bx, $bz, $rotation);
 				$start->markers["mob:" . $mobs[$marker] . ":" . count($start->markers)] = [$x + $rx, $y + $by, $z + $rz];
 			}
