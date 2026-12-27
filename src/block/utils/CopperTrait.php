@@ -59,6 +59,15 @@ trait CopperTrait{
 		return $this;
 	}
 
+	/** BetterPMMP: unwaxed copper ages in the open world, see CopperWeathering */
+	public function ticksRandomly() : bool{
+		return !$this->waxed && $this->oxidation !== CopperOxidation::OXIDIZED;
+	}
+
+	public function onRandomTick() : void{
+		CopperWeathering::tick($this);
+	}
+
 	/**
 	 * @param Item[] &$returnedItems
 	 * @see Block::onInteract()

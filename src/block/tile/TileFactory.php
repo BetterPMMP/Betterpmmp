@@ -57,6 +57,7 @@ final class TileFactory{
 		$this->register(Bell::class, ["Bell", "minecraft:bell"]);
 		$this->register(Dispenser::class, ["Dispenser", "minecraft:dispenser"]);
 		$this->register(Dropper::class, ["Dropper", "minecraft:dropper"]);
+		$this->register(CopperGolemStatue::class, ["CopperGolemStatue", "minecraft:copper_golem_statue"]); //BetterPMMP
 		$this->register(Crafter::class, ["Crafter", "minecraft:crafter"]);
 		$this->register(MovingBlock::class, ["MovingBlock", "minecraft:moving_block"]);
 		$this->register(PistonArm::class, ["PistonArm", "minecraft:piston_arm"]);

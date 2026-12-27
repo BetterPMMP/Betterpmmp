@@ -3015,6 +3015,11 @@ class IronGolemMob extends GenericAnimalMob{
 	private ?Living $golemTarget = null;
 	private int $golemScan = 0;
 	private int $flowerTicks = 0;
+	/** a copper golem takes the poppy and wears it */
+	private function giveFlower() : void{
+		$golem = \pocketmine\entity\ai\MobBehaviours::nearest($this, 6.0, fn(Entity $e) : bool => $e instanceof CopperGolem && $e->isAlive() && !$e->hasFlower());
+		if($golem instanceof CopperGolem){ $golem->setFlower(true); }
+	}
 	public function attack(\pocketmine\event\entity\EntityDamageEvent $source) : void{
 		parent::attack($source);
 		if($this->isAlive() && $source instanceof \pocketmine\event\entity\EntityDamageByEntityEvent && ($damager = $source->getDamager()) instanceof Living && !($damager instanceof Player && ($damager->isCreative() || $damager->isSpectator()))){
@@ -3046,14 +3051,14 @@ class IronGolemMob extends GenericAnimalMob{
 		if($this->getTargetEntityId() !== $target?->getId()){ $this->setTargetEntity($target); } // raises its arms
 		if($target === null){
 			if($this->flowerTicks > 0){
-				// holds a poppy out to a villager child
+				// holds a poppy out to a villager child or a copper golem
 				$m = $this->getMotion(); $this->setMotion(new \pocketmine\math\Vector3(0, $m->y, 0));
-				if(($this->flowerTicks -= $tickDiff) <= 0){ $this->flowerTicks = 0; $this->sendMobEvent(\pocketmine\network\mcpe\protocol\types\ActorEvent::IRON_GOLEM_WITHDRAW_FLOWER); }
+				if(($this->flowerTicks -= $tickDiff) <= 0){ $this->flowerTicks = 0; $this->giveFlower(); $this->sendMobEvent(\pocketmine\network\mcpe\protocol\types\ActorEvent::IRON_GOLEM_WITHDRAW_FLOWER); }
 				return;
 			}
 			if(mt_rand(1, 8000) === 1 && $this->getWorld()->getTimeOfDay() < \pocketmine\world\World::TIME_SUNSET){
-				$child = \pocketmine\entity\ai\MobBehaviours::nearest($this, 6.0, fn(Entity $e) : bool => $e instanceof Villager && $e->isAlive() && $e->isBaby());
-				if($child instanceof Villager){
+				$child = \pocketmine\entity\ai\MobBehaviours::nearest($this, 6.0, fn(Entity $e) : bool => ($e instanceof Villager && $e->isAlive() && $e->isBaby()) || ($e instanceof CopperGolem && $e->isAlive() && !$e->hasFlower()));
+				if($child instanceof Living){
 					[$yaw] = $this->anglesTo($child->getEyePos()); $this->setRotation($yaw, 0.0);
 					$this->getNavigator()->stop();
 					$this->flowerTicks = 400;

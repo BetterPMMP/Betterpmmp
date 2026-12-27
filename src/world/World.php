@@ -2457,10 +2457,18 @@ class World implements ChunkManager{
 		}
 
 		$copperY = $y - 1;
-		if($this->getBlockAt($x, $copperY, $z) instanceof Copper){
+		$copper = $this->getBlockAt($x, $copperY, $z);
+		if($copper instanceof Copper && $copper->getTypeId() === VanillaBlocks::COPPER()->getTypeId()){
+			//vanilla: the copper block becomes a copper chest of the same age, the golem has that age too
 			$this->setBlockAt($x, $y, $z, VanillaBlocks::AIR(), false);
+			$chest = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:copper_chest");
+			if($chest instanceof \pocketmine\block\VanillaCopperChest){
+				$this->setBlockAt($x, $copperY, $z, $chest->facing($placed->getFacing())->setOxidation($copper->getOxidation())->setWaxed($copper->isWaxed()));
+			}
 			$golem = new CopperGolem(new Location($x + 0.5, $copperY + 1, $z + 0.5, $this, 0.0, 0.0));
+			$golem->setOxidation($copper->getOxidation());
 			$golem->spawnToAll();
+			$golem->playSpawnSound();
 		}
 	}
 
