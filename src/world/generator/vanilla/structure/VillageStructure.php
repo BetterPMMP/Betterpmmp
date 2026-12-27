@@ -379,7 +379,7 @@ final class VillageStructure extends Structure{
 			$turns = $template->turnsToFace(Facing::opposite($side));
 			[$tx, $ty, $tz] = $t->pos(0, 0, 0);
 			[$bx, , $bz] = $t->pos($w - 1, 0, $d - 1);
-			$template->placeOnCanvas($t->c, min($tx, $bx), $ty, min($tz, $bz), $turns);
+			$template->placeOnCanvas($t->canvas(), min($tx, $bx), $ty, min($tz, $bz), $turns);
 			return;
 		}
 		switch($type){

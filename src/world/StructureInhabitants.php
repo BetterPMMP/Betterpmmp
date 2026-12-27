@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace pocketmine\world;
 
+use pocketmine\block\BaseRail;
 use pocketmine\block\BlockTypeIds;
 use pocketmine\block\GenericBedrockBlock;
+use pocketmine\block\tile\Container;
+use pocketmine\data\bedrock\item\SavedItemStackData;
 use pocketmine\entity\AllayMob;
 use pocketmine\entity\CamelMob;
 use pocketmine\entity\CatMob;
@@ -23,17 +26,23 @@ use pocketmine\entity\HorseMob;
 use pocketmine\entity\IronGolemMob;
 use pocketmine\entity\Location;
 use pocketmine\entity\object\ArmorStand;
+use pocketmine\entity\object\ChestMinecartEntity;
 use pocketmine\entity\object\Cushion;
 use pocketmine\entity\Pig;
 use pocketmine\entity\PiglinBruteMob;
 use pocketmine\entity\PiglinMob;
+use pocketmine\entity\property\MobVariants;
 use pocketmine\entity\Sheep;
 use pocketmine\entity\ShulkerMob;
 use pocketmine\entity\Villager;
 use pocketmine\entity\VindicatorMob;
 use pocketmine\entity\WitchMob;
 use pocketmine\entity\ZombieVillagerMob;
+use pocketmine\item\Item;
 use pocketmine\math\Vector3;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\utils\Random;
+use pocketmine\world\generator\vanilla\LootTables;
 use pocketmine\world\generator\vanilla\structure\StructureStart;
 use pocketmine\world\generator\vanilla\structure\WorldStructures;
 use Symfony\Component\Filesystem\Path;
@@ -60,6 +69,8 @@ use function str_starts_with;
  */
 final class StructureInhabitants{
 	private const FILE = "betterpmmp_structure_mobs.json";
+	/** The black one among the looks of cats. */
+	private const BLACK_CAT = 9;
 	private const CLASSES = [
 		"shulker" => ShulkerMob::class,
 		"elder_guardian" => ElderGuardianMob::class,
@@ -68,6 +79,7 @@ final class StructureInhabitants{
 		"zombie_villager" => ZombieVillagerMob::class,
 		"iron_golem" => IronGolemMob::class,
 		"cat" => CatMob::class,
+		"black_cat" => CatMob::class,
 		"horse" => HorseMob::class,
 		"camel" => CamelMob::class,
 		"cow" => Cow::class,
@@ -82,6 +94,7 @@ final class StructureInhabitants{
 		"evoker" => EvokerMob::class,
 		"armor_stand" => ArmorStand::class,
 		"cushion" => Cushion::class,
+		"chest_minecart" => ChestMinecartEntity::class,
 	];
 
 	/** @var array<int, int> world id => calls of tick() */
@@ -178,12 +191,24 @@ final class StructureInhabitants{
 
 	private static function spawn(World $world, string $kind, Vector3 $position, bool $baby) : void{
 		$class = self::CLASSES[$kind];
-		$entity = new $class(Location::fromObject($position, $world, mt_rand(0, 359), 0));
+		$nbt = null;
+		if($kind === "black_cat"){
+			MobVariants::writeLook($nbt = CompoundTag::create(), [self::BLACK_CAT, -1, -1, -1]);
+		}
+		$entity = new $class(Location::fromObject($position, $world, mt_rand(0, 359), 0), $nbt);
 		if($baby && method_exists($entity, "setBaby")){
 			$entity->setBaby(true);
 		}
 		if($entity instanceof Cushion){
 			$entity->setColor(Cushion::COLORS[mt_rand(0, count(Cushion::COLORS) - 1)]);
+		}
+		if($entity instanceof ChestMinecartEntity){
+			$loot = LootTables::chestNbt("abandoned_mineshaft", new Random(mt_rand()))->getListTag(Container::TAG_ITEMS);
+			foreach($loot ?? [] as $tag){
+				if($tag instanceof CompoundTag){
+					$entity->getInventory()->setItem($tag->getByte(SavedItemStackData::TAG_SLOT, 0), Item::nbtDeserialize($tag));
+				}
+			}
 		}
 		$entity->spawnToAll();
 	}
@@ -237,6 +262,7 @@ final class StructureInhabitants{
 		$here = $world->getBlockAt($x, $y, $z);
 		$below = $world->getBlockAt($x, $y - 1, $z);
 		return match($kind){
+			"chest_minecart" => $here instanceof BaseRail,
 			"elder_guardian" => $here instanceof \pocketmine\block\Water,
 			"witch" => !$here->isSolid() && $below->isSolid(),
 			default => $here->getTypeId() === BlockTypeIds::AIR && ($below->isSolid() || $world->getBlockAt($x, $y + 1, $z)->isSolid()),

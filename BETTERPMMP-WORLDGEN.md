@@ -122,18 +122,18 @@ und nur in passenden Biomen. Große Strukturen gehen über viele Chunks.
 | Struktur | Inhalt |
 |---|---|
 | **Dörfer** (Ebene, Wüste, Savanne, Taiga, Schnee) | Brunnen mit Glocke, verzweigte Straßen, kleine Häuser (Mojang-Vorlagen) und mittlere Häuser, Arbeitsgebäude: Waffenschmied (Esse mit Lava, Amboss), Werkzeugschmied (Schmiedetisch), Rüstungsschmied (Schmelzofen), Metzger (Räucherofen), Kartograf, Pfeilmacher, Fischer (Fass), Bibliothek (Lesepult, Bücherregale), Tempel (Braustand, Glocke), Steinmetz (Steinsäge), Schäfer (Webstuhl), Gerber (Kessel); Felder, Tiergehege, Laternen; Truhen mit Dorf-Beute; Betten in Farben; Material je Biom |
-| Verlassene Mine | Gangnetz mit Holzstützen, Schienen, Spinnweben, Kreuzungen, Treppen, Truhen, Höhlenspinnen-Spawner; im Tafelberg-Biom aus Schwarzeiche |
-| Festung (Stronghold) | 12–45 Räume: Gänge, Kreuzungen mit Brunnen, Gefängnis, Bibliothek mit Galerie, Truhengänge, Treppen; **Endportalraum** mit 12 Rahmen (je 10 % mit Auge), Lavabecken, Silberfisch-Spawner. Platzierung in Ringen wie Vanilla (erste 3 bei ca. 1400–2700 Blöcken) |
+| Verlassene Mine | Raum mit Erdboden und Gewölbe, davon bis zu 8 Abschnitte tief Gänge (70 %), Kreuzungen (20 %, manche zweistöckig) und Treppen (10 %); Stützen, Spinnweben, in jedem dritten Gang Schienen, Truhenloren, Höhlenspinnen-Nester; über Höhlen auf Pfosten oder an Ketten; im Tafelberg-Biom aus Schwarzeiche |
+| Festung (Stronghold) | Wendeltreppe, große Kreuzung, dann bis zu 100 Räume mit Vanilla-Größen und -Häufigkeiten: Gänge, Ecken, Kreuzungen (Pfeiler, Brunnen, Lager), Gefängnis, Truhengänge, Treppen, Bibliotheken; immer genau ein **Endportalraum** mit 12 Rahmen (je 10 % mit Auge), Lavabecken, Silberfisch-Spawner. Platzierung in Ringen wie Vanilla (erste 3 bei ca. 1400–2700 Blöcken) |
 | Verlies | Bruchstein/Moosstein-Raum mit Spawner (Zombie/Skelett/Spinne) und Truhen |
-| Wüstentempel | Pyramide mit Türmen, Terrakotta-Muster, Schatzkammer mit 4 Truhen und TNT-Falle |
-| Dschungeltempel | Moosbruchstein-Tempel, 3 Ebenen, Hebel, Stolperdraht, 2 Truhen, Ranken |
+| Wüstentempel | 21×21, vier Richtungen: Türme mit Treppen, Seitengänge, Terrakotta-Muster, Schatzkammer mit 4 Truhen und TNT-Falle, verschütteter Keller mit 5–7 seltsamem Sand |
+| Dschungeltempel | 12×15, zwei Stockwerke und Keller: zwei Pfeilfallen mit Stolperdraht und Werfern, Hebelrätsel mit Klebekolben (öffnet ein Loch im Boden), 2 Truhen |
 | Iglu | Schneekuppel mit Bett, Ofen; 50 % mit Keller (Leiter, Braustand, Kessel, Truhe, Zellen) |
-| Hexenhütte | Fichtenhütte auf Stelzen im Sumpf mit Kessel |
+| Hexenhütte | 7×9 auf Eichenstämmen im Sumpf mit Kessel, Werkbank, Pilz im Topf; Hexe und schwarze Katze |
 | Plünderer-Außenposten | Wachturm aus Schwarzeiche mit Truhe, Käfig, Zelt, Holzstapel; Abstand zu Dörfern |
 | Ruinenportal | Zerbrochener Obsidianrahmen, Netherrack, Magma, Gold, Truhe; Varianten je Biom; auch im Nether |
 | Schiffswrack | Rumpf, Mast, Kajüte, 3 Truhen (Vorrat, Karte, Schatz); auch kopfüber |
 | Ozeanruinen | Stein- bzw. Sandsteinruinen mit Truhe, große Ruinen mit Nebenruinen |
-| Ozeanmonument | 58×58 Prismarin, Flügel, Mittelturm, Räume, Meereslaternen, nasse Schwämme, 8 Goldblöcke |
+| Ozeanmonument | 58×58 Prismarin: Stufenbau, zwei Flügel, Bögen, Aufsatz; innen 46 Räume (5×4, 5×4, 3×2) als Labyrinth, Kern mit 8 Goldblöcken, Schwammräume, 3 Großwächter |
 | Waldanwesen | Mehrstöckig aus Schwarzeiche: Schlafzimmer, Bibliotheken, Lager, Spinnenraum, Speisesaal, Truhen |
 | Antike Stadt | Riesige Höhle im Tiefen Dunkel auf y −51, Tor aus verstärktem Deepslate, Gebäude, Sculk, Seelenlaternen, Kerzen, Truhen |
 | Pfadruinen | Vergrabene Terrakotta/Schlammziegel-Ruinen |

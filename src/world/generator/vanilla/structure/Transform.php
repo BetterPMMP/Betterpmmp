@@ -26,7 +26,7 @@ final class Transform{
 	private int $rz;
 
 	public function __construct(
-		public readonly StructureCanvas $c,
+		private ?StructureCanvas $canvas, //null: only for positions
 		public readonly int $ox,
 		public readonly int $oy,
 		public readonly int $oz,
@@ -40,7 +40,11 @@ final class Transform{
 		[$this->rx, , $this->rz] = Facing::OFFSET[Facing::rotateY($forward, false)];
 	}
 
-	/** @return int[] */
+	public function canvas() : StructureCanvas{
+		return $this->canvas ?? throw new \LogicException("There is nothing to draw on");
+	}
+
+	/** @return array{int, int, int} */
 	public function pos(int $lx, int $ly, int $lz) : array{
 		return [$this->ox + $this->rx * $lx + $this->fx * $lz, $this->oy + $ly, $this->oz + $this->rz * $lx + $this->fz * $lz];
 	}
@@ -60,34 +64,69 @@ final class Transform{
 
 	public function set(int $lx, int $ly, int $lz, Block $block, ?CompoundTag $tile = null) : void{
 		[$x, $y, $z] = $this->pos($lx, $ly, $lz);
-		$this->c->set($x, $y, $z, $block, $tile);
+		$this->canvas()->set($x, $y, $z, $block, $tile);
+	}
+
+	/**
+	 * Sets a block by its Java name and properties, turned with the structure.
+	 * @param array<string, string> $properties
+	 */
+	public function put(int $lx, int $ly, int $lz, string $name, array $properties = [], ?CompoundTag $tile = null) : void{
+		$block = JavaTemplate::block($name, $properties, $this->rotation);
+		if($block !== null){
+			$this->set($lx, $ly, $lz, $block, $tile);
+		}
+	}
+
+	/**
+	 * Fills a box with a block by its Java name and properties.
+	 * @param array<string, string> $properties
+	 */
+	public function putAll(int $x1, int $y1, int $z1, int $x2, int $y2, int $z2, string $name, array $properties = []) : void{
+		$block = JavaTemplate::block($name, $properties, $this->rotation);
+		if($block !== null){
+			$this->fill($x1, $y1, $z1, $x2, $y2, $z2, $block);
+		}
 	}
 
 	public function get(int $lx, int $ly, int $lz) : int{
 		[$x, $y, $z] = $this->pos($lx, $ly, $lz);
-		return $this->c->get($x, $y, $z);
+		return $this->canvas()->get($x, $y, $z);
 	}
 
 	public function isAir(int $lx, int $ly, int $lz) : bool{
 		[$x, $y, $z] = $this->pos($lx, $ly, $lz);
-		return $this->c->isAir($x, $y, $z);
+		return $this->canvas()->isAir($x, $y, $z);
 	}
 
 	public function fill(int $x1, int $y1, int $z1, int $x2, int $y2, int $z2, Block $block) : void{
 		[$ax, $ay, $az] = $this->pos($x1, $y1, $z1);
 		[$bx, $by, $bz] = $this->pos($x2, $y2, $z2);
-		$this->c->fill(min($ax, $bx), min($ay, $by), min($az, $bz), max($ax, $bx), max($ay, $by), max($az, $bz), $block);
+		$this->canvas()->fill(min($ax, $bx), min($ay, $by), min($az, $bz), max($ax, $bx), max($ay, $by), max($az, $bz), $block);
 	}
 
 	public function box(int $x1, int $y1, int $z1, int $x2, int $y2, int $z2, Block $wall, ?Block $inside) : void{
 		[$ax, $ay, $az] = $this->pos($x1, $y1, $z1);
 		[$bx, $by, $bz] = $this->pos($x2, $y2, $z2);
-		$this->c->box(min($ax, $bx), min($ay, $by), min($az, $bz), max($ax, $bx), max($ay, $by), max($az, $bz), $wall, $inside);
+		$this->canvas()->box(min($ax, $bx), min($ay, $by), min($az, $bz), max($ax, $bx), max($ay, $by), max($az, $bz), $wall, $inside);
 	}
 
 	public function foundation(int $lx, int $ly, int $lz, Block $block, int $depth = 24) : void{
 		[$x, $y, $z] = $this->pos($lx, $ly, $lz);
-		$this->c->foundation($x, $y, $z, $block, $depth);
+		$this->canvas()->foundation($x, $y, $z, $block, $depth);
+	}
+
+	/**
+	 * World column of a local column, without a canvas.
+	 * @return array{int, int}
+	 */
+	public static function column(int $ox, int $oz, int $rotation, int $lx, int $lz) : array{
+		return match($rotation & 3){
+			0 => [$ox + $lx, $oz + $lz],
+			1 => [$ox - $lz, $oz + $lx],
+			2 => [$ox - $lx, $oz - $lz],
+			default => [$ox + $lz, $oz - $lx],
+		};
 	}
 
 	/** World bounding box of a local box: [minX, minZ, maxX, maxZ]. */

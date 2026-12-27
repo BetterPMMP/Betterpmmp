@@ -84,6 +84,9 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
 - [ ] 5.91: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
+- [ ] 5.92, neue Gebiete: `/locate fortress` (im Nether), `stronghold`, `mineshaft`, `ocean_monument`, `desert_pyramid`, `jungle_temple`, `swamp_hut` – alles vollständig?
+- [ ] 5.92: Dschungeltempel – Faden berühren schießt Pfeile; rechter Hebel an, linker an und aus öffnet das Loch im Boden
+- [ ] 5.92: Mine – Truhenloren stehen auf Schienen und haben Beute; Hexenhütte mit Hexe und schwarzer Katze
 - [ ] 5.92: Neuer Spieler: Rezeptbuch zeigt wenig, nach dem ersten Holz kommen Rezepte dazu
 - [ ] 5.92: Werkbank bauen – Einblendung oben und Chat-Nachricht; `/achievements` zeigt die Liste
 - [ ] 5.92: `/gamerule recipesunlock false` zeigt wieder alle Rezepte

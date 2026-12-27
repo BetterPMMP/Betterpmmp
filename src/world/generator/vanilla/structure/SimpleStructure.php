@@ -49,6 +49,20 @@ abstract class SimpleStructure extends Structure{
 
 	abstract protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool;
 
+	/**
+	 * Origin of a turned building (local 0, 0) that stands around a place.
+	 * @return array{int, int}
+	 */
+	protected static function origin(int $x, int $z, int $rotation, int $width, int $length) : array{
+		[$sizeX, $sizeZ] = ($rotation & 1) === 0 ? [$width, $length] : [$length, $width];
+		$minX = $x - ($sizeX >> 1);
+		$minZ = $z - ($sizeZ >> 1);
+		return [
+			$rotation === 1 || $rotation === 2 ? $minX + $sizeX - 1 : $minX,
+			$rotation >= 2 ? $minZ + $sizeZ - 1 : $minZ
+		];
+	}
+
 	/** Lowest estimated surface height over a rectangle (sampled at corners and centre). */
 	protected static function groundLevel(StructureContext $ctx, int $x1, int $z1, int $x2, int $z2) : int{
 		return min(

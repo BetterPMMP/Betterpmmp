@@ -392,7 +392,7 @@ final class NaturalMobSpawner{
 		}
 	}
 
-	/** Whether a position lies inside a nether fortress of a BetterPMMP vanilla Nether. */
+	/** Whether a position lies in a part of a nether fortress, or on nether bricks somewhere between its parts. */
 	private function inFortress(World $world, int $x, int $y, int $z) : bool{
 		$manager = \pocketmine\world\generator\vanilla\structure\WorldStructures::get($world);
 		if($manager === null){
@@ -400,7 +400,12 @@ final class NaturalMobSpawner{
 		}
 		foreach($manager->startsIn($x >> 4, $z >> 4) as $start){
 			if($start->type === "fortress" && $start->containsColumn($x, $z) && $y >= $start->minY - 1 && $y <= $start->maxY + 1){
-				return true;
+				foreach($start->pieces as $piece){
+					if($piece->intersectsColumn($x, $z, $x, $z) && $y >= $piece->minY && $y <= $piece->maxY){
+						return true;
+					}
+				}
+				return $world->getBlockAt($x, $y - 1, $z)->getTypeId() === \pocketmine\block\BlockTypeIds::NETHER_BRICKS;
 			}
 		}
 		return false;

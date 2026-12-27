@@ -215,6 +215,9 @@ or be deleted.
 ## What's new
 
 **5.92**
+- Structures rebuilt after the game's measurements: nether fortresses with arched bridges and castles, strongholds,
+  mineshafts with chest minecarts, ocean monuments, desert and jungle temples, witch huts with a black cat
+- Tripwires work: they set off redstone when something touches them; shears cut them without a signal
 - Copper golem: sorts copper chests into your other chests, oxidises and turns into a statue with four poses
 - Copper oxidises in the world; wax, axes and lightning work on every copper block, door and chest
 - Recipes unlock when you find their ingredients, like in vanilla. `/gamerule recipesunlock false` shows all again,
@@ -271,8 +274,9 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 ## Known issues
 
 - Worlds are not identical to the official server with the same seed
-- Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts are
-  rebuilt by hand, not from Mojang's plans
+- Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts follow the
+  game's measurements, but are our own code: rooms inside the ocean monument and some details differ
+- In worlds from before 5.92, eyes of ender may miss a stronghold that was already generated
 - Achievements are kept on the server; the game does not let servers give Xbox achievements
 - How Java players see custom blocks, items and mobs has not been tested much
 
