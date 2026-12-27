@@ -63,6 +63,9 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Eigene Blöcke | 🟡 offline geprüft, im Spiel ungetestet – neu: Blockbench-Modelle, Drehung (Ofen, Kolben, Baumstamm), Varianten mit Umschalten per Rechtsklick, Kreuzform für Pflanzen, bewegte und durchsichtige Texturen, Kollisionsboxen, Drops mit Chance, EP, Werkzeugstufe, Klänge, Reibung, brennbar, Brennstoff, Rezepte. Das Format für den Client entspricht jetzt den Definitionen von Mojang |
 | Eigene Items | 🟡 offline geprüft, im Spiel ungetestet – neu: Rezepte (Werkbank, formlos, Ofen), Getränke, Effekte, Rückgabe-Item, Abklingzeit, Brennstoff, Beschreibung, eigenes Reparaturmaterial, Rüstung am Körper sichtbar, Werkzeuge und Rüstung am Zaubertisch verzauberbar |
 | Eigene Blöcke in der Hand | Der Server nahm vom Client kein Item eines eigenen Blocks an („is not a blockitem“) – behoben |
+| Eigene Mobs | 🟡 offline geprüft, im Spiel ungetestet – neu: fliegen und schwimmen, neutral, Jagd auf andere Mobs, Fernkampf, Explosion, Treffereffekte, Bossleiste, Zucht, Zähmen, Reiten, mehrere Skins, Größe, Klänge, Spawn-Ei (auch für Spawner), Item in der Hand, Drops mit Chance, Spawnen in Höhlen, Luft und Wasser. Plugins: `CustomEntities::register()` |
+| Eigene Mobs: Absturz | Ein `spawn`-Abschnitt ließ den Server beim ersten Spawnversuch abstürzen – behoben |
+| Eigene Mobs: Animation | Die Angriffsanimation lief nie, weil der Client die benutzte Abfrage nicht kennt – behoben |
 | Plugin-API | `CustomItems::register()` und `CustomBlocks::register()` in `onLoad()`, mit eigenen Klassen für eigenes Verhalten. Worker-Threads bekommen die Blöcke als erste Aufgabe |
 
 ## Neu in 5.91

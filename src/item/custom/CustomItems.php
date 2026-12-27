@@ -147,6 +147,7 @@ final class CustomItems{
 		if(!is_array($entries)){
 			$entries = [];
 		}
+		$before = count(self::$items); //spawn eggs of custom entities
 		ksort($entries); //stable ids no matter in which order the file lists them
 		foreach($entries as $identifier => $data){
 			$identifier = (string) $identifier;
@@ -160,8 +161,9 @@ final class CustomItems{
 				$logger->warning("[Custom items] $identifier: " . $e->getMessage());
 			}
 		}
-		if(self::$items !== []){
-			$logger->info("[Custom items] " . count(self::$items) . " custom item(s) loaded");
+		$count = count(self::$items) - $before;
+		if($count > 0){
+			$logger->info("[Custom items] $count custom item(s) loaded");
 		}
 	}
 

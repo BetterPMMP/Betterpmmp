@@ -41,7 +41,7 @@
 <div class="scroll"><table class="table"><thead><tr><th>File</th><th>Textures and models</th><th>What you can add</th></tr></thead><tbody>
 <tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>items, food, drinks, tools, armour, recipes</td></tr>
 <tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>blocks with own models, rotation, variants, drops, light, sounds, recipes</td></tr>
-<tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>creatures with Blockbench models, animations and natural spawning</td></tr>
+<tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>creatures with Blockbench models, animations, sounds, spawn eggs and natural spawning; they walk, fly or swim</td></tr>
 </tbody></table></div>
 <p>All three files are created with commented examples on the first start.</p>
 <h2>Items</h2>
@@ -109,20 +109,59 @@
 <pre><code class="lang-yaml">entities:
   myserver:goblin:
     name: &quot;Goblin&quot;
-    behaviour: hostile        # or passive
-    texture: goblin.png
-    model: goblin.geo.json    # Blockbench model (optional)
-    health: 24
+    behaviour: hostile
+    textures: [goblin.png, goblin_red.png]
+    model: goblin.geo.json
+    animation-file: goblin.animation.json
+    animations: {walk: animation.goblin.walk, attack: animation.goblin.attack}
+    health: 16
     damage: 4
+    hit-effects:
+      poison: {seconds: 4, chance: 0.3}
     drops:
-      myserver:ruby: [0, 2]
+      gold_nugget: [1, 3]
+      diamond: [1, 1, 0.05]     # 5 % chance
+    sounds:
+      ambient: mob.witch.ambient
+      hurt: goblin_hurt.ogg     # own sound file
     spawn:
       biomes: [plains, forest]
       group: [1, 3]
-      max-nearby: 4
-      chance: 0.3
-      time: night</code></pre>
+      time: night
+  myserver:fire_king:
+    name: &quot;Fire King&quot;
+    behaviour: hostile
+    scale: 2.5
+    health: 200
+    ranged: {projectile: small_fireball, interval: 2, range: 20}
+    boss-bar: {color: red, parts: 10}
+  myserver:snail:
+    name: &quot;Snail&quot;
+    breeding: [wheat]
+    taming: {items: [apple], chance: 2, health: 60, damage: 4}
+    ride: {seat: [0, 0.85, 0.1]}
+  myserver:ghost:
+    name: &quot;Ghost&quot;
+    movement: fly
+    material: transparent
+    ride: {seat: [0, 1.3, 0]}</code></pre>
 <p>Make the model in <a href="https://www.blockbench.net/">Blockbench</a> as a "Bedrock Entity" and export it as <code>.geo.json</code>. Without a model the creature is a box of its size with the skin wrapped around it. Summon one with <code>/summon myserver:goblin</code>.</p>
+<p><code>behaviour</code> is <code>passive</code>, <code>neutral</code> (fights back) or <code>hostile</code>, <code>movement</code> is <code>walk</code>, <code>fly</code> or <code>swim</code>. Hostile ones can hunt other mobs (<code>targets</code>), shoot (<code>ranged</code>) or blow up (<code>explode</code>). Every creature gets a spawn egg: <code>/give @s myserver:goblin_spawn_egg</code>. Every setting is explained in the file itself.</p>
+<p>Plugins use the same settings in <code>onLoad()</code>. An own class extends <code>CustomPassiveEntity</code>, <code>CustomHostileEntity</code> (hostile and neutral) or <code>CustomFreeEntity</code> (flying and swimming).</p>
+<pre><code class="lang-php">CustomEntities::register(&quot;myplugin:ghost&quot;, [
+    &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;ghost.png&quot;),
+    &quot;behaviour&quot; =&gt; &quot;neutral&quot;
+], Ghost::class);
+
+class Ghost extends CustomHostileEntity{
+    protected function onDeath() : void{
+        $this-&gt;playAnimation(&quot;vanish&quot;);
+        parent::onDeath();
+    }
+}
+
+$ghost = CustomEntities::create(&quot;myplugin:ghost&quot;, $location);
+$ghost-&gt;spawnToAll();</code></pre>
 <h2>From a plugin</h2>
 <p>Plugins use the same settings in <code>onLoad()</code>. Clients get textures and models automatically. For own behaviour pass a class that extends <code>CustomBlock</code>, or an own item object as third argument.</p>
 <pre><code class="lang-php">use pocketmine\block\custom\{CustomBlock, CustomBlocks};
@@ -156,7 +195,7 @@ class Machine extends CustomBlock{
 <div class="scroll"><table class="table"><thead><tr><th>Datei</th><th>Texturen und Modelle</th><th>Was du hinzufügen kannst</th></tr></thead><tbody>
 <tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>Items, Essen, Getränke, Werkzeuge, Rüstung, Rezepte</td></tr>
 <tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>Blöcke mit eigenen Modellen, Drehung, Varianten, Drops, Licht, Klängen, Rezepten</td></tr>
-<tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>Wesen mit Blockbench-Modell, Animationen und natürlichem Spawnen</td></tr>
+<tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>Wesen mit Blockbench-Modell, Animationen, Klängen, Spawn-Ei und natürlichem Spawnen; sie laufen, fliegen oder schwimmen</td></tr>
 </tbody></table></div>
 <p>Alle drei Dateien werden beim ersten Start mit kommentierten Beispielen angelegt.</p>
 <h2>Items</h2>
@@ -224,20 +263,59 @@ class Machine extends CustomBlock{
 <pre><code class="lang-yaml">entities:
   myserver:goblin:
     name: &quot;Goblin&quot;
-    behaviour: hostile        # or passive
-    texture: goblin.png
-    model: goblin.geo.json    # Blockbench model (optional)
-    health: 24
+    behaviour: hostile
+    textures: [goblin.png, goblin_red.png]
+    model: goblin.geo.json
+    animation-file: goblin.animation.json
+    animations: {walk: animation.goblin.walk, attack: animation.goblin.attack}
+    health: 16
     damage: 4
+    hit-effects:
+      poison: {seconds: 4, chance: 0.3}
     drops:
-      myserver:ruby: [0, 2]
+      gold_nugget: [1, 3]
+      diamond: [1, 1, 0.05]     # 5 % Chance
+    sounds:
+      ambient: mob.witch.ambient
+      hurt: goblin_hurt.ogg     # eigene Klangdatei
     spawn:
       biomes: [plains, forest]
       group: [1, 3]
-      max-nearby: 4
-      chance: 0.3
-      time: night</code></pre>
+      time: night
+  myserver:fire_king:
+    name: &quot;Fire King&quot;
+    behaviour: hostile
+    scale: 2.5
+    health: 200
+    ranged: {projectile: small_fireball, interval: 2, range: 20}
+    boss-bar: {color: red, parts: 10}
+  myserver:snail:
+    name: &quot;Snail&quot;
+    breeding: [wheat]
+    taming: {items: [apple], chance: 2, health: 60, damage: 4}
+    ride: {seat: [0, 0.85, 0.1]}
+  myserver:ghost:
+    name: &quot;Ghost&quot;
+    movement: fly
+    material: transparent
+    ride: {seat: [0, 1.3, 0]}</code></pre>
 <p>Das Modell baust du in <a href="https://www.blockbench.net/">Blockbench</a> als „Bedrock Entity“ und exportierst es als <code>.geo.json</code>. Ohne Modell ist das Wesen ein Kasten in seiner Größe mit dem Skin außen herum. Beschwören mit <code>/summon myserver:goblin</code>.</p>
+<p><code>behaviour</code> ist <code>passive</code>, <code>neutral</code> (wehrt sich) oder <code>hostile</code>, <code>movement</code> ist <code>walk</code>, <code>fly</code> oder <code>swim</code>. Feindliche können andere Mobs jagen (<code>targets</code>), schießen (<code>ranged</code>) oder explodieren (<code>explode</code>). Jedes Wesen bekommt ein Spawn-Ei: <code>/give @s myserver:goblin_spawn_egg</code>. Jede Einstellung ist in der Datei selbst erklärt.</p>
+<p>Plugins nehmen dieselben Einstellungen in <code>onLoad()</code>. Eine eigene Klasse erweitert <code>CustomPassiveEntity</code>, <code>CustomHostileEntity</code> (feindlich und neutral) oder <code>CustomFreeEntity</code> (fliegend und schwimmend).</p>
+<pre><code class="lang-php">CustomEntities::register(&quot;myplugin:ghost&quot;, [
+    &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;ghost.png&quot;),
+    &quot;behaviour&quot; =&gt; &quot;neutral&quot;
+], Ghost::class);
+
+class Ghost extends CustomHostileEntity{
+    protected function onDeath() : void{
+        $this-&gt;playAnimation(&quot;vanish&quot;);
+        parent::onDeath();
+    }
+}
+
+$ghost = CustomEntities::create(&quot;myplugin:ghost&quot;, $location);
+$ghost-&gt;spawnToAll();</code></pre>
 <h2>Aus einem Plugin</h2>
 <p>Plugins nehmen dieselben Einstellungen in <code>onLoad()</code>. Texturen und Modelle gehen automatisch an die Spieler. Für eigenes Verhalten übergibst du eine Klasse, die <code>CustomBlock</code> erweitert, oder als drittes Argument ein eigenes Item-Objekt.</p>
 <pre><code class="lang-php">use pocketmine\block\custom\{CustomBlock, CustomBlocks};

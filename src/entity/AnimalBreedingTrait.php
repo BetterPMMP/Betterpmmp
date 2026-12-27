@@ -190,7 +190,7 @@ trait AnimalBreedingTrait{
 
 	private function findReadyPartner() : ?BreedableAnimal{
 		foreach($this->getWorld()->getNearbyEntities($this->getBoundingBox()->expandedCopy(8, 4, 8), $this) as $entity){
-			if($entity instanceof BreedableAnimal && get_class($entity) === static::class && $entity->isAlive() && !$entity->isBaby() && $entity->getLoveTicks() > 0 && $entity->getBreedCooldownTicks() === 0){
+			if($entity instanceof BreedableAnimal && $this->isMate($entity) && $entity->isAlive() && !$entity->isBaby() && $entity->getLoveTicks() > 0 && $entity->getBreedCooldownTicks() === 0){
 				return $entity;
 			}
 		}
@@ -200,6 +200,15 @@ trait AnimalBreedingTrait{
 	/** BetterPMMP: animals that do not give birth (frogs lay frogspawn) return true here. */
 	protected function layEggs(BreedableAnimal $partner) : bool{
 		return false;
+	}
+
+	/** BetterPMMP: whether both are the same kind (custom entities share one class). */
+	protected function isMate(BreedableAnimal $other) : bool{
+		return get_class($other) === static::class;
+	}
+
+	protected function createChild(Location $location) : static{
+		return new static($location);
 	}
 
 	private function breedWith(BreedableAnimal $partner) : void{
@@ -213,7 +222,7 @@ trait AnimalBreedingTrait{
 			$this->showLoveParticle();
 			return;
 		}
-		$child = new static(new Location(($position->x + $other->x) / 2, min($position->y, $other->y), ($position->z + $other->z) / 2, $this->getWorld(), (float) mt_rand(0, 359), 0.0));
+		$child = $this->createChild(new Location(($position->x + $other->x) / 2, min($position->y, $other->y), ($position->z + $other->z) / 2, $this->getWorld(), (float) mt_rand(0, 359), 0.0));
 		$child->setBaby(true);
 		if($child instanceof Mob && $this instanceof Mob && $partner instanceof Mob){
 			\pocketmine\entity\property\MobVariants::inherit($child, $this, $partner);

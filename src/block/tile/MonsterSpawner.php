@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace pocketmine\block\tile;
 
 use pocketmine\data\bedrock\LegacyEntityIdToStringIdMap;
+use pocketmine\entity\custom\CustomEntities;
+use pocketmine\entity\custom\CustomEntity;
+use pocketmine\entity\custom\CustomEntityType;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntityFactory;
 use pocketmine\entity\Mob;
@@ -153,6 +156,8 @@ class MonsterSpawner extends Spawnable{
 		}
 
 		$entityTypeId = $this->entityTypeId;
+		$custom = CustomEntities::get($entityTypeId);
+		$waterMob = $custom !== null ? $custom->movement === CustomEntityType::SWIM : self::isWaterMob($entityTypeId);
 		for($i = 0; $i < $this->spawnPerAttempt; ++$i){
 			if($this->countNearbyMobs($world, $entityTypeId) >= $this->maxNearbyEntities){
 				break;
@@ -165,7 +170,7 @@ class MonsterSpawner extends Spawnable{
 					continue;
 				}
 				$inWater = $world->getBlockAt($x, $y, $z) instanceof \pocketmine\block\Water;
-				if(self::isWaterMob($entityTypeId) !== $inWater){
+				if($waterMob !== $inWater){
 					continue;
 				}
 				$nbt = CompoundTag::create()
@@ -194,7 +199,7 @@ class MonsterSpawner extends Spawnable{
 		$count = 0;
 		$rangeSquared = max(1, $this->spawnRange * 2) ** 2;
 		foreach($world->getEntities() as $entity){
-			if($entity instanceof \pocketmine\entity\Living && $entity::getNetworkTypeId() === $entityTypeId && $entity->getPosition()->distanceSquared($this->position) <= $rangeSquared){
+			if($entity instanceof \pocketmine\entity\Living && ($entity instanceof CustomEntity ? $entity->getIdentifier() : $entity::getNetworkTypeId()) === $entityTypeId && $entity->getPosition()->distanceSquared($this->position) <= $rangeSquared){
 				++$count;
 			}
 		}

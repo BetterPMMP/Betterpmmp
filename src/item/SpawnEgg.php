@@ -48,25 +48,7 @@ abstract class SpawnEgg extends Item{
 			return ItemUseResult::SUCCESS;
 		}
 		if($blockClicked instanceof MonsterSpawner && ($tile = $player->getWorld()->getTile($blockClicked->getPosition())) instanceof TileMonsterSpawner){
-			$baseEggs = [
-				VanillaItems::PIG_SPAWN_EGG()->getTypeId() => "minecraft:pig",
-				VanillaItems::COW_SPAWN_EGG()->getTypeId() => "minecraft:cow",
-				VanillaItems::CHICKEN_SPAWN_EGG()->getTypeId() => "minecraft:chicken",
-				VanillaItems::SHEEP_SPAWN_EGG()->getTypeId() => "minecraft:sheep",
-				VanillaItems::ZOMBIE_SPAWN_EGG()->getTypeId() => "minecraft:zombie",
-				VanillaItems::VILLAGER_SPAWN_EGG()->getTypeId() => "minecraft:villager",
-				VanillaItems::SQUID_SPAWN_EGG()->getTypeId() => "minecraft:squid"
-			];
-			$entityTypeId = $baseEggs[$this->getTypeId()] ?? null;
-			if($entityTypeId === null){
-				foreach(VanillaMobTypes::additional() as $definition){
-					$getter = $definition["getter"];
-					if(VanillaItems::$getter()->getTypeId() === $this->getTypeId()){
-						$entityTypeId = $definition["id"];
-						break;
-					}
-				}
-			}
+			$entityTypeId = $this->spawnerEntityId();
 			if($entityTypeId !== null){
 				$tile->setEntityTypeId($entityTypeId);
 				if($player->hasFiniteResources()){
@@ -87,7 +69,7 @@ abstract class SpawnEgg extends Item{
 	}
 
 	/** Entity id this egg puts into a spawner, or null. */
-	private function spawnerEntityId() : ?string{
+	protected function spawnerEntityId() : ?string{
 		$baseEggs = [
 			VanillaItems::PIG_SPAWN_EGG()->getTypeId() => "minecraft:pig",
 			VanillaItems::COW_SPAWN_EGG()->getTypeId() => "minecraft:cow",
