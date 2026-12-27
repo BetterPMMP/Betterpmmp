@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace pocketmine\world\generator\vanilla\structure;
 
-use pocketmine\block\Leaves;
 use pocketmine\block\Liquid;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\data\bedrock\BiomeIds as B;
@@ -318,7 +317,7 @@ final class TemplateStructure extends SimpleStructure{
 			[$rx, $rz] = Jigsaw::rotate($bx - intdiv($template->sizeX, 2), $bz - intdiv($template->sizeZ, 2), $rotation);
 			if($inGround){
 				$there = $w->getBlock($x + $rx, $y + $by, $z + $rz);
-				if(!$there->isSolid() || $there instanceof Liquid || $there instanceof Leaves){
+				if(!$there->isSolid() || $there instanceof Liquid || \pocketmine\world\generator\vanilla\VanillaTrees::isLeaves($there)){
 					continue;
 				}
 			}

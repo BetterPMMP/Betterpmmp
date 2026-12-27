@@ -26,6 +26,7 @@ namespace pocketmine\block;
 use pocketmine\block\utils\MushroomBlockType;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 use pocketmine\item\Item;
+use function max;
 use function mt_rand;
 
 class RedMushroomBlock extends Opaque{
@@ -47,7 +48,7 @@ class RedMushroomBlock extends Opaque{
 
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
-			VanillaBlocks::RED_MUSHROOM()->asItem()->setCount(mt_rand(0, 2))
+			VanillaBlocks::RED_MUSHROOM()->asItem()->setCount(max(0, mt_rand(-6, 2)))
 		];
 	}
 

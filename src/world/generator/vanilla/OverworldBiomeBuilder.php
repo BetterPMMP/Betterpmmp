@@ -31,7 +31,7 @@ final class OverworldBiomeBuilder{
 	];
 	private const MIDDLE_VARIANT = [
 		[B::ICE_PLAINS_SPIKES, self::N, B::COLD_TAIGA, self::N, self::N],
-		[self::N, self::N, self::N, self::N, B::MEGA_TAIGA],
+		[B::DAPPLED_FOREST, self::N, self::N, self::N, B::MEGA_TAIGA], //cool and dry, next to plains and cherry groves
 		[B::SUNFLOWER_PLAINS, self::N, self::N, B::BIRCH_FOREST_MUTATED, self::N],
 		[self::N, self::N, B::PLAINS, B::JUNGLE_EDGE, B::BAMBOO_JUNGLE],
 		[self::N, self::N, self::N, self::N, self::N],
@@ -85,6 +85,21 @@ final class OverworldBiomeBuilder{
 
 	public static function continentalnessZone(float $c) : int{
 		return $c < -1.05 ? self::C_MUSHROOM : ($c < -0.455 ? self::C_DEEP_OCEAN : ($c < -0.19 ? self::C_OCEAN : ($c < -0.11 ? self::C_COAST : ($c < 0.03 ? self::C_NEAR : ($c < 0.3 ? self::C_MID : self::C_FAR)))));
+	}
+
+	/** Cave biome at a height, null where the caves belong to the biome of the surface. */
+	public static function cave(float $temperature, float $humidity, float $continentalness, float $erosion, float $weirdness, int $y, float $surface) : ?int{
+		if($y >= $surface - 24){
+			return null;
+		}
+		return match(true){
+			$erosion < -0.45 && $y < -16 && $surface > 70 => B::DEEP_DARK,
+			$humidity > 0.55 => B::LUSH_CAVES,
+			$weirdness < -0.62 && $erosion > -0.1 && $continentalness > -0.11 && $continentalness < 0.65 => B::SULFUR_CAVES, //flat land without rivers
+			$weirdness > 0.55 && $temperature < -0.15 && $humidity < 0.4 && $continentalness < 0.45 => B::ICE_CAVES, //cold land, mostly near the sea
+			$continentalness > 0.65 => B::DRIPSTONE_CAVES,
+			default => null
+		};
 	}
 
 	/** Peaks-and-valleys value derived from weirdness, as in vanilla. */

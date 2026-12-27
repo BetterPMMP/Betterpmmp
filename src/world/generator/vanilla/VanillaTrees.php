@@ -47,9 +47,14 @@ final class VanillaTrees{
 		private Block $leaves
 	){}
 
+	/** Poplar leaves are blocks of the Bedrock palette and have a class of their own. */
+	public static function isLeaves(Block $block) : bool{
+		return $block instanceof Leaves || $block instanceof \pocketmine\block\VanillaDecayingLeaves;
+	}
+
 	private function free(int $x, int $y, int $z) : bool{
 		$block = $this->w->getBlock($x, $y, $z);
-		return $block->canBeReplaced() || $block instanceof Leaves || $block instanceof Sapling;
+		return $block->canBeReplaced() || self::isLeaves($block) || $block instanceof Sapling;
 	}
 
 	/**
@@ -75,7 +80,12 @@ final class VanillaTrees{
 
 	private function putLog(int $x, int $y, int $z, int $axis = Axis::Y) : void{
 		if($this->free($x, $y, $z)){
-			$this->w->setBlock($x, $y, $z, $axis === Axis::Y || !$this->log instanceof Wood ? $this->log : (clone $this->log)->setAxis($axis));
+			$this->w->setBlock($x, $y, $z, match(true){
+				$axis === Axis::Y => $this->log,
+				$this->log instanceof Wood => (clone $this->log)->setAxis($axis),
+				$this->log instanceof \pocketmine\block\VanillaPillarLog => $this->log->withProperties(["pillar_axis" => $axis === Axis::X ? "x" : "z"]),
+				default => $this->log
+			});
 			unset($this->crown["$x:$y:$z"]);
 		}
 	}
@@ -220,6 +230,80 @@ final class VanillaTrees{
 		$this->putLog($x, $y + 1, $z);
 		for($layer = 0; $layer <= 2; ++$layer){
 			$this->layer($x, $y + 3 - $layer, $z, $layer, false, fn(int $ax, int $az) : bool => $layer > 0 && $ax === $layer && $az === $layer && $this->r->nextBoolean());
+		}
+		return true;
+	}
+
+	/** Poplar: one straight trunk under a very wide, domed crown; shelf mushrooms grow on its bark. */
+	public function poplar(int $x, int $y, int $z) : bool{
+		$height = 7 + $this->r->nextBoundedInt(5);
+		if(!$this->hasRoom($x, $y, $z, $height)){
+			return false;
+		}
+		$radius = 4 + $this->r->nextBoundedInt($height > 8 ? 3 : 2);
+		$this->w->setBlock($x, $y, $z, VanillaBlocks::DIRT());
+		$this->trunk($x, $y, $z, $height);
+		$bottom = 3 + $this->r->nextBoundedInt(2);
+		$layers = $height + 1 - $bottom;
+		for($layer = 0; $layer <= $layers; ++$layer){
+			$bend = ($layer / $layers - 0.35) / 0.68;
+			$size = $radius * sqrt(max(0.0, 1 - $bend * $bend));
+			$this->layer($x, $y + $bottom + $layer, $z, (int) floor($size + 0.5), false, function(int $ax, int $az) use ($size) : bool{
+				$distance = $ax * $ax + $az * $az;
+				$edge = ($size + 0.4) * ($size + 0.4);
+				return $distance > $edge || ($distance > $edge * 0.72 && $this->r->nextBoundedInt(5) === 0);
+			});
+		}
+		//branches inside the crown carry its far leaves
+		foreach(Facing::HORIZONTAL as $face){
+			[$ox, , $oz] = Facing::OFFSET[$face];
+			for($i = 1; $i <= $radius - 2; ++$i){
+				foreach($layers > 5 ? [1, 4] : [2] as $level){
+					$this->putLog($x + $ox * $i, $y + $bottom + $level, $z + $oz * $i, $ox !== 0 ? Axis::X : Axis::Z);
+				}
+			}
+		}
+		for($yy = 1; $yy < $bottom; ++$yy){
+			if($this->r->nextBoundedInt(3) === 0){
+				$this->shelfMushroom($x, $y + $yy, $z);
+			}
+		}
+		return true;
+	}
+
+	/** A shelf mushroom on a random side of a log. */
+	private function shelfMushroom(int $x, int $y, int $z) : void{
+		$face = Facing::HORIZONTAL[$this->r->nextBoundedInt(4)];
+		[$ox, , $oz] = Facing::OFFSET[$face];
+		$mushroom = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:shelf_mushroom");
+		if($mushroom !== null && $this->isAir($x + $ox, $y, $z + $oz)){
+			$this->w->setBlock($x + $ox, $y, $z + $oz, $mushroom->withProperties(["minecraft:cardinal_direction" => Facing::toString($face), "growth" => $this->r->nextBoundedInt(2)]));
+		}
+	}
+
+	/** Fallen poplar: the stump is mostly overgrown, mushrooms sit on and beside the wood. */
+	public function fallenPoplar(int $x, int $y, int $z) : bool{
+		if(!$this->fallen($x, $y, $z, 4 + $this->r->nextBoundedInt(4))){
+			return false;
+		}
+		foreach(Facing::HORIZONTAL as $face){
+			[$ox, , $oz] = Facing::OFFSET[$face];
+			if($this->r->nextBoundedInt(4) !== 0 && $this->isAir($x + $ox, $y + 1, $z + $oz)){
+				$this->w->setBlock($x + $ox, $y + 1, $z + $oz, VanillaBlocks::VINES()->setFace(Facing::opposite($face), true));
+			}
+		}
+		for($dx = -11; $dx <= 11; ++$dx){
+			for($dz = -11; $dz <= 11; ++$dz){
+				if(($dx !== 0 && $dz !== 0) || ($dx === 0 && $dz === 0) || !$this->w->getBlock($x + $dx, $y + 1, $z + $dz)->hasSameTypeId($this->log)){
+					continue;
+				}
+				$roll = $this->r->nextBoundedInt(8);
+				if($roll === 0){
+					$this->shelfMushroom($x + $dx, $y + 1, $z + $dz);
+				}elseif($roll === 1 && $this->isAir($x + $dx, $y + 2, $z + $dz)){
+					$this->w->setBlock($x + $dx, $y + 2, $z + $dz, $this->r->nextBoolean() ? VanillaBlocks::RED_MUSHROOM() : VanillaBlocks::BROWN_MUSHROOM());
+				}
+			}
 		}
 		return true;
 	}
@@ -628,7 +712,7 @@ final class VanillaTrees{
 				return false;
 			}
 			$below = $this->w->getBlock($lx, $y, $lz);
-			if($below->isSolid() && !$below instanceof Leaves){
+			if($below->isSolid() && !self::isLeaves($below)){
 				++$supported;
 			}
 		}

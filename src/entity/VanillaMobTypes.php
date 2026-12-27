@@ -3995,6 +3995,8 @@ class SlimeMob extends GenericHostileMob{
 	/** @return list<int> sizes of naturally spawned cubes */
 	protected function spawnSizes() : array{ return [1, 2, 2, 4, 4]; }
 	protected function splits() : bool{ return true; }
+	/** @return array{int, int} */
+	protected function splitCount() : array{ return [2, 4]; }
 	protected function initEntity(CompoundTag $nbt) : void{
 		parent::initEntity($nbt);
 		$sizes = $this->spawnSizes();
@@ -4020,6 +4022,8 @@ class SlimeMob extends GenericHostileMob{
 			$d = $target->getPosition()->subtractVector($this->getPosition());
 			$this->hopYaw = rad2deg(atan2(-$d->x, $d->z));
 			$this->touch($target);
+		}elseif(($goal = $this->hopGoal()) !== null){
+			$this->hopYaw = rad2deg(atan2($this->getPosition()->x - $goal->x, $goal->z - $this->getPosition()->z));
 		}elseif($this->isOnGround() && mt_rand(1, 60) === 1){
 			$this->hopYaw = (float) mt_rand(0, 359);
 		}
@@ -4043,6 +4047,8 @@ class SlimeMob extends GenericHostileMob{
 		$this->setMotion(new \pocketmine\math\Vector3(-sin($yaw) * $speed, $this->jumpHeight(), cos($yaw) * $speed));
 		$this->playMobSound(\pocketmine\network\mcpe\protocol\types\LevelSoundEvent::JUMP);
 	}
+	/** A place without an enemy to hop to. */
+	protected function hopGoal() : ?\pocketmine\math\Vector3{ return null; }
 	private function hopSpeed() : float{ return 0.13 + 0.03 * $this->cubeSize; }
 	private function touch(Living $target) : void{
 		$damage = $this->meleeDamage();
@@ -4059,9 +4065,11 @@ class SlimeMob extends GenericHostileMob{
 	protected function onDeath() : void{
 		parent::onDeath();
 		if($this->cubeSize > 1 && $this->splits()){
-			for($i = mt_rand(2, 4); $i > 0; --$i){
+			[$least, $most] = $this->splitCount();
+			for($i = mt_rand($least, $most); $i > 0; --$i){
 				$child = new static(Location::fromObject($this->getPosition()->add(mt_rand(-5, 5) / 10 * $this->cubeSize / 2, 0.2, mt_rand(-5, 5) / 10 * $this->cubeSize / 2), $this->getWorld(), mt_rand(0, 359), 0));
 				$child->setCubeSize(intdiv($this->cubeSize, 2));
+				if($this->getNameTag() !== ""){ $child->setNameTag($this->getNameTag()); }
 				$child->spawnToAll();
 			}
 		}
@@ -4265,13 +4273,8 @@ class StriderMob extends GenericAnimalMob implements \pocketmine\entity\riding\R
 }
 
 class SulfurCubeMob extends SlimeMob{
-	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(0.49, 0.49); }
-	protected function spawnSizes() : array{ return mt_rand(1, 100) <= 5 ? [1] : [2]; }
-	protected function splits() : bool{ return false; }
-	protected function findCombatTarget() : ?Living{ return null; }
-	protected function onCombatHurt(\pocketmine\event\entity\EntityDamageEvent $source) : void{}
-	protected function meleeDamage() : float{ return 0.0; }
-	public function getDrops() : array{ return []; }
+	/** BetterPMMP: big and small, swallows blocks and then behaves like a ball, see the trait */
+	use SulfurCubeTrait;
 	protected const ENTITY_ID = EntityIds::SULFUR_CUBE;
 	protected const DISPLAY_NAME = "Sulfur Cube";
 	protected const SPAWN_EGG_GETTER = "SULFUR_CUBE_SPAWN_EGG";

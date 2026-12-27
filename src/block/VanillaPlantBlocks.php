@@ -37,7 +37,7 @@ class VanillaGroundPlant extends GenericBedrockBlock{
 	public function isSolid() : bool{ return false; }
 
 	public function canBeReplaced() : bool{
-		return in_array($this->getBedrockName(), ["minecraft:short_dry_grass", "minecraft:tall_dry_grass", "minecraft:bush"], true);
+		return in_array($this->getBedrockName(), ["minecraft:short_dry_grass", "minecraft:tall_dry_grass", "minecraft:bush", "minecraft:red_shrub"], true);
 	}
 
 	protected function recalculateCollisionBoxes() : array{ return []; }
@@ -65,6 +65,30 @@ class VanillaGroundPlant extends GenericBedrockBlock{
 		if(!$this->supportedBy($this->getSide($this->hanging() ? Facing::UP : Facing::DOWN))){
 			$this->position->getWorld()->useBreakOn($this->position);
 		}
+	}
+
+	/** Bone meal lets a red shrub spread to a place next to it. */
+	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
+		if(!$item instanceof Fertilizer || $this->getBedrockName() !== "minecraft:red_shrub"){
+			return false;
+		}
+		$places = [];
+		foreach(Facing::HORIZONTAL as $side){
+			foreach([0, 1, -1] as $dy){
+				$at = $this->position->getWorld()->getBlock($this->position->getSide($side)->add(0, $dy, 0));
+				if($at->getTypeId() === BlockTypeIds::AIR && $this->supportedBy($at->getSide(Facing::DOWN))){
+					$places[] = $at;
+				}
+			}
+		}
+		if($places === []){
+			return false;
+		}
+		if(\pocketmine\block\utils\BlockEventHelper::spread($places[mt_rand(0, count($places) - 1)], clone $this, $this)){
+			$item->pop();
+			$this->position->getWorld()->addParticle($this->position->add(0.5, 0.5, 0.5), new HappyVillagerParticle());
+		}
+		return true;
 	}
 
 	/** Bedrock name of any block (for blocks the core has no class for). */

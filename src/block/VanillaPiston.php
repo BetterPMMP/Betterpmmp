@@ -277,7 +277,7 @@ class VanillaPiston extends GenericBedrockBlock{
 			BlockTypeIds::GLAZED_TERRACOTTA, BlockTypeIds::HEAVY_CORE => self::REACT_PUSH_ONLY,
 			default => match(true){
 				$block instanceof BaseRail => self::REACT_MOVE,
-				$block instanceof Leaves, $block instanceof ShulkerBox, $block instanceof BaseCake, $block instanceof Candle, $block instanceof Lantern,
+				$block instanceof Leaves, $block instanceof VanillaDecayingLeaves, $block instanceof ShulkerBox, $block instanceof BaseCake, $block instanceof Candle, $block instanceof Lantern,
 				!$block->isSolid() => self::REACT_BREAK,
 				default => self::REACT_MOVE,
 			},

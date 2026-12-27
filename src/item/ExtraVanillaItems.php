@@ -153,6 +153,8 @@ final class ExtraVanillaItems{
 			$name === "minecraft:tnt_minecart" => new VariantMinecart($id, "Minecart with TNT", $name, 1),
 			$name === "minecraft:chest_minecart" => new VariantMinecart($id, "Minecart with Chest", $name, 1),
 			$name === "minecraft:hopper_minecart" => new VariantMinecart($id, "Minecart with Hopper", $name, 1),
+			$name === "minecraft:command_block_minecart" => new VariantMinecart($id, "Minecart with Command Block", $name, 1),
+			$name === "minecraft:sulfur_cube_bucket" => new SulfurCubeBucket($id, "Bucket of Sulfur Cube", $name, 1),
 			$name === "minecraft:powder_snow_bucket" => new PlacingBucket($id, "Powder Snow Bucket", $name, 1),
 			$name === "minecraft:blue_egg" || $name === "minecraft:brown_egg" => new ColoredEgg($id, $display),
 			$name === "minecraft:armor_stand" => new PlaceableEntityItem($id, "Armor Stand", $name, 16),

@@ -47,7 +47,7 @@ final class JigsawStructure extends Structure{
 	private const POOL_DISTANCE = 80;
 	/** @var array<string, string> biome group of the abandoned camps by biome */
 	private const CAMPS = [
-		B::BAMBOO_JUNGLE => "bamboo_jungle", B::BIRCH_FOREST => "birch_forest", B::CHERRY_GROVE => "cherry_grove", B::FLOWER_FOREST => "flower_forest", B::FOREST => "forest",
+		B::BAMBOO_JUNGLE => "bamboo_jungle", B::BIRCH_FOREST => "birch_forest", B::CHERRY_GROVE => "cherry_grove", B::DAPPLED_FOREST => "dappled_forest", B::FLOWER_FOREST => "flower_forest", B::FOREST => "forest",
 		B::MEADOW => "meadow", B::BIRCH_FOREST_MUTATED => "old_growth_birch_forest", B::MEGA_TAIGA => "old_growth_pine_taiga", B::REDWOOD_TAIGA_MUTATED => "old_growth_spruce_taiga",
 		B::PALE_GARDEN => "pale_garden", B::SAVANNA => "savanna", B::COLD_TAIGA => "snowy_taiga", B::JUNGLE_EDGE => "sparse_jungle", B::SWAMPLAND => "swamp", B::TAIGA => "taiga",
 		B::EXTREME_HILLS_PLUS_TREES => "windswept_forest", B::MESA_PLATEAU_STONE => "wooded_badlands",

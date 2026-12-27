@@ -84,6 +84,16 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
 - [ ] 5.91: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
+- [ ] 5.92, neue Gebiete: `/locate biome dappled_forest`, `sulfur_caves`, `ice_caves` – sieht alles stimmig aus, läuft es flüssig?
+- [ ] 5.92: Schwefelquelle suchen (über Schwefelhöhlen) – der Geysir bricht aus, auch nach einem Neustart
+- [ ] 5.92: Schwefelwürfel mit Brettern, Wolle, Blaueis und TNT füttern, schlagen, mit Schere und Eimer nehmen
+- [ ] 5.92: Tropfstein und Eiszapfen an die Decke und auf den Boden setzen, Block darüber abbauen
+- [ ] 5.92: Regalpilz, roter Strauch, Sculk-Ader und blasser Moosteppich setzen, Knochenmehl benutzen
+- [ ] 5.92: `/give @s deny` und `border_block`: ein Spieler ohne Op-Rechte darf dort nicht bauen und nicht durchgehen
+- [ ] 5.92: Lore mit Befehlsblock bearbeiten und über eine aktive Aktivierungsschiene fahren
+- [ ] 5.92: Puzzleblock im Kreativmodus öffnen, Werte eintragen, schließen, wieder öffnen – noch da?
+- [ ] 5.92: Kupfertruhe beim Schleichen mit Honigwabe wachsen und mit der Axt abkratzen
+- [ ] 5.92, Java: neue Biome, Schwefelwürfel und neue Blöcke – was wird angezeigt?
 - [ ] 5.92, neue Gebiete: `/locate fortress` (im Nether), `stronghold`, `mineshaft`, `ocean_monument`, `desert_pyramid`, `jungle_temple`, `swamp_hut` – alles vollständig?
 - [ ] 5.92: Dschungeltempel – Faden berühren schießt Pfeile; rechter Hebel an, linker an und aus öffnet das Loch im Boden
 - [ ] 5.92: Mine – Truhenloren stehen auf Schienen und haben Beute; Hexenhütte mit Hexe und schwarzer Katze

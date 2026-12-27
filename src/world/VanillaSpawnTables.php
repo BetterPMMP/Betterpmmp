@@ -64,7 +64,7 @@ final class VanillaSpawnTables{
 	];
 
 	private const DESERT = [B::DESERT, B::DESERT_HILLS, B::DESERT_MUTATED];
-	private const SNOWY = [B::ICE_PLAINS, B::ICE_MOUNTAINS, B::ICE_PLAINS_SPIKES, B::COLD_TAIGA, B::COLD_TAIGA_HILLS, B::COLD_TAIGA_MUTATED, B::FROZEN_RIVER, B::COLD_BEACH, B::ICE_CAVES];
+	private const SNOWY = [B::ICE_PLAINS, B::ICE_MOUNTAINS, B::ICE_PLAINS_SPIKES, B::COLD_TAIGA, B::COLD_TAIGA_HILLS, B::COLD_TAIGA_MUTATED, B::FROZEN_RIVER, B::COLD_BEACH];
 	private const SWAMP = [B::SWAMPLAND, B::SWAMPLAND_MUTATED, B::MANGROVE_SWAMP];
 	private const NO_MONSTERS = [B::MUSHROOM_ISLAND, B::MUSHROOM_ISLAND_SHORE, B::DEEP_DARK];
 	private const FARM = [[Sheep::class, 12, 4, 4], [Pig::class, 10, 4, 4], [Chicken::class, 10, 4, 4], [Cow::class, 8, 4, 4]];
@@ -79,6 +79,18 @@ final class VanillaSpawnTables{
 	public static function monsters(int $biome) : array{
 		if(in_array($biome, self::NO_MONSTERS, true)){
 			return [];
+		}
+		if($biome === B::SULFUR_CAVES){
+			return [
+				[\pocketmine\entity\SulfurCubeMob::class, 150, 2, 4], [SlimeMob::class, 100, 1, 1], [Zombie::class, 50, 2, 2], [CreeperMob::class, 50, 2, 2],
+				[SkeletonMob::class, 50, 2, 2], [\pocketmine\entity\CaveSpiderMob::class, 20, 1, 1], [EndermanMob::class, 10, 1, 2], [ZombieVillagerMob::class, 5, 2, 2], [WitchMob::class, 1, 1, 1],
+			];
+		}
+		if($biome === B::ICE_CAVES){
+			return [
+				[CreeperMob::class, 100, 1, 1], [SlimeMob::class, 100, 1, 1], [SkeletonMob::class, 90, 1, 2], [Zombie::class, 50, 2, 4], [\pocketmine\entity\FrostbiteMob::class, 50, 2, 4],
+				[SpiderMob::class, 50, 1, 1], [StrayMob::class, 10, 1, 2], [EndermanMob::class, 10, 1, 2], [WitchMob::class, 5, 1, 1], [ZombieVillagerMob::class, 5, 2, 4],
+			];
 		}
 		$zombie = [[Zombie::class, 95, 4, 4], [ZombieVillagerMob::class, 5, 1, 1]];
 		$skeleton = [[SkeletonMob::class, 100, 4, 4]];
@@ -107,7 +119,8 @@ final class VanillaSpawnTables{
 	public static function creatures(int $biome) : array{
 		return match(true){
 			in_array($biome, [B::PLAINS, B::SUNFLOWER_PLAINS], true) => [...self::FARM, [HorseMob::class, 5, 2, 6], [DonkeyMob::class, 1, 1, 3]],
-			in_array($biome, [B::FOREST, B::FOREST_HILLS, B::ROOFED_FOREST, B::ROOFED_FOREST_MUTATED, B::DAPPLED_FOREST], true) => [...self::FARM, [WolfMob::class, 5, 4, 4]],
+			in_array($biome, [B::FOREST, B::FOREST_HILLS, B::ROOFED_FOREST, B::ROOFED_FOREST_MUTATED], true) => [...self::FARM, [WolfMob::class, 5, 4, 4]],
+			$biome === B::DAPPLED_FOREST => [...self::FARM, [FoxMob::class, 4, 2, 4], [RabbitMob::class, 4, 2, 4]],
 			$biome === B::FLOWER_FOREST => [...self::FARM, [RabbitMob::class, 4, 2, 3]],
 			in_array($biome, [B::BIRCH_FOREST, B::BIRCH_FOREST_HILLS, B::BIRCH_FOREST_MUTATED, B::BIRCH_FOREST_HILLS_MUTATED, B::PALE_GARDEN], true) => self::FARM,
 			in_array($biome, [B::TAIGA, B::TAIGA_HILLS, B::TAIGA_MUTATED, B::MEGA_TAIGA, B::MEGA_TAIGA_HILLS, B::REDWOOD_TAIGA_MUTATED, B::REDWOOD_TAIGA_HILLS_MUTATED], true) => [...self::FARM, [WolfMob::class, 8, 4, 4], [RabbitMob::class, 4, 2, 3], [FoxMob::class, 8, 2, 4]],

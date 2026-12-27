@@ -118,6 +118,9 @@ final class EntityFactory{
 		$this->register(\pocketmine\entity\object\Cushion::class, function(World $world, CompoundTag $nbt) : \pocketmine\entity\object\Cushion{
 			return new \pocketmine\entity\object\Cushion(Helper::parseLocation($nbt, $world), $nbt);
 		}, ['Cushion', 'minecraft:cushion']);
+		$this->register(\pocketmine\entity\object\CommandBlockMinecartEntity::class, function(World $world, CompoundTag $nbt) : \pocketmine\entity\object\CommandBlockMinecartEntity{
+			return new \pocketmine\entity\object\CommandBlockMinecartEntity(Helper::parseLocation($nbt, $world), $nbt);
+		}, ['MinecartCommandBlock', 'minecraft:command_block_minecart']);
 		$this->register(\pocketmine\entity\object\TntMinecartEntity::class, function(World $world, CompoundTag $nbt) : \pocketmine\entity\object\TntMinecartEntity{
 			return new \pocketmine\entity\object\TntMinecartEntity(Helper::parseLocation($nbt, $world), $nbt);
 		}, ['MinecartTNT', 'minecraft:tnt_minecart']);
@@ -196,6 +199,14 @@ final class EntityFactory{
 		$this->register(Snowball::class, function(World $world, CompoundTag $nbt) : Snowball{
 			return new Snowball(Helper::parseLocation($nbt, $world), null, $nbt);
 		}, ['Snowball', 'minecraft:snowball']);
+
+		$this->register(\pocketmine\entity\projectile\LingeringPotion::class, function(World $world, CompoundTag $nbt) : \pocketmine\entity\projectile\LingeringPotion{
+			$potionType = PotionTypeIdMap::getInstance()->fromId($nbt->getShort(SplashPotion::TAG_POTION_ID, PotionTypeIds::WATER));
+			if($potionType === null){
+				throw new SavedDataLoadingException("No such potion type");
+			}
+			return new \pocketmine\entity\projectile\LingeringPotion(Helper::parseLocation($nbt, $world), null, $potionType, $nbt);
+		}, ['minecraft:lingering_potion']);
 
 		$this->register(SplashPotion::class, function(World $world, CompoundTag $nbt) : SplashPotion{
 			$potionType = PotionTypeIdMap::getInstance()->fromId($nbt->getShort(SplashPotion::TAG_POTION_ID, PotionTypeIds::WATER));

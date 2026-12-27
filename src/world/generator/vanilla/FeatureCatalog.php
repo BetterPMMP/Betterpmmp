@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace pocketmine\world\generator\vanilla;
 
 use pocketmine\block\DoublePlant;
-use pocketmine\block\Leaves;
 use pocketmine\block\Liquid;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\utils\Random;
@@ -33,6 +32,7 @@ final class FeatureCatalog{
 		"spruce_tree" => "spruce", "pine_tree" => "pine", "mega_spruce_tree" => "mega_spruce", "mega_pine_tree" => "mega_pine",
 		"jungle_tree" => "jungle", "undecorated_jungle_tree" => "jungle_plain",
 		"fallen_oak_tree" => "fallen_oak", "fallen_birch_tree" => "fallen_birch", "fallen_spruce_tree" => "fallen_spruce", "fallen_jungle_tree" => "fallen_jungle",
+		"red_poplar_tree" => "red_poplar", "orange_poplar_tree" => "orange_poplar", "yellow_poplar_tree" => "yellow_poplar", "fallen_poplar_tree" => "fallen_poplar",
 	];
 
 	/**
@@ -162,7 +162,7 @@ final class FeatureCatalog{
 		for($distance = 0; $distance <= 16; ++$distance){
 			foreach([$y + $distance, $y - $distance] as $at){
 				$block = $w->getBlock($x, $at, $z);
-				if($block->isSolid() && !$block instanceof Leaves && self::free($w, $x, $at + 1, $z)){
+				if($block->isSolid() && !VanillaTrees::isLeaves($block) && self::free($w, $x, $at + 1, $z)){
 					return $at;
 				}
 			}

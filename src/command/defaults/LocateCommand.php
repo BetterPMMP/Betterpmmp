@@ -11,8 +11,11 @@ namespace pocketmine\command\defaults;
 
 use pocketmine\command\CommandSender;
 use pocketmine\command\utils\InvalidCommandSyntaxException;
+use pocketmine\data\bedrock\LegacyBiomeIdToStringIdMap;
 use pocketmine\permission\DefaultPermissionNames;
+use pocketmine\world\generator\vanilla\BiomeSearch;
 use pocketmine\world\generator\vanilla\structure\WorldStructures;
+use function array_search;
 use function count;
 use function implode;
 use function sqrt;
@@ -36,7 +39,7 @@ final class LocateCommand extends WorldEditingCommand{
 	];
 
 	public function __construct(){
-		parent::__construct("locate", "Displays the coordinates for the closest structure of a given type.", "/locate structure <structure>");
+		parent::__construct("locate", "Displays the coordinates for the closest structure of a given type, or for a biome.", "/locate <structure|biome> <name>");
 		$this->setPermission(DefaultPermissionNames::COMMAND_LOCATE);
 	}
 
@@ -48,6 +51,9 @@ final class LocateCommand extends WorldEditingCommand{
 	public function execute(CommandSender $sender, string $commandLabel, array $args){
 		if(count($args) < 1){
 			throw new InvalidCommandSyntaxException();
+		}
+		if(strtolower($args[0]) === "biome"){
+			return $this->locateBiome($sender, strtolower($args[1] ?? throw new InvalidCommandSyntaxException()));
 		}
 		$name = strtolower($args[0] === "structure" ? ($args[1] ?? throw new InvalidCommandSyntaxException()) : $args[0]);
 		if(str_starts_with($name, "minecraft:")){
@@ -76,6 +82,29 @@ final class LocateCommand extends WorldEditingCommand{
 		[$x, $z] = $found;
 		$distance = (int) sqrt(($x - $origin->x) ** 2 + ($z - $origin->z) ** 2);
 		$sender->sendMessage("The nearest " . $name . " is at block " . $x . ", (y?), " . $z . " (" . $distance . " blocks away)");
+		return true;
+	}
+
+	private function locateBiome(CommandSender $sender, string $name) : bool{
+		$name = str_starts_with($name, "minecraft:") ? substr($name, 10) : $name;
+		$biome = array_search($name, LegacyBiomeIdToStringIdMap::getInstance()->getLegacyToStringMap(), true);
+		if($biome === false){
+			$sender->sendMessage("§cUnknown biome: " . $name);
+			return true;
+		}
+		$origin = $this->senderPosition($sender);
+		$world = $origin->getWorld();
+		if(WorldStructures::get($world) === null){
+			$sender->sendMessage("§cThis world was not made by a vanilla generator");
+			return true;
+		}
+		$found = BiomeSearch::nearest($world, $biome, $origin->getFloorX(), $origin->getFloorY(), $origin->getFloorZ());
+		if($found === null){
+			$sender->sendMessage("§cCould not find a biome of type " . $name . " within " . BiomeSearch::RADIUS . " blocks");
+			return true;
+		}
+		$distance = (int) sqrt(($found->x - $origin->x) ** 2 + ($found->z - $origin->z) ** 2);
+		$sender->sendMessage("The nearest " . $name . " is at block " . $found->getFloorX() . ", " . $found->getFloorY() . ", " . $found->getFloorZ() . " (" . $distance . " blocks away)");
 		return true;
 	}
 }

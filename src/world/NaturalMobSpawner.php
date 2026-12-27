@@ -628,7 +628,7 @@ final class NaturalMobSpawner{
 			return null;
 		}
 		$floor = $world->getBlockAt($x, $y, $z);
-		if(!$floor->isSolid() || $floor->getTypeId() === BlockTypeIds::WATER || $floor->getTypeId() === BlockTypeIds::LAVA || $floor instanceof \pocketmine\block\Leaves){
+		if(!$floor->isSolid() || $floor->getTypeId() === BlockTypeIds::WATER || $floor->getTypeId() === BlockTypeIds::LAVA || \pocketmine\world\generator\vanilla\VanillaTrees::isLeaves($floor)){
 			return null;
 		}
 		if($world->getBlockAt($x, $y + 1, $z)->isSolid() || $world->getBlockAt($x, $y + 2, $z)->isSolid()){

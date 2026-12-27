@@ -31,7 +31,7 @@ Er ersetzt den alten PocketMine-Generator **nur für neue Welten**.
 - **Multi-Noise-Biome** wie in 1.18: Temperatur, Feuchtigkeit, Kontinentalität,
   Erosion und Verwitterung entscheiden das Biom. Die Biom-Tabelle folgt dem
   Vanilla-Aufbau (Täler, niedrige/mittlere/hohe Bereiche, Gipfel, Varianten).
-- **50 Oberflächen-Biome plus 3 Höhlenbiome**, u. a.: Ebene, Sonnenblumenebene, Wald, Blumenwald,
+- **52 Oberflächen-Biome plus 5 Höhlenbiome**, u. a.: Ebene, Sonnenblumenebene, Wald, Blumenwald,
   Birkenwald (auch Urbirkenwald), Dunkler Wald, Taiga, Verschneite Taiga,
   Ur-Fichten-/Kiefertaiga, Savanne (auch Plateau und zerklüftet), Dschungel,
   lichter Dschungel, Bambusdschungel, Wüste, Tafelberge (normal, zerklüftet,
@@ -44,6 +44,8 @@ Er ersetzt den alten PocketMine-Generator **nur für neue Welten**.
 - **Höhlen wie 1.18:** Käsehöhlen (große Hallen mit Säulen), Spaghettihöhlen
   (lange Tunnel, teils mit Eingängen an der Oberfläche) und Nudelhöhlen
   (dünne, verwinkelte Gänge). Lava unter y = -55.
+- **Neu in 5.92:** Pappelwald, Schwefelhöhlen (Schwefel, Zinnober, Spitzen, Becken, Quellen mit Geysir) und
+  Eishöhlen (Packeis, Eiszapfen, Eiskristalle, Spalten). `/locate biome` sucht im Umkreis von 4096 Blöcken.
 - **Höhlenbiome:** üppige Höhlen (Azaleen, Leuchtbeeren-Ranken, kleines
   Tropfblatt, Lehm), Tiefes Dunkel (Sculk) und Tropfsteinhöhlen (Biom gesetzt).
 - **Oberflächen je Biom:** Gras/Erde, Sand/Sandstein, Terrakotta-Schichten in

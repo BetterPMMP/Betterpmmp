@@ -1,78 +1,58 @@
-# BetterPMMP – Prüfung aller Items und Blöcke (Stand 5.83)
+# BetterPMMP – Prüfung aller Items und Blöcke (Stand 5.92)
 
-Ermittelt aus dem Code: Welche Items und Blöcke der Bedrock-Palette 1.26.60 haben eigenes Verhalten,
-welche sind nur registriert (man kann sie halten, setzen, lagern, aber sie tun nichts Besonderes).
+Aus dem Code ermittelt: welche Blöcke und Items der Bedrock-Palette, die BetterPMMP zusätzlich zu PocketMine
+registriert, eigenes Verhalten haben und welche nur da sind (man kann sie halten, setzen und lagern, mehr nicht).
+„Eigenes Verhalten“ heißt: programmiert und in Simulationen geprüft, meist noch nicht mit einem echten Client.
 
-Die Items und Blöcke, die PocketMine selbst schon kennt (Werkzeuge, Rüstung, Essen, Tränke, Redstone,
-Erze, Holz, Pflanzen, Truhen, Öfen …), wurden hier nicht einzeln aufgeführt: Sie haben das Verhalten von
-PocketMine plus die BetterPMMP-Erweiterungen aus `VANILLA-PARITY.md`. Geprüft wurden die rund 300 Items und
-Blöcke, die BetterPMMP zusätzlich aus der Bedrock-Palette registriert.
-
-## In 5.81 behoben
-
-| Item | Fehler | Jetzt |
-|---|---|---|
-| Pappeltür, Pappelschild, Pappel-Hängeschild | ließen sich nicht setzen | werden gesetzt (Schild stehend oder an der Wand) |
-| Seetang, Strohbett | aus dem Kreativinventar, aus Truhen oder nach einem Neustart nicht setzbar (nur per `/give`) | werden immer gesetzt |
-| Kupfergolem-Spawn-Ei | tat nichts | spawnt einen Kupfergolem |
-
-## Items mit eigenem Verhalten
-
-Boote und Floße mit Truhe, Rüstungsständer, Sitzkissen, Fisch- und Axolotl-Eimer, Pulverschnee-Eimer,
-blaue und braune Eier, Pinsel, Karottenrute, Wirrpilzrute, Loren mit Truhe/Trichter/TNT, Armbrust, Elytren,
-leere Karte, gefüllte Karte, Leine, Streitkolben, Unheilvolle Flasche, Schild, Windkugel, Sattel (Pferde,
-Schweine, Schreiter, Kamele), Pferderüstungen, Wolfsrüstung, Geschirre (Glücklicher Ghast), Prüfungsschlüssel
-und unheilvolle Prüfungsschlüssel (Tresor), Leitstein-Kompass, Lohenrute und Breeze-Rute (Brauen, Amboss),
-Gürteltier-Schuppe, Töpferscherben und Bannermuster (Beute in Strukturen).
-
-## In 5.82 dazugekommen
-
-Moos und Blasses Moos mit Knochenmehl, Laubstreu und Wildblumen (bis zu vier Stück, Knochenmehl), Busch,
-Glühwürmchenbusch, trockenes Gras, Goldlöwenzahn und hängendes Moos brauchen Halt, Pappelstämme quer und
-entrindbar, Pappellaub verrottet, Schallplatten „Tears“ und „Bounce“. Noch offen bei diesen Blöcken:
-Glühwürmchen-Partikel, Moosteppich braucht keinen Halt.
-
-## In 5.83 dazugekommen
-
-Schmiedetisch für Bedrock-Spieler (Netherit-Aufwertung und Rüstungsbesätze), Besätze auch für Java-Spieler.
-
-## Items ohne eigenes Verhalten
-
-| Item | Was fehlt |
-|---|---|
-| Bündel (alle 17 Farben) | Gegenstände hineinlegen und herausnehmen |
-| Nautilus-Rüstungen (Kupfer bis Netherit) | anlegen am Nautilus (der Nautilus selbst hat nur Standard-KI) |
-| Töpferscherben | Muster am verzierten Krug beim Herstellen |
-| Bannermuster | Muster am Webstuhl (ungeprüft) |
-| Schwefelwürfel-Eimer | den Schwefelwürfel (neues 26er-Wesen) fangen und aussetzen |
-| Befehlsblock-Lore | Befehle ausführen |
-
-## Blöcke mit eigenem Verhalten
-
-Regale, Bienennest und Bienenstock, Wolle- und Betonstufen/-treppen, Blasensäule, Sculk-Sensor (auch
-kalibriert), Befehlsblöcke (Impuls, Kette, Wiederholung), Kirsch-/Blasseichen-/Pappelsetzling, Augenblüte,
-Komposter, Aquäduktkern, Kupfertruhen, Crafter, Knarzherz, verzierter Krug, Werfer und Spender, getrockneter
-Ghast, Endtransitportal, Froschlaich und Schnüffler-Ei, Schleifstein, Honigblock, Seetang, Leitstein,
-Mangroven-Keimling, Beobachter, Kolben, Tropfstein, Pappel-Knöpfe/-Tür/-Zaun/-Zauntor/-Schilder/-Druckplatte/
--Falltür, Pulverschnee, Gerüst, Sculk-Katalysator, Sculk-Kreischer, Seegras, Strohbett, verdächtiger Sand und
-Kies, Zielblock, Prüfungsspawner, Schildkrötenei, Tresor.
+Was PocketMine selbst schon kennt (Werkzeuge, Essen, Tränke, Redstone, Erze, Holz, Öfen …), ist hier nicht
+einzeln aufgeführt. Die Ergänzungen dazu stehen in `VANILLA-PARITY.md`.
 
 ## Blöcke ohne eigenes Verhalten
 
-Diese Blöcke kann man setzen und abbauen, aber sie verhalten sich nicht wie in Vanilla:
-
-| Block | Was fehlt |
+| Block | Warum |
 |---|---|
-| Sculk-Ader | breitet sich nicht aus (Katalysator setzt sie aber) |
-| Tropfsteinblock | (Tropfstein wächst nur an echtem Tropfstein) |
-| Pilzblöcke, Pilzstiel | Drops passen, Seiten-Zustände beim Setzen nicht |
-| Schwefelspitze, Eiskristall, Eiszapfen, Regalpilz, roter Strauch | neue Blöcke aus 26.x, Verhalten noch unbekannt |
-| Strukturblock, Puzzleblock, Kamera, Tafel, Erlauben/Verweigern/Grenzblock | Bildungs- und Technik-Blöcke, im normalen Spiel ohne Bedeutung |
-| moving_block, deprecated_*, disc_press | technische oder veraltete Einträge |
+| Tafel, Kamera | Blöcke der Education Edition; ihre Bedienung fehlt |
+| Veralteter Amboss, veraltete Purpurblöcke, `disc_press` | technische oder veraltete Einträge des Spiels, in Vanilla nicht erhältlich |
+| Tropfsteinblock, Pappelbretter | einfache Baublöcke, in Vanilla ebenfalls ohne Funktion |
+
+## Teilweise
+
+| Block oder Item | Was noch fehlt |
+|---|---|
+| Pilzblöcke, Pilzstiel | Riesenpilze der Welt stimmen; von Hand gesetzte Blöcke verbinden ihre Seiten nicht |
+| Puzzleblock | Setzen, Drehen und Menü sind da und die Werte werden gespeichert. Die Feldnamen für das Menü sind bei Bedrock nicht dokumentiert und ungetestet. Eigene Bauteile lassen sich damit noch nicht zusammensetzen |
+| Schwefelwürfel | Die Blockarten für `slow_flat`, `slow_sliding` und `sticky` sind nirgends beschrieben und fehlen; die Flugbahnen sind angenähert |
+| Glühwürmchenbusch | Partikel zeichnet der Client, vom Server kommt nichts dazu |
+| Dünnes Eis der Eishöhlen (`brittle_ice`) | steht nicht in den Spieldaten von Protokoll 2259, mit denen wir bauen; Spalten sind mit normalem Eis bedeckt |
+
+## Neu in 5.92
+
+| Block oder Item | Verhalten |
+|---|---|
+| Tropfstein | hängt oder steht, je nachdem wo man ihn setzt; Dicke passt sich an, Spitzen verwachsen, ein Dreizack zerbricht ihn |
+| Schwefelspitze, Eiszapfen | wie Tropfstein; Schwefelspitzen wachsen unter Schwefel, Eiszapfen unter Packeis, sie schmelzen bei Licht, Magma und im Nether |
+| Eiskristall | wächst an jeder vollen Fläche, Lichtstärke 4 |
+| Regalpilz | an Seitenflächen, Knochenmehl macht ihn groß, federt und halbiert Fallschaden |
+| Roter Strauch | braucht Erde, Knochenmehl verbreitet ihn, Komposter nimmt ihn |
+| Moosteppich, blasser Moosteppich | brauchen Halt, der blasse klettert an Wänden hoch |
+| Sculk-Ader | bis zu sechs Seiten in einem Block, nur mit Behutsamkeit |
+| Erlauben-, Verweigern-, Grenzblock | regeln, wo Spieler bauen und gehen dürfen; Operatoren sind ausgenommen |
+| Kupfertruhe | wachsen und abkratzen beim Schleichen |
+| Potenter Schwefel | Geysire laufen nach einem Neustart weiter |
+| Lore mit Befehlsblock | führt ihren Befehl auf einer aktiven Aktivierungsschiene aus, bearbeitbar für Operatoren |
+| Eimer mit Schwefelwürfel | fangen und aussetzen, der geschluckte Block bleibt erhalten |
+| Befehlsblöcke, Strukturblock, Puzzleblock, Erlauben/Verweigern/Grenze | per `/give` erhältlich, nur Operatoren setzen und bauen sie ab |
+| Leuchtkraft | Zusatzblöcke leuchteten fast alle mit Stufe 15, jetzt mit ihrem eigenen Wert (Sculk-Katalysator 6, Glühwürmchenbusch 2) |
+
+## Früher erledigt
+
+Bündel, Nautilus-Rüstungen, Töpferscherben am Krug, Bannermuster am Webstuhl, Schmiedevorlagen, Regale, Crafter,
+Tresor und Prüfungsspawner, Sculk-Sensor, -Kreischer und -Katalysator, Befehlsblöcke, Strukturblock, Kolben,
+Beobachter, Knarzherz, verdächtiger Sand und Kies, Schildkröteneier, Gerüst, Pulverschnee, Seetang und Seegras,
+Kupfertruhen und -statuen, Setzlinge von Kirsche, Blasseiche und Pappel, Laubstreu, Wildblumen und Büsche.
 
 ## Was diese Prüfung nicht abdeckt
 
-- Ob jedes Verhalten genau dem offiziellen Server entspricht (Zeiten, Zufallswerte): dafür braucht es
-  Vergleichstests im Spiel.
-- Die Items und Blöcke aus PocketMine selbst im Detail.
-- Leistung (siehe Timings auf dem eigenen Server).
+- Ob Zeiten und Zufallswerte genau dem offiziellen Server entsprechen. Dafür braucht es Vergleiche im Spiel.
+- Die Blöcke und Items aus PocketMine selbst im Detail.
+- Wie Java-Spieler die neuen Blöcke und den Schwefelwürfel sehen.

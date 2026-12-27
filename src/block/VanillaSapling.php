@@ -22,7 +22,6 @@ use pocketmine\world\generator\vanilla\VanillaFeatures;
 use pocketmine\world\particle\HappyVillagerParticle;
 use pocketmine\world\SimpleChunkManager;
 use pocketmine\world\World;
-use function abs;
 use function in_array;
 use function mt_rand;
 
@@ -126,7 +125,7 @@ class VanillaSapling extends GenericBedrockBlock{
 		return self::growStructure($this, $player, $cx, $y, $cz, $this->saplingPositions($cx, $cz), fn(BlockWriter $writer, Random $random) : bool => match($kind){
 			"cherry" => VanillaFeatures::cherry($writer, $cx, $y - 1, $cz, $random),
 			"pale_oak" => VanillaFeatures::paleOak($writer, $cx, $y - 1, $cz, $random),
-			default => self::poplar($writer, $cx, $y - 1, $cz, $random),
+			default => VanillaFeatures::tree($writer, $cx, $y - 1, $cz, "poplar", $random),
 		});
 	}
 
@@ -210,42 +209,5 @@ class VanillaSapling extends GenericBedrockBlock{
 			}
 		}
 		return null;
-	}
-
-	/** Poplar: a tall, slim tree with a narrow column of autumn-coloured leaves. */
-	private static function poplar(BlockWriter $w, int $x, int $y, int $z, Random $r) : bool{
-		$height = 7 + $r->nextBoundedInt(4);
-		for($yy = 1; $yy <= $height + 1; ++$yy){
-			$state = $w->get($x, $y + $yy, $z);
-			if($state !== VanillaBlocks::AIR()->getStateId() && !$w->getBlock($x, $y + $yy, $z)->canBeReplaced()){
-				return false;
-			}
-		}
-		$log = ExtraVanillaBlocks::get("minecraft:poplar_log");
-		$leaves = ExtraVanillaBlocks::get(["minecraft:yellow_poplar_leaves", "minecraft:orange_poplar_leaves", "minecraft:red_poplar_leaves"][$r->nextBoundedInt(3)]);
-		if($log === null || $leaves === null){
-			return false;
-		}
-		$w->setBlock($x, $y, $z, VanillaBlocks::DIRT());
-		for($yy = 1; $yy <= $height; ++$yy){
-			$w->setBlock($x, $y + $yy, $z, $log);
-		}
-		$air = VanillaBlocks::AIR()->getStateId();
-		for($yy = 3; $yy <= $height + 1; ++$yy){
-			// radius 1 at the bottom and top, a little wider in the middle
-			$wide = $yy > 4 && $yy < $height - 1;
-			for($dx = -2; $dx <= 2; ++$dx){
-				for($dz = -2; $dz <= 2; ++$dz){
-					$distance = abs($dx) + abs($dz);
-					if(($dx === 0 && $dz === 0 && $yy <= $height) || $distance > ($wide ? 2 : 1) || ($wide && $distance === 2 && $r->nextBoundedInt(3) === 0)){
-						continue;
-					}
-					if($w->get($x + $dx, $y + $yy, $z + $dz) === $air){
-						$w->setBlock($x + $dx, $y + $yy, $z + $dz, $leaves);
-					}
-				}
-			}
-		}
-		return true;
 	}
 }

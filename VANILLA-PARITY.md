@@ -28,7 +28,7 @@ Legende: ✅ weitgehend umgesetzt · 🟡 teilweise · ❌ fehlt
 
 | System | Stand | Hinweis |
 |---|---|---|
-| Overworld-Generator | ✅/🟡 | **neu in 4.5**: Multi-Noise wie 1.18, y -64..319, 50 Oberflächen- + 3 Höhlenbiome, Deepslate. Nicht seedgleich mit Bedrock |
+| Overworld-Generator | ✅/🟡 | **neu in 4.5**: Multi-Noise wie 1.18, y -64..319, 52 Oberflächen- + 5 Höhlenbiome, Deepslate. Nicht seedgleich mit Bedrock |
 | Höhlen | ✅/🟡 | Käse-, Spaghetti-, Nudelhöhlen, Lava unter -55, **Schluchten, Geoden, Seen, Fossilien (4.6)**, **Grundwasser (Aquifere, 5.86)** |
 | Höhlenbiome | ✅/🟡 | **4.7**: Moos, Moosteppich, Tropfstein, Sculk, Sculk-Kreischer, -Katalysator, Pulverschnee, verdächtiger Sand/Kies |
 | Dörfer | ✅/🟡 | **5.3**: Dörfer werden beim Näherkommen mit 3–10 Bewohnern auf Straßen gefüllt; **4.6**: verzweigte Straßen, 12 Berufsgebäude mit Arbeitsblock und Truhe, Häuser, Felder, Gehege, 5 Biomtypen |
@@ -38,16 +38,16 @@ Legende: ✅ weitgehend umgesetzt · 🟡 teilweise · ❌ fehlt
 | Drachenkampf | ✅/🟡 | **neu in 4.9**: Kampf-Manager wie Vanilla (Zustand im Weltordner), 10 Kristalle einmalig, genau ein Drache, Bossbar für alle im Kampfgebiet, Flugphasen (Kreisen, Sturzflug, Feuerball-Wolke, Landung auf dem Portal mit Atem-Angriff, Abheben), Heilung durch Kristalle, Flügel-Rückstoß, 10 s Todesanimation mit 12000/500 EP, Ausgangsportal, Drachenei beim ersten Sieg, End-Gateways zu den Außeninseln (mit Rück-Gateway) |
 | Portale (Nether/End) | ✅/🟡 | Nether/End werden beim Serverstart angelegt; Ankunft im End auf der Obsidian-Plattform; **4.9/5.0**: Enderauge fliegt direkt zum Portalraum der nächsten Festung (jede Festung hat ein vollständiges Portal, geprüft) |
 
-## Was noch fehlt (Bestandsaufnahme 5.28)
+## Was noch fehlt (Bestandsaufnahme 5.92)
 
 Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch kein eigenes Vanilla-Verhalten haben.
 
 | Bereich | Offen |
 |---|---|
 | Kern | – |
-| Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
+| Blöcke ohne Funktion | Tafel und Kamera (Education Edition), veraltete Einträge; der Puzzleblock speichert seine Werte, setzt aber nichts zusammen. Liste: `AUDIT-ITEMS-BLOCKS.md` |
 | Fortschritt | Xbox-Erfolge kann ein Server nicht vergeben; Rezeptbuch und Erfolge der Java-Spieler zeigt die Bridge nicht als Fenster |
-| Befehle | `/changesetting`, `/permission`, `/packstack`; bei `/place structure` die Schalter ignoreStartHeight, keepJigsaws und Wasser; `/event` kennt die Ereignisse mit sichtbarer Wirkung, nicht jedes aus den Dateien des Spiels |
+| Befehle | bei `/place structure` die Schalter ignoreStartHeight, keepJigsaws und Wasser; `/event` kennt die Ereignisse mit sichtbarer Wirkung, nicht jedes aus den Dateien des Spiels |
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleiben die Räume im Ozeanmonument und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
@@ -55,6 +55,17 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 
 | System | Stand |
 |---|---|
+| Pappelwald | 🟡 offline geprüft – neues Biom mit breiten Pappeln in Rot, Orange und Gelb, umgestürzten Stämmen, Regalpilzen, roten Sträuchern, Laub und Lagern. Klimawerte und Baumdichte sind aus Beschreibungen abgeleitet. Setzlinge wachsen jetzt genauso breit |
+| Schwefelhöhlen | 🟡 offline geprüft – Schwefel und Zinnober, Spitzen, Becken mit potentem Schwefel, Schwefelquellen mit Geysir an der Oberfläche, Schwefelwürfel und Höhlenspinnen |
+| Eishöhlen | 🟡 offline geprüft – Packeis und Kalzit, Eiszapfen, Eiskristalle, Schnee, Spalten mit Wasser, Frostbites und Eiswanderer |
+| Schwefelwürfel | 🟡 offline geprüft – friedlich, schluckt Blöcke und wird zum Ball: zehn Arten mit eigenem Sprung und Tempo, TNT zündet, Magma verbrennt, Blaueis friert Wasser. Teilt sich, wächst, passt in den Eimer |
+| Neue Blöcke mit Verhalten | 🟡 offline geprüft – Tropfstein, Schwefelspitze, Eiszapfen, Eiskristall, Regalpilz, roter Strauch, Moosteppiche, Sculk-Ader, Erlauben-, Verweigern-, Grenz- und Puzzleblock, siehe `AUDIT-ITEMS-BLOCKS.md` |
+| Befehlsblöcke | `~ ~ ~` und `@p` gingen vom Weltspawn aus statt vom Block – behoben. Lore mit Befehlsblock ist neu |
+| Weitere Befehle | 🟡 offline geprüft – `/locate biome`, `/changesetting`, `/permission` (`/ops`), `/packstack` |
+| Leuchtkraft | Viele Zusatzblöcke leuchteten mit voller Stärke – behoben |
+| Geysire | Blieben nach einem Neustart stehen – behoben |
+| Verweiltrank | Wurde als Wurftrank angezeigt und verlor beim Speichern im Flug seine Wolke – behoben |
+| Pilzblöcke | Gaben zu oft Pilze – behoben |
 | Bauwerke | Netherfestung, Festung, Mine, Ozeanmonument, Wüsten- und Dschungeltempel und Hexenhütte nach Raumgrößen, Häufigkeiten und Aufbau des Spiels neu gebaut. Neu: Bogenbrücken und Burgen, Lager und Gefängnis, Truhenloren, Pfeilfallen und Hebelrätsel, verschütteter Keller, schwarze Katze. Offline geprüft, nicht im Client. Schon erzeugte Gebiete bleiben, wie sie sind |
 | Waldanwesen | Neu geplant: Halle mit zwei Flügeln, verzweigte Flure, Räume mit 1, 2 oder 4 Feldern, Geheimräume ohne Tür, Treppenhaus in ein kleineres drittes Stockwerk, vier Richtungen, gespiegelte Räume. 109 Häuser abgelaufen: jeder Raum mit Tür erreichbar, nur `1x2_a6` ist in Mojangs Vorlage hinter der Tür zugebrettert |
 | Stolperdraht | War ohne Funktion. Jetzt: bis 40 Fäden zwischen zwei Haken, Signal 15 bei Berührung, Zerreißen gibt einen kurzen Impuls, Schere entschärft. Offline geprüft (280 Prüfungen) |

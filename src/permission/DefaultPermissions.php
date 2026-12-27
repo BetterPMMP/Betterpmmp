@@ -109,6 +109,9 @@ abstract class DefaultPermissions{
 		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS, "Allows the user to see their own achievements"), [$everyoneRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS_OTHER, "Allows the user to see, give and take the achievements of others"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_PLACE, "Allows the user to place structures and features"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_CHANGESETTING, "Allows the user to change settings of the running server"), [$consoleRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_PERMISSION, "Allows the user to list, reload and set operators"), [$consoleRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_PACKSTACK, "Allows the user to list the packs of the server"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_MUSIC, "Allows the user to control the music"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_DIALOGUE, "Allows the user to open and change NPC dialogues"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_MOBEVENT, "Allows the user to switch mob events on and off"), [$operatorRoot]);

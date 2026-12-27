@@ -75,6 +75,7 @@ final class OverworldPopulator{
 	private array $soil;
 	private StructureManager $structures;
 	private UndergroundFeatures $features;
+	private CaveFeatures $caves;
 
 	public function __construct(
 		private int $seed,
@@ -106,6 +107,7 @@ final class OverworldPopulator{
 			}
 		);
 		$this->features = new UndergroundFeatures();
+		$this->caves = new CaveFeatures();
 		$templates = VanillaTemplates::available(); //Mojang's own buildings, otherwise our simpler ones
 		$isDeepDark = fn(int $x, int $z) : bool => $climate->sample($x, $z)[3] < -0.45;
 		if($templates){
@@ -155,6 +157,7 @@ final class OverworldPopulator{
 		$this->placeOres($w, $baseX, $baseZ, $random);
 		$starts = $this->structures->populate($w, $chunkX, $chunkZ);
 		$this->decorateCaves($w, $baseX, $baseZ, $random);
+		$this->caves->populate($w, $baseX, $baseZ, new Random($this->seed ^ ($chunkX * 0x2F0B4C47) ^ ($chunkZ * 0x6C9E3D15)), $starts);
 		$surfaceY = $w->highest($baseX + 8, $baseZ + 8) ?? 64;
 		$this->features->populateSurface($w, $baseX, $baseZ, $w->getBiome($baseX + 8, $surfaceY, $baseZ + 8), $random, $starts);
 
@@ -293,13 +296,12 @@ final class OverworldPopulator{
 
 	private function decorateCaves(BlockWriter $w, int $baseX, int $baseZ, Random $r) : void{
 		$hasCaveBiome = false;
-		for($y = -60; $y < 120 && !$hasCaveBiome; $y += 16){
+		$newCave = false;
+		for($y = -60; $y < 120; $y += 16){
 			foreach([[2, 2], [2, 13], [13, 2], [13, 13], [8, 8]] as [$x, $z]){
 				$b = $w->getBiome($baseX + $x, $y, $baseZ + $z);
-				if($b === B::LUSH_CAVES || $b === B::DEEP_DARK || $b === B::DRIPSTONE_CAVES){
-					$hasCaveBiome = true;
-					break;
-				}
+				$newCave = $newCave || $b === B::SULFUR_CAVES || $b === B::ICE_CAVES;
+				$hasCaveBiome = $hasCaveBiome || $newCave || $b === B::LUSH_CAVES || $b === B::DEEP_DARK || $b === B::DRIPSTONE_CAVES;
 			}
 		}
 		$glowLichen = VanillaBlocks::GLOW_LICHEN();
@@ -330,12 +332,14 @@ final class OverworldPopulator{
 				$prev = $w->get($wx, -58, $wz);
 				for($y = -57; $y < $top; ++$y){
 					$id = $w->get($wx, $y, $wz);
-					$solidPrev = $prev === $this->stone || $prev === $this->deepslate;
-					$solidNow = $id === $this->stone || $id === $this->deepslate;
+					$solidPrev = $prev === $this->stone || $prev === $this->deepslate || ($newCave && $this->caves->isRock($prev));
+					$solidNow = $id === $this->stone || $id === $this->deepslate || ($newCave && $this->caves->isRock($id));
 					if($id === $this->air && $solidPrev){
 						//floor at y-1
 						$biome = $hasCaveBiome ? $w->getBiome($wx, $y, $wz) : -1;
-						if($biome === B::LUSH_CAVES){
+						if($biome === B::SULFUR_CAVES || $biome === B::ICE_CAVES){
+							$this->caves->floor($w, $wx, $y, $wz, $biome);
+						}elseif($biome === B::LUSH_CAVES){
 							$roll = $this->posRand($wx, $y, $wz, 1) % 100;
 							if($roll < 70){
 								$w->set($wx, $y - 1, $wz, $roll < 8 ? $clay : $moss);
@@ -373,7 +377,9 @@ final class OverworldPopulator{
 					}elseif($solidNow && $prev === $this->air){
 						//ceiling at y, air at y-1
 						$biome = $hasCaveBiome ? $w->getBiome($wx, $y - 1, $wz) : -1;
-						if($biome === B::LUSH_CAVES && $this->posRand($wx, $y, $wz, 4) % 5 === 0){
+						if($biome === B::SULFUR_CAVES || $biome === B::ICE_CAVES){
+							$this->caves->ceiling($w, $wx, $y - 1, $wz, $biome);
+						}elseif($biome === B::LUSH_CAVES && $this->posRand($wx, $y, $wz, 4) % 5 === 0){
 							$len = 1 + $this->posRand($wx, $y, $wz, 5) % 6;
 							for($d = 1; $d <= $len && $w->get($wx, $y - $d, $wz) === $this->air; ++$d){
 								$w->setBlock($wx, $y - $d, $wz, (clone $vines)->setHead($d === $len)->setBerries($this->posRand($wx, $y - $d, $wz, 6) % 4 === 0));
@@ -502,6 +508,7 @@ final class OverworldPopulator{
 			B::FLOWER_FOREST => [6, [["oak", 72], ["birch", 20], ["fancy_oak", 8]], 4, $allFlowers, 40],
 			B::BIRCH_FOREST => [10, [["birch", 79], ["fallen_birch", 1]], 6, $basicFlowers, 3],
 			B::BIRCH_FOREST_MUTATED => [10, [["tall_birch", 40], ["birch", 39], ["fallen_birch", 1]], 6, $basicFlowers, 3],
+			B::DAPPLED_FOREST => [5, [["poplar", 86], ["fallen_poplar", 10], ["spruce", 4]], 0, [], 0],
 			B::PALE_GARDEN => [16, [["pale_oak", 1]], 2, array_filter([\pocketmine\block\ExtraVanillaBlocks::get("minecraft:closed_eyeblossom")]), 2],
 			B::ROOFED_FOREST => [16, [["dark_oak", 618], ["huge_red_mushroom", 49], ["huge_brown_mushroom", 25], ["birch", 62], ["fancy_oak", 24], ["fallen_oak", 3], ["oak", 219]], 4, $basicFlowers, 2],
 			B::TAIGA => [10, [["spruce", 66], ["pine", 33], ["fallen_spruce", 1]], 8, $basicFlowers, 1],
@@ -595,6 +602,11 @@ final class OverworldPopulator{
 			$this->desertWell($w, $baseX + 8, $baseZ + 8);
 		}
 
+		//the wide crowns of the poplars cover the ground, so it gets its plants first
+		if($centerBiome === B::DAPPLED_FOREST){
+			$this->poplarGround($w, $baseX, $baseZ, $r, $inVillage);
+		}
+
 		//trees (vanilla adds an occasional extra tree to most biomes)
 		$count = $trees + ($r->nextBoundedInt($this->rareTrees($centerBiome)) === 0 ? 1 : 0);
 		$spots = [];
@@ -648,6 +660,30 @@ final class OverworldPopulator{
 		}
 
 		$this->biomeSpecials($w, $baseX, $baseZ, $centerBiome, $r, $inVillage);
+	}
+
+	/** Leaf litter, red shrubs, some grass and brown mushrooms. */
+	private function poplarGround(BlockWriter $w, int $baseX, int $baseZ, Random $r, \Closure $inVillage) : void{
+		$litter = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:leaf_litter");
+		$shrub = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:red_shrub");
+		for($i = 0; $i < 64; ++$i){
+			$x = $baseX + $r->nextBoundedInt(16);
+			$z = $baseZ + $r->nextBoundedInt(16);
+			$y = $w->highest($x, $z);
+			if($y === null || $inVillage($x, $z) || $w->getBiome($x, $y, $z) !== B::DAPPLED_FOREST){
+				continue;
+			}
+			$roll = $r->nextBoundedInt(64);
+			if($roll < 34 && $litter !== null){
+				$this->plant($w, $x, $z, $litter->withProperties(["growth" => $r->nextBoundedInt(4), "minecraft:cardinal_direction" => ["north", "east", "south", "west"][$r->nextBoundedInt(4)]]));
+			}elseif($roll < 50 && $shrub !== null){
+				$this->plant($w, $x, $z, $shrub);
+			}elseif($roll < 61){
+				$this->plant($w, $x, $z, VanillaBlocks::TALL_GRASS());
+			}else{
+				$this->plant($w, $x, $z, VanillaBlocks::BROWN_MUSHROOM());
+			}
+		}
 	}
 
 	private function biomeSpecials(BlockWriter $w, int $baseX, int $baseZ, int $biome, Random $r, \Closure $inVillage) : void{
