@@ -105,6 +105,9 @@ abstract class DefaultPermissions{
 		self::registerPermission(new Permission(Names::COMMAND_INPUTPERMISSION, "Allows the user to lock the controls of players"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_REPLACEITEM, "Allows the user to replace items in inventories"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_LOOT, "Allows the user to create loot"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_RECIPE, "Allows the user to unlock recipes for players"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS, "Allows the user to see their own achievements"), [$everyoneRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_ACHIEVEMENTS_OTHER, "Allows the user to see, give and take the achievements of others"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_SWAPHANDS, "Allows the user to swap the items in both hands"), [$everyoneRoot]);
 
 		self::registerNoArgsDesc(Names::COMMAND_DUMPMEMORY, [$consoleRoot]);

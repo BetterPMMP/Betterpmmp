@@ -84,6 +84,10 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
 - [ ] 5.91: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
+- [ ] 5.92: Neuer Spieler: Rezeptbuch zeigt wenig, nach dem ersten Holz kommen Rezepte dazu
+- [ ] 5.92: Werkbank bauen – Einblendung oben und Chat-Nachricht; `/achievements` zeigt die Liste
+- [ ] 5.92: `/gamerule recipesunlock false` zeigt wieder alle Rezepte
+- [ ] 5.92: Mit 1.26.50 oder 1.26.60 joinen – kein Ruckler für die anderen (ab dem zweiten Spieler)
 - [ ] 5.92: Kupfergolem bauen (Kupferblock, geschnitzter Kürbis) – er öffnet die Kupfertruhe sichtbar und sortiert in andere Truhen
 - [ ] 5.92: Honigwabe, Axt und Schere am Kupfergolem; Rechtsklick auf die Statue wechselt die Pose
 - [ ] 5.92: `/inputpermission set @s jump disabled` sperrt das Springen, `enabled` gibt es wieder frei

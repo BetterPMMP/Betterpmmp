@@ -82,6 +82,9 @@ final class DefaultPermissionNames{
 	public const COMMAND_INPUTPERMISSION = "pocketmine.command.inputpermission";
 	public const COMMAND_REPLACEITEM = "pocketmine.command.replaceitem";
 	public const COMMAND_LOOT = "pocketmine.command.loot";
+	public const COMMAND_RECIPE = "pocketmine.command.recipe";
+	public const COMMAND_ACHIEVEMENTS = "pocketmine.command.achievements";
+	public const COMMAND_ACHIEVEMENTS_OTHER = "pocketmine.command.achievements.other";
 	public const COMMAND_PLAYSOUND = "pocketmine.command.playsound";
 	public const COMMAND_PLUGINS = "pocketmine.command.plugins";
 	public const COMMAND_SAVE_DISABLE = "pocketmine.command.save.disable";

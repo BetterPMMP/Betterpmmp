@@ -15,10 +15,12 @@ use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\Packet;
 use pocketmine\network\mcpe\protocol\PacketPool;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use function array_key_first;
 use function file_get_contents;
+use function hash;
 use function in_array;
 use function intdiv;
 use function is_int;
@@ -58,6 +60,19 @@ final class ProtocolTranslator{
 		return self::SUPPORTED[$protocol][1] ?? null;
 	}
 
+	/** Big packets that are the same for all players; the last translation of each is kept. */
+	private const CACHED_PACKETS = [
+		ProtocolInfo::CRAFTING_DATA_PACKET,
+		ProtocolInfo::CREATIVE_CONTENT_PACKET,
+		ProtocolInfo::ITEM_REGISTRY_PACKET,
+		ProtocolInfo::BIOME_DEFINITION_LIST_PACKET,
+		ProtocolInfo::AVAILABLE_ACTOR_IDENTIFIERS_PACKET,
+	];
+	private const CACHE_MIN_SIZE = 4096;
+
+	/** @var array<string, array{string, ?string}> protocol:packet id => [hash of the original, translation] */
+	private static array $cache = [];
+
 	private string $oldNs;
 
 	public function __construct(private int $protocol){
@@ -74,6 +89,19 @@ final class ProtocolTranslator{
 		if($packet === null){
 			return null;
 		}
+		if(strlen($buffer) < self::CACHE_MIN_SIZE || !in_array($packet->pid(), self::CACHED_PACKETS, true)){
+			return $this->translateToClient($packet, $buffer);
+		}
+		//every joining player gets the same data, and translating the recipes alone takes most of a second
+		$key = $this->protocol . ":" . $packet->pid();
+		$hash = hash("xxh128", $buffer);
+		if((self::$cache[$key][0] ?? null) !== $hash){
+			self::$cache[$key] = [$hash, $this->translateToClient($packet, $buffer)];
+		}
+		return self::$cache[$key][1];
+	}
+
+	private function translateToClient(Packet $packet, string $buffer) : ?string{
 		$packet->decode(new ByteBufferReader($buffer));
 		$old = $this->convert($packet, self::NEW_NS, $this->oldNs);
 		if(!is_object($old)){

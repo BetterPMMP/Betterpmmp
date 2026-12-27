@@ -130,6 +130,9 @@ final class GameRules{
 		$packet = GameRulesChangedPacket::create([$key => self::networkRule($key, $value)]);
 		foreach($world->getPlayers() as $player){
 			$player->getNetworkSession()->sendDataPacket($packet);
+			if($key === "recipesunlock"){
+				$player->getRecipeBook()->resend();
+			}
 		}
 	}
 

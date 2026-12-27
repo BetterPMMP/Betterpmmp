@@ -33,6 +33,7 @@ use pocketmine\utils\Utils;
 use function array_fill_keys;
 use function array_keys;
 use function array_pop;
+use function array_search;
 use function count;
 use function intdiv;
 use function min;
@@ -286,6 +287,19 @@ class CraftingTransaction extends InventoryTransaction{
 		}else{
 			$this->repetitions = $this->validateRecipe($this->recipe, $this->repetitions);
 		}
+
+		//BetterPMMP: game rule doLimitedCrafting - only unlocked recipes can be crafted
+		if($this->source->hasFiniteResources() && \pocketmine\world\GameRules::bool($this->source->getWorld(), "dolimitedcrafting")){
+			$index = array_search($this->recipe, $this->craftingManager->getCraftingRecipeIndex(), true);
+			if($index !== false && !$this->source->getRecipeBook()->hasIndex($index)){
+				throw new TransactionValidationException("This recipe is not unlocked yet");
+			}
+		}
+	}
+
+	public function execute() : void{
+		parent::execute();
+		\pocketmine\achievement\Achievements::onCraft($this->source, $this->outputs); //BetterPMMP
 	}
 
 	protected function callExecuteEvent() : bool{

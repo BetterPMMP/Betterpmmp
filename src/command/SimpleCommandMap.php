@@ -171,6 +171,8 @@ class SimpleCommandMap implements CommandMap{
 			new \pocketmine\command\defaults\InputpermissionCommand(),
 			new \pocketmine\command\defaults\ReplaceitemCommand(),
 			new \pocketmine\command\defaults\LootCommand(),
+			new \pocketmine\command\defaults\RecipeCommand(),
+			new \pocketmine\command\defaults\AchievementsCommand(),
 		]);
 	}
 
@@ -248,7 +250,7 @@ class SimpleCommandMap implements CommandMap{
 	 * @param string[] $args
 	 */
 	private function executeWithSelectors(CommandSender $sender, Command $command, string $label, array $args) : void{
-		static $selectorAware = ["kill", "testfor", "testforblock", "testforblocks", "clearspawnpoint", "playanimation", "inputpermission", "replaceitem", "loot", "tellraw", "playsound", "say", "me", "summon", "gamerule", "setblock", "fill", "clone", "execute", "scoreboard", "tag", "function", "stopsound", "damage", "tp", "effect", "spreadplayers", "ride", "fog", "hud", "camera", "schedule", "tickingarea", "structure"];
+		static $selectorAware = ["kill", "testfor", "testforblock", "testforblocks", "clearspawnpoint", "playanimation", "inputpermission", "replaceitem", "loot", "recipe", "achievements", "tellraw", "playsound", "say", "me", "summon", "gamerule", "setblock", "fill", "clone", "execute", "scoreboard", "tag", "function", "stopsound", "damage", "tp", "effect", "spreadplayers", "ride", "fog", "hud", "camera", "schedule", "tickingarea", "structure"];
 		$index = null;
 		foreach($args as $i => $arg){
 			if(\pocketmine\command\utils\TargetSelector::isSelector($arg) && strtolower($arg) !== "@s"){

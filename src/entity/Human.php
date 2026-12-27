@@ -400,6 +400,9 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 			$this->effectManager->add(new EffectInstance(VanillaEffects::ABSORPTION(), 5 * 20, 1));
 
 			$this->broadcastAnimation(new TotemUseAnimation($this));
+			if($this instanceof \pocketmine\player\Player){
+				\pocketmine\achievement\Achievements::earn($this, "cheating_death"); //BetterPMMP
+			}
 			$this->broadcastSound(new TotemUseSound());
 
 			$hand = $this->inventory->getItemInHand();

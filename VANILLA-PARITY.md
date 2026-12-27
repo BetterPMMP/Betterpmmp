@@ -46,8 +46,8 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 |---|---|
 | Kern | – |
 | Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
-| Fortschritt | Keine Erfolge; das Rezeptbuch ist von Anfang an ganz freigeschaltet |
-| Befehle | `/dialogue`, `/event`, `/mobevent`, `/music`, `/recipe`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/place` |
+| Fortschritt | Xbox-Erfolge kann ein Server nicht vergeben; Rezeptbuch und Erfolge der Java-Spieler zeigt die Bridge nicht als Fenster |
+| Befehle | `/dialogue`, `/event`, `/mobevent`, `/music`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/place` |
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
@@ -59,6 +59,8 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Kupfergolem | 🟡 offline geprüft – trägt bis zu 16 Items aus Kupfertruhen in passende oder leere Truhen, altert in vier Stufen, wird zur Statue, Wachs, Axt, Schere und Blitz wirken, Blume vom Eisengolem. Beim Bauen wird der Kupferblock zur Kupfertruhe |
 | Kupfergolem-Statue | 🟡 offline geprüft – vier Posen, Axt weckt den Golem wieder auf, sein Name bleibt |
 | Befehle | 🟡 offline geprüft – `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`, `/inputpermission`, `/clearspawnpoint` |
+| Rezepte freischalten | 🟡 offline geprüft – 2144 von 3081 Rezepten sind erst gesperrt und werden durch ihre Zutat frei, Truhen durch 10 belegte Plätze, Boote durch Wasser. Spielregeln `recipesUnlock` und `doLimitedCrafting`, Befehl `/recipe` |
+| Erfolge | 🟡 offline geprüft – 55 eigene Erfolge nach dem Vorbild des Spiels, mit Einblendung, Chat-Nachricht und `/achievements`; abschaltbar in `betterpmmp.yml` |
 | Böse Prüfungen | 🟡 offline geprüft – alle 8 Sekunden fallen Trank, Pfeil, Feuerkugel oder Windkugel von oben |
 | Ruckler mit vielen Spielern | Der Server suchte alle halbe Sekunde für jeden Spieler alle Bauwerke der Umgebung neu – behoben, das Ergebnis wird gemerkt. Simulation mit 20 Spielern: längster Tick von rund 385 auf rund 35 ms. Prüfungsspawner und Sculk-Kreischer werden sparsamer gesucht. Auf einem echten Server noch nicht gemessen |
 | Haken in neuen Gebieten | Dörfer, Prüfungskammern und Ruinenportale werden fast doppelt so schnell berechnet, mit genau demselben Ergebnis (445 Bauwerke verglichen). Pro Tick gibt es dafür ein Zeitlimit. Simulation: längster Haken beim Betreten von rund 105 auf rund 50 ms; eine große Ozeanruine kann beim ersten Mal noch länger brauchen |

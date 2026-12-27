@@ -217,6 +217,10 @@ or be deleted.
 **5.92**
 - Copper golem: sorts copper chests into your other chests, oxidises and turns into a statue with four poses
 - Copper oxidises in the world; wax, axes and lightning work on every copper block, door and chest
+- Recipes unlock when you find their ingredients, like in vanilla. `/gamerule recipesunlock false` shows all again,
+  `/gamerule dolimitedcrafting true` allows only unlocked recipes, `/recipe` gives and takes them
+- 55 achievements with a pop-up and `/achievements`; BetterPMMP's own, not Xbox achievements
+- Players on 1.26.50 and 1.26.60 no longer freeze the server for most of a second when they join
 - Pistons move blocks smoothly, slime and honey stick, chests and furnaces move with their contents
 - Custom items, blocks and mobs rewritten: models, recipes, armour, flying, swimming and ranged mobs, boss bars,
   taming, breeding, riding, spawn eggs, and a plugin API for all of it
@@ -269,7 +273,7 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 - Worlds are not identical to the official server with the same seed
 - Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts are
   rebuilt by hand, not from Mojang's plans
-- There are no achievements, and recipes are all unlocked from the start
+- Achievements are kept on the server; the game does not let servers give Xbox achievements
 - How Java players see custom blocks, items and mobs has not been tested much
 
 [`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists every block and item that is registered but has no

@@ -1488,6 +1488,7 @@ class NetworkSession{
 			$this->syncWorldSpawnPoint($world->getSpawnLocation());
 			$world->getWeather()->sendTo($this->player);
 			\pocketmine\world\GameRules::sendTo($this->player); //BetterPMMP: each world has its own game rules
+			$this->player->getRecipeBook()->resend();
 			\pocketmine\scoreboard\Scoreboard::get()->sendTo($this->player); //BetterPMMP: sidebar, list, below name
 		}
 	}

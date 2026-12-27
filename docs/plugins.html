@@ -176,6 +176,22 @@ $structure-&gt;place($world, new Vector3(100, 64, 100), 1, &quot;none&quot;, tru
 $data = McStructure::capture($world, new Vector3(0, 60, 0), new Vector3(15, 80, 15), true, true)
 	-&gt;write(new Vector3(0, 60, 0));
 file_put_contents($this-&gt;getDataFolder() . &quot;area.mcstructure&quot;, $data);</code></pre>
+<h3>Achievements and recipes</h3>
+<p>Add your own achievements; <code>award()</code> gives one at once, <code>add()</code> counts towards the goal. <code>PlayerAchievementAwardedEvent</code> can be cancelled. Plugin recipes are unlocked from the start unless you set an ingredient.</p>
+<pre><code>use pocketmine\achievement\{Achievement, Achievements};
+
+// onEnable
+Achievements::register(new Achievement("myplugin:builder", "Builder", "Place 1000 blocks.", 1000));
+
+// in BlockPlaceEvent
+$player-&gt;getAchievements()-&gt;add("myplugin:builder");
+
+// a recipe that unlocks with a diamond
+$recipe = new ShapelessRecipe($ingredients, [$result], ShapelessRecipeType::CRAFTING);
+$manager = $this-&gt;getServer()-&gt;getCraftingManager();
+$manager-&gt;registerShapelessRecipe($recipe);
+$manager-&gt;getUnlocks()-&gt;setIngredients($recipe, [new ExactRecipeIngredient(VanillaItems::DIAMOND())]);
+$player-&gt;getRecipeBook()-&gt;has("minecraft:chest");</code></pre>
 <h2>Old plugins (API 3 and 4)</h2>
 <p>BetterPMMP also loads plugins whose <code>plugin.yml</code> asks for <code>api: 3.0.0</code> or <code>4.0.0</code>. They run in a compatibility mode, you see it in the log:</p>
 <pre><code>[Server thread/NOTICE]: Loading OldPlugin v1.0.0 (API 3.0.0) in compatibility mode</code></pre>
@@ -338,6 +354,22 @@ $structure-&gt;place($world, new Vector3(100, 64, 100), 1, &quot;none&quot;, tru
 $data = McStructure::capture($world, new Vector3(0, 60, 0), new Vector3(15, 80, 15), true, true)
 	-&gt;write(new Vector3(0, 60, 0));
 file_put_contents($this-&gt;getDataFolder() . &quot;area.mcstructure&quot;, $data);</code></pre>
+<h3>Erfolge und Rezepte</h3>
+<p>Melde eigene Erfolge an; <code>award()</code> gibt einen sofort, <code>add()</code> zählt auf das Ziel hin. <code>PlayerAchievementAwardedEvent</code> lässt sich abbrechen. Rezepte von Plugins sind sofort frei, außer du setzt eine Zutat.</p>
+<pre><code>use pocketmine\achievement\{Achievement, Achievements};
+
+// onEnable
+Achievements::register(new Achievement("myplugin:builder", "Builder", "Place 1000 blocks.", 1000));
+
+// im BlockPlaceEvent
+$player-&gt;getAchievements()-&gt;add("myplugin:builder");
+
+// ein Rezept, das mit einem Diamanten frei wird
+$recipe = new ShapelessRecipe($ingredients, [$result], ShapelessRecipeType::CRAFTING);
+$manager = $this-&gt;getServer()-&gt;getCraftingManager();
+$manager-&gt;registerShapelessRecipe($recipe);
+$manager-&gt;getUnlocks()-&gt;setIngredients($recipe, [new ExactRecipeIngredient(VanillaItems::DIAMOND())]);
+$player-&gt;getRecipeBook()-&gt;has("minecraft:chest");</code></pre>
 <h2>Alte Plugins (API 3 und 4)</h2>
 <p>BetterPMMP lädt auch Plugins, deren <code>plugin.yml</code> <code>api: 3.0.0</code> oder <code>4.0.0</code> verlangt. Sie laufen in einem Kompatibilitätsmodus, das siehst du im Log:</p>
 <pre><code>[Server thread/NOTICE]: Loading OldPlugin v1.0.0 (API 3.0.0) in compatibility mode</code></pre>

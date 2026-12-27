@@ -83,11 +83,14 @@ trait AnimalBreedingTrait{
 		}
 
 		$this->consumeOneBreedingItem($player, $held);
+		$this->fedBy = \WeakReference::create($player);
 		$this->setLoveTicks(self::LOVE_DURATION_TICKS);
 		$this->showLoveParticle();
 		return true;
 	}
 
+	/** @phpstan-var \WeakReference<Player>|null */
+	private ?\WeakReference $fedBy = null;
 	private int $animalGoalScan = 0;
 	private ?\pocketmine\entity\Entity $animalGoalTarget = null;
 
@@ -214,6 +217,10 @@ trait AnimalBreedingTrait{
 	private function breedWith(BreedableAnimal $partner) : void{
 		$position = $this->getPosition();
 		$other = $partner->getPosition();
+		$player = $this->fedBy?->get();
+		if($player !== null && $player->isOnline()){
+			\pocketmine\achievement\Achievements::earn($player, "repopulation"); //BetterPMMP
+		}
 		if($this->layEggs($partner)){
 			$this->setLoveTicks(0);
 			$partner->setLoveTicks(0);

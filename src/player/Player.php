@@ -402,6 +402,20 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			}
 		));
 
+		//BetterPMMP: new items unlock recipes and earn achievements
+		$this->getRecipeBook()->load($nbt);
+		$this->getAchievements()->load($nbt);
+		$this->inventory->getListeners()->add(new CallbackInventoryListener(
+			function(Inventory $unused, int $slot, Item $unused2) : void{
+				$this->onItemObtained($this->inventory->getItem($slot));
+			},
+			function(Inventory $unused, array $unused2) : void{
+				foreach($this->inventory->getContents() as $item){
+					$this->onItemObtained($item);
+				}
+			}
+		));
+
 		$this->firstPlayed = $nbt->getLong(self::TAG_FIRST_PLAYED, $now = (int) (microtime(true) * 1000));
 		$this->lastPlayed = $nbt->getLong(self::TAG_LAST_PLAYED, $now);
 
@@ -422,6 +436,26 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 		if(($world = $this->server->getWorldManager()->getWorldByName($nbt->getString(self::TAG_DEATH_WORLD, ""))) instanceof World){
 			$this->deathPosition = new Position($nbt->getInt(self::TAG_DEATH_X), $nbt->getInt(self::TAG_DEATH_Y), $nbt->getInt(self::TAG_DEATH_Z), $world);
+		}
+	}
+
+	private ?RecipeBook $recipeBook = null;
+	private ?\pocketmine\achievement\PlayerAchievements $achievements = null;
+
+	/** BetterPMMP: the recipes this player has unlocked */
+	public function getRecipeBook() : RecipeBook{
+		return $this->recipeBook ??= new RecipeBook($this);
+	}
+
+	/** BetterPMMP: what this player has achieved */
+	public function getAchievements() : \pocketmine\achievement\PlayerAchievements{
+		return $this->achievements ??= new \pocketmine\achievement\PlayerAchievements($this);
+	}
+
+	private function onItemObtained(Item $item) : void{
+		if($this->spawned){ //what a player already had when joining is no news
+			$this->getRecipeBook()->onItem($item);
+			\pocketmine\achievement\Achievements::onItem($this, $item);
 		}
 	}
 
@@ -1193,6 +1227,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 		$this->sleeping = $pos;
 		$this->networkPropertiesDirty = true;
+		\pocketmine\achievement\Achievements::earn($this, "sweet_dreams"); //BetterPMMP
 
 		$this->setSpawn($pos);
 
@@ -1614,6 +1649,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 			Timings::$entityBaseTick->startTiming();
 			$this->entityBaseTick($tickDiff);
+			if($currentTick % 20 === $this->id % 20){
+				$this->getRecipeBook()->tick();
+				\pocketmine\achievement\Achievements::tick($this);
+			}
 			Timings::$entityBaseTick->stopTiming();
 			$this->tickElytra($tickDiff);
 			$this->tickShield($tickDiff);
@@ -1879,9 +1918,11 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			}
 			$ev->call();
 
+			$hunger = $this->hungerManager->getFood();
 			if($ev->isCancelled() || !$this->consumeObject($slot)){
 				return false;
 			}
+			\pocketmine\achievement\Achievements::onConsume($this, $oldItem, $hunger); //BetterPMMP
 
 			$this->setUsingItem(false);
 			$this->resetItemCooldown($oldItem);
@@ -2764,6 +2805,8 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$nbt = $this->saveNBT();
 
 		$nbt->setString(self::TAG_LAST_KNOWN_XUID, $this->xuid);
+		$this->getRecipeBook()->save($nbt);
+		$this->getAchievements()->save($nbt);
 
 		if($this->location->isValid()){
 			$nbt->setString(self::TAG_LEVEL, $this->getWorld()->getFolderName());

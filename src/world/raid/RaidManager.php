@@ -269,6 +269,7 @@ final class RaidManager{
 		if($won){
 			foreach($players as $player){
 				$player->getEffects()->add(new EffectInstance(ExtraEffects::get("village_hero"), 48000, $raid->omenLevel));
+				\pocketmine\achievement\Achievements::earn($player, "hero_of_the_village");
 			}
 		}
 	}

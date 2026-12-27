@@ -615,6 +615,9 @@ abstract class Living extends Entity{
 		if($source->isCancelled()){
 			return;
 		}
+		if($source instanceof EntityDamageByEntityEvent){
+			\pocketmine\achievement\Achievements::onDamage($source); //BetterPMMP
+		}
 
 		if($this->attackTime <= 0){
 			//this logic only applies if the entity was cold attacked
@@ -702,6 +705,7 @@ abstract class Living extends Entity{
 
 	protected function onDeath() : void{
 		$this->applyDeathEffects();
+		\pocketmine\achievement\Achievements::onKill($this); //BetterPMMP
 		//BetterPMMP: game rule doMobLoot
 		$loot = $this instanceof Human || \pocketmine\world\GameRules::bool($this->getWorld(), "domobloot");
 		$ev = new EntityDeathEvent($this, $loot ? $this->applyLooting($this->getDrops()) : [], $loot ? $this->getXpDropAmount() : 0);

@@ -5239,6 +5239,8 @@ class ZombiePigmanMob extends GenericHostileMob{
 class ZombieVillagerMob extends GenericHostileMob{
 	/** BetterPMMP: vanilla cure - a zombie villager with Weakness that is fed a golden apple shakes for 3-5 minutes and turns into a villager */
 	private int $cureTicks = 0;
+	/** @phpstan-var \WeakReference<Player>|null */
+	private ?\WeakReference $curedBy = null;
 	protected function burnsInDaylight() : bool{ return true; }
 	protected function initEntity(CompoundTag $nbt) : void{ parent::initEntity($nbt); $this->cureTicks = $nbt->getInt("BetterPMMPCureTicks", 0); if($this->cureTicks > 0){ $this->setPersistent(); } }
 	public function saveNBT() : CompoundTag{ return parent::saveNBT()->setInt("BetterPMMPCureTicks", $this->cureTicks); }
@@ -5251,6 +5253,7 @@ class ZombieVillagerMob extends GenericHostileMob{
 		if($this->cureTicks > 0 || $held->getTypeId() !== VanillaItems::GOLDEN_APPLE()->getTypeId() || !$this->getEffects()->has(\pocketmine\entity\effect\VanillaEffects::WEAKNESS())){ return parent::onInteract($player, $clickPos); }
 		if($player->hasFiniteResources()){ $held->pop(); $player->getInventory()->setItemInHand($held); }
 		$this->cureTicks = mt_rand(3600, 6000);
+		$this->curedBy = \WeakReference::create($player);
 		$this->setPersistent();
 		$this->getEffects()->add(new \pocketmine\entity\effect\EffectInstance(\pocketmine\entity\effect\VanillaEffects::STRENGTH(), $this->cureTicks, 0));
 		$this->networkPropertiesDirty = true;
@@ -5262,6 +5265,10 @@ class ZombieVillagerMob extends GenericHostileMob{
 		if($this->cureTicks > 0 && $this->isAlive() && ($this->cureTicks -= $tickDiff) <= 0){
 			$villager = new Villager(Location::fromObject($this->getPosition(), $this->getWorld(), $this->getLocation()->getYaw(), 0));
 			$villager->spawnToAll();
+			$doctor = $this->curedBy?->get();
+			if($doctor !== null && $doctor->isOnline()){
+				\pocketmine\achievement\Achievements::earn($doctor, "zombie_doctor");
+			}
 			$villager->getEffects()->add(new \pocketmine\entity\effect\EffectInstance(\pocketmine\entity\effect\VanillaEffects::NAUSEA(), 200, 0));
 			$this->getWorld()->addSound($this->getPosition(), new \pocketmine\world\sound\VanillaSound(\pocketmine\network\mcpe\protocol\types\LevelSoundEvent::UNFECT));
 			$this->flagForDespawn();

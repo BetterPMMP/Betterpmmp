@@ -89,7 +89,14 @@ final class CraftingDataCache{
 		$shapelessRecipes = [];
 		$shapedRecipes = [];
 
+		$unlocks = $manager->getUnlocks();
+		$names = $unlocks->getNames();
 		foreach($manager->getCraftingRecipeIndex() as $index => $recipe){
+			//BetterPMMP: recipes have fixed names and are unlocked by items, see RecipeBook
+			$unlockIngredients = $unlocks->getIngredients($index);
+			$unlocking = $unlockIngredients !== null ?
+				new RecipeUnlockingRequirement(RecipeUnlockingContext::NONE, array_map($converter->coreRecipeIngredientToNet(...), $unlockIngredients)) :
+				new RecipeUnlockingRequirement($unlocks->getContext($index), null);
 			//the client doesn't like recipes with an ID of 0, so we need to offset them
 			$recipeNetId = $index + self::RECIPE_ID_OFFSET;
 			if($recipe instanceof ShapelessRecipe){
@@ -100,13 +107,13 @@ final class CraftingDataCache{
 					ShapelessRecipeType::SMITHING => CraftingRecipeBlockName::SMITHING_TABLE,
 				};
 				$shapelessRecipes[] = new ProtocolShapelessRecipe(
-					Uuid::uuid4()->toString(),
+					$names[$index],
 					array_map($converter->coreRecipeIngredientToNet(...), $recipe->getIngredientList()),
 					array_map($converter->coreItemStackToNet(...), $recipe->getResults()),
 					$nullUUID,
 					$typeTag,
 					50,
-					$noUnlockingRequirement,
+					$unlocking,
 					$recipeNetId
 				);
 			}elseif($recipe instanceof ShapedRecipe){
@@ -120,14 +127,14 @@ final class CraftingDataCache{
 					$inputs[] = $rowInputs;
 				}
 				$shapedRecipes[] = $r = new ProtocolShapedRecipe(
-					Uuid::uuid4()->toString(),
+					$names[$index],
 					$inputs,
 					array_map($converter->coreItemStackToNet(...), $recipe->getResults()),
 					$nullUUID,
 					CraftingRecipeBlockName::CRAFTING_TABLE,
 					50,
 					true,
-					$noUnlockingRequirement,
+					$unlocking,
 					$recipeNetId,
 				);
 			}else{

@@ -57,14 +57,20 @@ plugins:
   legacy-api: true             # load plugins for API 3 and 4
 
 hand-swap:
-  double-sneak: true           # sneak twice to swap hands</code></pre>
+  double-sneak: true           # sneak twice to swap hands
+
+achievements:
+  enabled: true                # false = no achievements
+  vanilla: true                # false = only those of plugins
+  broadcast: true              # false = only the player reads about it</code></pre>
 <h2>Mob spawning</h2>
 <p>By default mobs spawn naturally only in the main world, so lobbies and minigame worlds stay empty. Nether and End worlds always behave like vanilla. Every mob category can be switched off on its own.</p>
 <h2>Game rules</h2>
 <p>Game rules are not in the config file. Set them in game with <code>/gamerule</code>, per world, like on the official server. They are saved in the world's <code>level.dat</code> under the vanilla names, so a world keeps its rules when you move it.</p>
 <pre><code>/gamerule keepInventory true
 /gamerule randomTickSpeed 3
-/gamerule playersSleepingPercentage 50</code></pre>
+/gamerule playersSleepingPercentage 50
+/gamerule recipesUnlock false         # show all recipes from the start</code></pre>
 <h2>Java bridge</h2>
 <p>The <code>java-bridge</code> section is explained on the <a href="java.html">Java players</a> page.</p>
 </div><div data-lang-block="de"><h1>Konfiguration</h1>
@@ -91,14 +97,20 @@ plugins:
   legacy-api: true             # Plugins für API 3 und 4 laden
 
 hand-swap:
-  double-sneak: true           # zweimal schleichen tauscht die Hände</code></pre>
+  double-sneak: true           # zweimal schleichen tauscht die Hände
+
+achievements:
+  enabled: true                # false = keine Erfolge
+  vanilla: true                # false = nur die von Plugins
+  broadcast: true              # false = nur der Spieler selbst liest es</code></pre>
 <h2>Mob-Spawning</h2>
 <p>Standardmäßig spawnen Mobs nur in der Hauptwelt natürlich, Lobbys und Minispiel-Welten bleiben leer. Nether- und End-Welten verhalten sich immer wie Vanilla. Jede Mob-Gruppe lässt sich einzeln abschalten.</p>
 <h2>Spielregeln</h2>
 <p>Spielregeln stehen nicht in der Config. Du setzt sie im Spiel mit <code>/gamerule</code>, pro Welt, wie auf dem offiziellen Server. Sie werden unter den Vanilla-Namen in der <code>level.dat</code> der Welt gespeichert und bleiben erhalten, wenn du die Welt verschiebst.</p>
 <pre><code>/gamerule keepInventory true
 /gamerule randomTickSpeed 3
-/gamerule playersSleepingPercentage 50</code></pre>
+/gamerule playersSleepingPercentage 50
+/gamerule recipesUnlock false         # alle Rezepte von Anfang an zeigen</code></pre>
 <h2>Java-Bridge</h2>
 <p>Den Abschnitt <code>java-bridge</code> erklärt die Seite <a href="java.html">Java-Spieler</a>.</p>
 </div><div class="pager"><a href="install.html"><small><span data-lang-block="en">Previous</span><span data-lang-block="de">Zurück</span></small><span data-lang-block="en">Installation</span><span data-lang-block="de">Installation</span></a><a class="next" href="java.html"><small><span data-lang-block="en">Next</span><span data-lang-block="de">Weiter</span></small><span data-lang-block="en">Java players</span><span data-lang-block="de">Java-Spieler</span></a></div></article></main>
