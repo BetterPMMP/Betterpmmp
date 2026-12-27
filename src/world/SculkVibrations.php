@@ -10,11 +10,15 @@ declare(strict_types=1);
 namespace pocketmine\world;
 
 use pocketmine\block\GenericBedrockBlock;
+use pocketmine\block\Block;
+use pocketmine\block\Carpet;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\block\VanillaSculkSensor;
+use pocketmine\block\Wool;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\world\format\Chunk;
+use function ceil;
 use function floor;
 use function max;
 use function sqrt;
@@ -53,11 +57,41 @@ final class SculkVibrations{
 			$pos = $player->getPosition();
 			$last = self::$lastSteps[$player->getId()] ?? null;
 			self::$lastSteps[$player->getId()] = $pos->asVector3();
-			if($last === null || $player->isSneaking() || $player->isSpectator() || !$player->isOnGround() || $last->distanceSquared($pos) < 0.25){
+			if($last === null || $player->isSneaking() || $player->isSpectator() || !$player->isOnGround() || $last->distanceSquared($pos) < 0.25 || self::walksOnWool($world, $pos)){
 				continue;
 			}
 			self::emit($world, $pos);
 		}
+	}
+
+	/** Wool between the source and the sensor swallows the vibration. */
+	private static function isMuffled(World $world, Vector3 $from, Vector3 $to) : bool{
+		$steps = (int) ceil(sqrt($from->distanceSquared($to)) * 4);
+		for($i = 1; $i < $steps; ++$i){
+			$part = $i / $steps;
+			$x = (int) floor($from->x + ($to->x - $from->x) * $part);
+			$y = (int) floor($from->y + ($to->y - $from->y) * $part);
+			$z = (int) floor($from->z + ($to->z - $from->z) * $part);
+			if($x === $from->getFloorX() && $y === $from->getFloorY() && $z === $from->getFloorZ()){
+				continue; //the block that made the vibration
+			}
+			if($world->isInWorld($x, $y, $z) && $world->isChunkLoaded($x >> Chunk::COORD_BIT_SIZE, $z >> Chunk::COORD_BIT_SIZE) && $world->getBlockAt($x, $y, $z) instanceof Wool){
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Wool and carpets are silent: steps on them, placing and breaking them. */
+	public static function isSilent(Block $block) : bool{
+		return $block instanceof Wool || $block instanceof Carpet;
+	}
+
+	private static function walksOnWool(World $world, Vector3 $feet) : bool{
+		$x = $feet->getFloorX();
+		$z = $feet->getFloorZ();
+		$y = (int) floor($feet->y + 0.01);
+		return self::isSilent($world->getBlockAt($x, $y, $z)) || ($world->isInWorld($x, $y - 1, $z) && self::isSilent($world->getBlockAt($x, $y - 1, $z)));
 	}
 
 	public static function forget(Player $player) : void{
@@ -116,7 +150,7 @@ final class SculkVibrations{
 									continue;
 								}
 								$d = sqrt($pos->add(0.5, 0.5, 0.5)->distanceSquared($at));
-								if($d <= $block->getRange() && ($best === null || $d < $bestDistance)){
+								if($d <= $block->getRange() && ($best === null || $d < $bestDistance) && !self::isMuffled($world, $at, $pos->add(0.5, 0.5, 0.5))){
 									$best = $block;
 									$bestDistance = $d;
 								}

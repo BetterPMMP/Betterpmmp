@@ -105,6 +105,20 @@ class VanillaObserver extends GenericBedrockBlock implements DirectionalRedstone
 		}
 	}
 
+	/** Forgets what was seen at a position the observer was moved away from. */
+	public static function forget(World $world, Vector3 $pos) : void{
+		$key = World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
+		unset(self::$observed[$world->getId()][$key], self::$pending[$world->getId()][$key]);
+	}
+
+	/** An observer that a piston put down sees something new and gives a pulse. */
+	public function onMovedByPiston() : void{
+		$world = $this->position->getWorld();
+		self::$observed[$world->getId()][$this->key()] = $this->observedState();
+		self::$pending[$world->getId()][$this->key()] = true;
+		$world->scheduleDelayedBlockUpdate($this->position, self::PULSE_TICKS);
+	}
+
 	public function onScheduledUpdate() : void{
 		$world = $this->position->getWorld();
 		$worldId = $world->getId();

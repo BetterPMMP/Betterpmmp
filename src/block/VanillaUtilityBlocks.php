@@ -333,7 +333,7 @@ class VanillaCommandBlock extends GenericBedrockBlock{
 		$tile->changed();
 		if($powered || $tile->auto){
 			if($this->getMode() !== 2){
-				$this->position->getWorld()->scheduleDelayedBlockUpdate($this->position, max(1, $tile->tickDelay));
+				RedstonePower::trigger($this->position, $this->position->getWorld(), max(1, $tile->tickDelay));
 			}
 		}
 	}
@@ -342,13 +342,17 @@ class VanillaCommandBlock extends GenericBedrockBlock{
 	public function scheduleIfActive() : void{
 		$tile = $this->tile();
 		if($tile !== null && ($tile->auto || $tile->powered) && $this->getMode() !== 2){
-			$this->position->getWorld()->scheduleDelayedBlockUpdate($this->position, max(1, $tile->tickDelay));
+			RedstonePower::trigger($this->position, $this->position->getWorld(), max(1, $tile->tickDelay));
 		}
 	}
 
 	public function onScheduledUpdate() : void{
 		$tile = $this->tile();
 		if($tile === null || !($tile->auto || $tile->powered)){
+			return;
+		}
+		//a repeating block carries on after its chunk was loaded, the others need a new trigger
+		if(!RedstonePower::takeTrigger($this->position, $this->position->getWorld()) && $this->getMode() !== 1){
 			return;
 		}
 		$this->execute(0);

@@ -100,13 +100,16 @@ class VanillaDispenser extends GenericBedrockBlock{
 		$powered = RedstonePower::isPowered($this);
 		if($powered && !$this->isTriggered()){
 			$this->position->getWorld()->setBlock($this->position, $this->setTriggered(true), false);
-			$this->position->getWorld()->scheduleDelayedBlockUpdate($this->position, self::DELAY);
+			RedstonePower::trigger($this->position, $this->position->getWorld(), self::DELAY);
 		}elseif(!$powered && $this->isTriggered()){
 			$this->position->getWorld()->setBlock($this->position, $this->setTriggered(false), false);
 		}
 	}
 
 	public function onScheduledUpdate() : void{
+		if(!RedstonePower::takeTrigger($this->position, $this->position->getWorld())){
+			return; // placed or loaded, not triggered
+		}
 		$inventory = $this->inventory();
 		if($inventory === null){
 			return;

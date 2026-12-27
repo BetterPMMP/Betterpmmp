@@ -422,30 +422,26 @@ final class NaturalMobSpawner{
 		foreach($players as $player){
 			$cx = $player->getPosition()->getFloorX() >> 4;
 			$cz = $player->getPosition()->getFloorZ() >> 4;
-			for($dx = -3; $dx <= 3; ++$dx){
-				for($dz = -3; $dz <= 3; ++$dz){
-					foreach($manager->startsIn($cx + $dx, $cz + $dz) as $start){
-						if($start->type !== "pillager_outpost"){
-							continue;
-						}
-						$key = $world->getId() . ":" . $start->chunkX . ":" . $start->chunkZ;
-						if(isset($this->guardedOutposts[$key])){
-							continue;
-						}
-						$mx = intdiv($start->minX + $start->maxX, 2);
-						$mz = intdiv($start->minZ + $start->maxZ, 2);
-						if(!$world->isChunkLoaded($mx >> 4, $mz >> 4)){
-							continue;
-						}
-						$this->guardedOutposts[$key] = true;
-						$count = mt_rand(4, 6);
-						for($i = 0, $tries = 0; $i < $count && $tries < 40; ++$tries){
-							$location = $this->surfaceSpawnPoint($world, $mx + mt_rand(-10, 10), $mz + mt_rand(-10, 10));
-							if($location !== null){
-								$this->spawnNaturalMob(PillagerMob::class, $location, $i === 0);
-								++$i;
-							}
-						}
+			foreach($manager->startsAround($cx, $cz, 3) as $start){
+				if($start->type !== "pillager_outpost"){
+					continue;
+				}
+				$key = $world->getId() . ":" . $start->chunkX . ":" . $start->chunkZ;
+				if(isset($this->guardedOutposts[$key])){
+					continue;
+				}
+				$mx = intdiv($start->minX + $start->maxX, 2);
+				$mz = intdiv($start->minZ + $start->maxZ, 2);
+				if(!$world->isChunkLoaded($mx >> 4, $mz >> 4)){
+					continue;
+				}
+				$this->guardedOutposts[$key] = true;
+				$count = mt_rand(4, 6);
+				for($i = 0, $tries = 0; $i < $count && $tries < 40; ++$tries){
+					$location = $this->surfaceSpawnPoint($world, $mx + mt_rand(-10, 10), $mz + mt_rand(-10, 10));
+					if($location !== null){
+						$this->spawnNaturalMob(PillagerMob::class, $location, $i === 0);
+						++$i;
 					}
 				}
 			}
@@ -561,50 +557,46 @@ final class NaturalMobSpawner{
 		foreach($players as $player){
 			$cx = $player->getPosition()->getFloorX() >> 4;
 			$cz = $player->getPosition()->getFloorZ() >> 4;
-			for($dx = -3; $dx <= 3; ++$dx){
-				for($dz = -3; $dz <= 3; ++$dz){
-					foreach($manager->startsIn($cx + $dx, $cz + $dz) as $start){
-						if($start->type !== "village" || $start->templates){ //the game's own villages mark their residents
-							continue;
-						}
-						$key = $world->getId() . ":" . $start->chunkX . ":" . $start->chunkZ;
-						if(isset($this->populatedVillages[$key])){
-							continue;
-						}
-						$mx = intdiv($start->minX + $start->maxX, 2);
-						$mz = intdiv($start->minZ + $start->maxZ, 2);
-						// wait until the village centre and its surroundings are loaded
-						if(!$world->isChunkLoaded($mx >> 4, $mz >> 4) || !$world->isChunkPopulated($mx >> 4, $mz >> 4)){
-							continue;
-						}
-						$this->populatedVillages[$key] = true;
-						$wanted = max(4, min(14, intdiv(count($start->pieces), 2))); // vanilla: about one villager per house
-						$existing = 0;
-						foreach($world->getEntities() as $entity){
-							$p = $entity->getPosition();
-							if($entity instanceof Villager && $p->x >= $start->minX - 8 && $p->x <= $start->maxX + 8 && $p->z >= $start->minZ - 8 && $p->z <= $start->maxZ + 8){
-								++$existing;
-							}
-						}
-						for($attempt = 0, $spawned = $existing; $attempt < 80 && $spawned < $wanted; ++$attempt){
-							$sx = mt_rand($start->minX, $start->maxX);
-							$sz = mt_rand($start->minZ, $start->maxZ);
-							if(!$world->isChunkLoaded($sx >> 4, $sz >> 4) || !$world->isChunkPopulated($sx >> 4, $sz >> 4)){
-								continue;
-							}
-							$location = $this->surfaceSpawnPoint($world, $sx, $sz);
-							if($location === null){
-								continue;
-							}
-							// streets and open ground only, not roofs or fields
-							$floor = $world->getBlockAt($location->getFloorX(), $location->getFloorY() - 1, $location->getFloorZ())->getTypeId();
-							if(!in_array($floor, [BlockTypeIds::GRASS, BlockTypeIds::GRASS_PATH, BlockTypeIds::DIRT, BlockTypeIds::GRAVEL, BlockTypeIds::SAND, BlockTypeIds::RED_SAND, BlockTypeIds::PODZOL, BlockTypeIds::SNOW, BlockTypeIds::COBBLESTONE], true)){
-								continue;
-							}
-							(new Villager($location))->spawnToAll();
-							++$spawned;
-						}
+			foreach($manager->startsAround($cx, $cz, 3) as $start){
+				if($start->type !== "village" || $start->templates){ //the game's own villages mark their residents
+					continue;
+				}
+				$key = $world->getId() . ":" . $start->chunkX . ":" . $start->chunkZ;
+				if(isset($this->populatedVillages[$key])){
+					continue;
+				}
+				$mx = intdiv($start->minX + $start->maxX, 2);
+				$mz = intdiv($start->minZ + $start->maxZ, 2);
+				// wait until the village centre and its surroundings are loaded
+				if(!$world->isChunkLoaded($mx >> 4, $mz >> 4) || !$world->isChunkPopulated($mx >> 4, $mz >> 4)){
+					continue;
+				}
+				$this->populatedVillages[$key] = true;
+				$wanted = max(4, min(14, intdiv(count($start->pieces), 2))); // vanilla: about one villager per house
+				$existing = 0;
+				foreach($world->getEntities() as $entity){
+					$p = $entity->getPosition();
+					if($entity instanceof Villager && $p->x >= $start->minX - 8 && $p->x <= $start->maxX + 8 && $p->z >= $start->minZ - 8 && $p->z <= $start->maxZ + 8){
+						++$existing;
 					}
+				}
+				for($attempt = 0, $spawned = $existing; $attempt < 80 && $spawned < $wanted; ++$attempt){
+					$sx = mt_rand($start->minX, $start->maxX);
+					$sz = mt_rand($start->minZ, $start->maxZ);
+					if(!$world->isChunkLoaded($sx >> 4, $sz >> 4) || !$world->isChunkPopulated($sx >> 4, $sz >> 4)){
+						continue;
+					}
+					$location = $this->surfaceSpawnPoint($world, $sx, $sz);
+					if($location === null){
+						continue;
+					}
+					// streets and open ground only, not roofs or fields
+					$floor = $world->getBlockAt($location->getFloorX(), $location->getFloorY() - 1, $location->getFloorZ())->getTypeId();
+					if(!in_array($floor, [BlockTypeIds::GRASS, BlockTypeIds::GRASS_PATH, BlockTypeIds::DIRT, BlockTypeIds::GRAVEL, BlockTypeIds::SAND, BlockTypeIds::RED_SAND, BlockTypeIds::PODZOL, BlockTypeIds::SNOW, BlockTypeIds::COBBLESTONE], true)){
+						continue;
+					}
+					(new Villager($location))->spawnToAll();
+					++$spawned;
 				}
 			}
 		}

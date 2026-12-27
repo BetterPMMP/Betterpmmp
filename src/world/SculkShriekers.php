@@ -19,9 +19,11 @@ use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 use pocketmine\player\Player;
+use pocketmine\world\format\SubChunk;
 use pocketmine\world\sound\Sound;
 use function count;
 use function max;
+use function min;
 use function mt_rand;
 
 /**
@@ -116,24 +118,47 @@ final class SculkShriekers{
 	private static function findShrieker(World $world, int $px, int $py, int $pz) : ?Vector3{
 		$best = null;
 		$bestDistance = PHP_INT_MAX;
-		for($x = $px - 8; $x <= $px + 8; ++$x){
-			for($z = $pz - 8; $z <= $pz + 8; ++$z){
-				$chunk = $world->getChunk($x >> 4, $z >> 4);
+		$minY = max($world->getMinY(), $py - 4);
+		$maxY = min($world->getMaxY() - 1, $py + 4);
+		for($cx = ($px - 8) >> 4; $cx <= ($px + 8) >> 4; ++$cx){
+			for($cz = ($pz - 8) >> 4; $cz <= ($pz + 8) >> 4; ++$cz){
+				$chunk = $world->getChunk($cx, $cz);
 				if($chunk === null){
 					continue;
 				}
-				for($y = max($world->getMinY(), $py - 4); $y <= $py + 4; ++$y){
-					if(isset(self::$summoningStates[$chunk->getBlockStateId($x & 15, $y, $z & 15)])){
-						$d = ($x - $px) ** 2 + ($y - $py) ** 2 + ($z - $pz) ** 2;
-						if($d <= 64 && $d < $bestDistance){
-							$bestDistance = $d;
-							$best = new Vector3($x, $y, $z);
+				for($sy = $minY >> 4; $sy <= $maxY >> 4; ++$sy){
+					$sub = $chunk->getSubChunk($sy);
+					if(!self::mayContainShrieker($sub)){
+						continue; //nearly always: only the palette has to be read
+					}
+					for($x = max($px - 8, $cx << 4); $x <= min($px + 8, ($cx << 4) + 15); ++$x){
+						for($z = max($pz - 8, $cz << 4); $z <= min($pz + 8, ($cz << 4) + 15); ++$z){
+							for($y = max($minY, $sy << 4); $y <= min($maxY, ($sy << 4) + 15); ++$y){
+								if(isset(self::$summoningStates[$sub->getBlockStateId($x & 15, $y & 15, $z & 15)])){
+									$d = ($x - $px) ** 2 + ($y - $py) ** 2 + ($z - $pz) ** 2;
+									if($d <= 64 && $d < $bestDistance){
+										$bestDistance = $d;
+										$best = new Vector3($x, $y, $z);
+									}
+								}
+							}
 						}
 					}
 				}
 			}
 		}
 		return $best;
+	}
+
+	private static function mayContainShrieker(SubChunk $sub) : bool{
+		foreach($sub->getBlockLayers() as $layer){
+			foreach($layer->getPalette() as $id){
+				if(isset(self::$summoningStates[$id])){
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static function shriek(World $world, Vector3 $pos) : void{

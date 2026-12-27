@@ -59,6 +59,7 @@ final class ExtraVanillaBlocks{
 		"minecraft:sticky_piston" => [VanillaPiston::class, \pocketmine\block\tile\PistonArm::class],
 		"minecraft:piston_arm_collision" => [VanillaPistonArm::class, null],
 		"minecraft:sticky_piston_arm_collision" => [VanillaPistonArm::class, null],
+		"minecraft:moving_block" => [VanillaMovingBlock::class, \pocketmine\block\tile\MovingBlock::class],
 		"minecraft:observer" => [VanillaObserver::class, null],
 		"minecraft:dispenser" => [VanillaDispenser::class, \pocketmine\block\tile\Dispenser::class],
 		"minecraft:dropper" => [VanillaDispenser::class, \pocketmine\block\tile\Dropper::class],

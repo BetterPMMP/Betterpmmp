@@ -398,9 +398,12 @@ abstract class Mob extends Living{
 	/** BetterPMMP: mobs that must never despawn naturally (for example an enderman that carries a block). */
 	protected function isPersistentMob() : bool{ return false; }
 
+	/** BetterPMMP: kinds that stay once they were spawned, like vanilla animals. */
+	protected function isPersistentKind() : bool{ return $this instanceof BreedableAnimal; }
+
 	private function shouldDespawnNaturally(int $tickDiff) : bool{
 		// vanilla: animals are persistent, only monsters, bats and fish despawn
-		if($this->getNameTag() !== "" || $this instanceof BreedableAnimal || $this->isPersistentMob()){
+		if($this->getNameTag() !== "" || $this->isPersistentKind() || $this->isPersistentMob()){
 			return false;
 		}
 

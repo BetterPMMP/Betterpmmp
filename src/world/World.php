@@ -311,6 +311,12 @@ class World implements ChunkManager{
 	 * @phpstan-var array<ChunkPosHash, array<ChunkBlockPosHash, Vector3>>
 	 */
 	private array $changedBlocks = [];
+	/**
+	 * Blocks that Java Edition players see differently, sent after the block changes of the tick.
+	 * @var ClientboundPacket[][] chunkHash => packets
+	 * @phpstan-var array<int, list<ClientboundPacket>>
+	 */
+	private array $javaBlockPackets = [];
 
 	/** @phpstan-var ScheduledTickQueue */
 	private ScheduledTickQueue $scheduledBlockUpdateQueue;
@@ -1169,6 +1175,17 @@ class World implements ChunkManager{
 		}
 
 		$this->packetBuffersByChunk = [];
+
+		if(count($this->javaBlockPackets) > 0){
+			foreach($this->javaBlockPackets as $index => $packets){
+				World::getXZ($index, $chunkX, $chunkZ);
+				$javaPlayers = array_filter($this->getChunkPlayers($chunkX, $chunkZ), \pocketmine\network\JavaBridge::isJavaPlayer(...));
+				if(count($javaPlayers) > 0){
+					NetworkBroadcastUtils::broadcastPackets($javaPlayers, $packets);
+				}
+			}
+			$this->javaBlockPackets = [];
+		}
 	}
 
 	public function checkSleep() : void{
@@ -1213,6 +1230,21 @@ class World implements ChunkManager{
 
 	public function setSleepTicks(int $ticks) : void{
 		$this->sleepTicks = $ticks;
+	}
+
+	/**
+	 * @internal
+	 * BetterPMMP: Java Edition players cannot see a block while a piston moves it (it would vanish for a moment),
+	 * so they get to see it at its new place right away.
+	 */
+	public function showMovedBlockToJava(Vector3 $pos, Block $block) : void{
+		$hash = World::chunkHash($pos->getFloorX() >> Chunk::COORD_BIT_SIZE, $pos->getFloorZ() >> Chunk::COORD_BIT_SIZE);
+		$this->javaBlockPackets[$hash][] = UpdateBlockPacket::create(
+			BlockPosition::fromVector3($pos),
+			TypeConverter::getInstance()->getBlockTranslator()->internalIdToNetworkId($block->getStateId()),
+			UpdateBlockPacket::FLAG_NETWORK,
+			UpdateBlockPacket::DATA_LAYER_NORMAL
+		);
 	}
 
 	/**
@@ -1523,11 +1555,12 @@ class World implements ChunkManager{
 		}
 
 		$blockFactory = $this->blockStateRegistry;
+		//BetterPMMP: game rule randomTickSpeed (Bedrock default 1 = the configured number of blocks)
+		$ticked = $this->tickedBlocksPerSubchunkPerTick * GameRules::int($this, "randomtickspeed");
 		foreach($chunk->getSubChunks() as $Y => $subChunk){
 			if(!$subChunk->isEmptyFast()){
 				$k = 0;
-				//BetterPMMP: game rule randomTickSpeed (Bedrock default 1 = the configured number of blocks)
-				for($i = 0, $ticked = $this->tickedBlocksPerSubchunkPerTick * GameRules::int($this, "randomtickspeed"); $i < $ticked; ++$i){
+				for($i = 0; $i < $ticked; ++$i){
 					if(($i % 5) === 0){
 						//60 bits will be used by 5 blocks (12 bits each)
 						$k = mt_rand(0, (1 << 60) - 1);
@@ -2424,10 +2457,18 @@ class World implements ChunkManager{
 		}
 
 		$copperY = $y - 1;
-		if($this->getBlockAt($x, $copperY, $z) instanceof Copper){
+		$copper = $this->getBlockAt($x, $copperY, $z);
+		if($copper instanceof Copper && $copper->getTypeId() === VanillaBlocks::COPPER()->getTypeId()){
+			//vanilla: the copper block becomes a copper chest of the same age, the golem has that age too
 			$this->setBlockAt($x, $y, $z, VanillaBlocks::AIR(), false);
+			$chest = \pocketmine\block\ExtraVanillaBlocks::get("minecraft:copper_chest");
+			if($chest instanceof \pocketmine\block\VanillaCopperChest){
+				$this->setBlockAt($x, $copperY, $z, $chest->facing($placed->getFacing())->setOxidation($copper->getOxidation())->setWaxed($copper->isWaxed()));
+			}
 			$golem = new CopperGolem(new Location($x + 0.5, $copperY + 1, $z + 0.5, $this, 0.0, 0.0));
+			$golem->setOxidation($copper->getOxidation());
 			$golem->spawnToAll();
+			$golem->playSpawnSound();
 		}
 	}
 

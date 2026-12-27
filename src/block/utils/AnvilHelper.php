@@ -168,6 +168,9 @@ final class AnvilHelper{
 
 	public static function isRepairMaterial(Durable $item, Item $material) : bool{
 		$id = $material->getTypeId();
+		if($item instanceof \pocketmine\item\custom\CustomRepairable && ($repaired = $item->isRepairedWith($material)) !== null){
+			return $repaired;
+		}
 		if($item instanceof TieredTool){
 			return match($item->getTier()){
 				ToolTier::WOOD => self::isPlanks($material),

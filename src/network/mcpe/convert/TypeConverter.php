@@ -50,6 +50,7 @@ use pocketmine\network\mcpe\protocol\types\GameMode as ProtocolGameMode;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackExtraData;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackExtraDataShield;
+use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient as ProtocolRecipeIngredient;
 use pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor;
@@ -85,7 +86,7 @@ class TypeConverter{
 		$canonicalBlockStatesRaw = Filesystem::fileGetContents(BedrockDataFiles::CANONICAL_BLOCK_STATES_NBT);
 		$metaMappingRaw = Filesystem::fileGetContents(BedrockDataFiles::BLOCK_STATE_META_MAP_JSON);
 		$this->blockTranslator = new BlockTranslator(
-			//BetterPMMP: custom blocks sorted into the palette like the client does it
+			//BetterPMMP: with the custom blocks
 			//BetterPMMP: ids are block network hashes, so clients of every version agree on them without the server's block list order
 			\pocketmine\block\custom\CustomBlocks::extendDictionary(BlockStateDictionary::loadFromString($canonicalBlockStatesRaw, $metaMappingRaw))->withHashedIds(),
 			GlobalBlockStateHandlers::getSerializer()
@@ -111,6 +112,22 @@ class TypeConverter{
 	public function getBlockTranslator() : BlockTranslator{ return $this->blockTranslator; }
 
 	public function getItemTypeDictionary() : ItemTypeDictionary{ return $this->itemTypeDictionary; }
+
+	/**
+	 * BetterPMMP: makes new items known to clients that join from now on.
+	 *
+	 * @param ItemTypeEntry[] $entries
+	 */
+	public function addItemTypes(array $entries) : void{
+		//same object: the item translator and running sessions use it too
+		(function() use ($entries) : void{
+			foreach($entries as $entry){
+				$this->itemTypes[] = $entry;
+				$this->stringToIntMap[$entry->getStringId()] = $entry->getNumericId();
+				$this->intToStringIdMap[$entry->getNumericId()] = $entry->getStringId();
+			}
+		})->call($this->itemTypeDictionary);
+	}
 
 	public function getItemTranslator() : ItemTranslator{ return $this->itemTranslator; }
 

@@ -95,6 +95,8 @@ class LightningBolt extends Entity implements NeverSavedWithChunkEntity{
 			}
 		}
 
+		\pocketmine\block\utils\CopperWeathering::onLightning($world, new \pocketmine\math\Vector3($pos->getFloorX(), $pos->getFloorY() - 1, $pos->getFloorZ()));
+
 		$box = new AxisAlignedBB($pos->x - 3, $pos->y - 3, $pos->z - 3, $pos->x + 3, $pos->y + 6 + 3, $pos->z + 3);
 		foreach($world->getNearbyEntities($box, $this) as $entity){
 			if($entity instanceof ItemEntity){
@@ -102,6 +104,10 @@ class LightningBolt extends Entity implements NeverSavedWithChunkEntity{
 				continue;
 			}
 			if(!$entity instanceof Living || !$entity->isAlive()){
+				continue;
+			}
+			if($entity instanceof \pocketmine\entity\CopperGolem){
+				$entity->onLightningStrike(); //scraped clean instead of hurt
 				continue;
 			}
 			if($this->convert($entity)){

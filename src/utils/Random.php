@@ -72,7 +72,15 @@ class Random{
 	 * Returns an 31-bit integer (not signed)
 	 */
 	public function nextInt() : int{
-		return $this->nextSignedInt() & 0x7fffffff;
+		//same steps as nextSignedInt(), written out because world generation calls this millions of times
+		$t = ($this->x ^ ($this->x << 11)) & 0xffffffff;
+
+		$this->x = $this->y;
+		$this->y = $this->z;
+		$this->z = $this->w;
+		$this->w = ($this->w ^ (($this->w >> 19) & 0x7fffffff) ^ ($t ^ (($t >> 8) & 0x7fffffff))) & 0xffffffff;
+
+		return $this->w & 0x7fffffff;
 	}
 
 	/**

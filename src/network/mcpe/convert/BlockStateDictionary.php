@@ -121,6 +121,27 @@ final class BlockStateDictionary{
 		return new self($hashed);
 	}
 
+	/**
+	 * BetterPMMP: adds the states of new blocks to a dictionary with hashed ids.
+	 *
+	 * @param BlockStateDictionaryEntry[] $entries all states of the blocks
+	 */
+	public function addHashed(array $entries) : void{
+		$added = [];
+		foreach($entries as $entry){
+			$hash = BlockNetworkHash::hash($entry->getStateName(), $entry->generateStateData()->getStates());
+			if(isset($this->states[$hash]) || isset($this->stateDataToStateIdLookup[$entry->getStateName()])){
+				throw new \InvalidArgumentException("Block network hash collision between " . ($this->states[$hash] ?? $entry)->getStateName() . " and " . $entry->getStateName());
+			}
+			$added[$entry->getStateName()][$entry->getRawStateProperties()] = $hash;
+			$this->states[$hash] = $entry;
+		}
+		foreach(Utils::stringifyKeys($added) as $name => $ids){
+			$this->stateDataToStateIdLookup[$name] = count($ids) === 1 ? $ids[array_key_first($ids)] : $ids;
+		}
+		$this->idMetaToStateIdLookupCache = null;
+	}
+
 	/** Hashes read as unsigned 32-bit numbers are turned into the signed form the dictionary uses. */
 	public static function normalizeId(int $id) : int{
 		return $id >= 0x80000000 && $id <= 0xffffffff ? $id - 0x100000000 : $id;

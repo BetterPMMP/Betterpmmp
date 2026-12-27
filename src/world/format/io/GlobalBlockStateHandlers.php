@@ -52,6 +52,11 @@ final class GlobalBlockStateHandlers{
 
 	private static ?BlockSerializerDeserializerRegistrar $registrar = null;
 
+	/** BetterPMMP: whether blocks have been mapped already (new custom blocks have to be added then) */
+	public static function isBuilt() : bool{
+		return self::$registrar !== null;
+	}
+
 	public static function getRegistrar() : BlockSerializerDeserializerRegistrar{
 		if(self::$registrar === null){
 			$deserializer = new BlockStateToObjectDeserializer();

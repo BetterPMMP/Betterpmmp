@@ -11,6 +11,8 @@ namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\utils\Random;
 use pocketmine\world\generator\vanilla\OverworldClimate;
+use function array_column;
+use function array_unique;
 use function array_shift;
 use function count;
 use function intdiv;
@@ -35,6 +37,13 @@ final class Jigsaw{
 	/** @var array<string, int> */
 	private static array $maxHeight = [];
 
+	/** @var array<string, array<int, array{int, int, int, int, int, int}>> element key => rotation => box at 0, 0, 0 */
+	private static array $boxes = [];
+	/** @var array<string, bool> element key => whether its jigsaw blocks have different selection priorities */
+	private static array $sorted = [];
+
+	/** @var array<string, array<int, int>> element key => rotation => room to keep free above it */
+	private array $expansions = [];
 	/** @var list<JigsawPiece> */
 	private array $pieces = [];
 
@@ -161,17 +170,26 @@ final class Jigsaw{
 				}
 				$tried[$element["key"]] = true;
 				foreach($this->shuffle([0, 1, 2, 3]) as $rotation){
+					if(!self::canAttach($jigsaw, $element, $rotation)){
+						//the order of its jigsaw blocks does not matter, but the random numbers for it have to be used up:
+						//otherwise structures that are already partly generated would continue differently
+						for($i = count(self::jigsaws($element, $rotation)) - 1; $i > 0; --$i){
+							$this->random->nextInt();
+						}
+						continue;
+					}
 					$others = $this->shuffledJigsaws($element, $rotation);
-					$local = self::box($element, 0, 0, 0, $rotation);
-					$expand = $this->expansionHack && $local[4] - $local[1] + 1 <= 16 ? $this->expansion($others, $local) : 0;
+					$key = $element["key"];
+					$local = self::$boxes[$key][$rotation] ??= self::box($element, 0, 0, 0, $rotation);
+					$expand = $this->expansionHack && $local[4] - $local[1] + 1 <= 16 ? $this->expansions[$key][$rotation] ??= $this->expansion($others, $local) : 0;
 					foreach($others as $other){
-						if($other["front"] !== self::OPPOSITE[$jigsaw["front"]] || (!$jigsaw["rollable"] && $jigsaw["top"] !== $other["top"]) || $jigsaw["target"] !== $other["name"]){
+						if(!self::matches($jigsaw, $other)){
 							continue;
 						}
 						$px = $tx - $other["pos"][0];
 						$py = $ty - $other["pos"][1];
 						$pz = $tz - $other["pos"][2];
-						$newBox = self::box($element, $px, $py, $pz, $rotation);
+						$newBox = [$local[0] + $px, $local[1] + $py, $local[2] + $pz, $local[3] + $px, $local[4] + $py, $local[5] + $pz];
 						$newRigid = ($element["projection"] ?? "rigid") === "rigid";
 						$step = $relative - $other["pos"][1] + $dy;
 						if($rigid && $newRigid){
@@ -201,6 +219,29 @@ final class Jigsaw{
 			}
 		}
 		return $placed;
+	}
+
+	/**
+	 * @param array<string, mixed> $jigsaw
+	 * @param array<string, mixed> $other
+	 */
+	private static function matches(array $jigsaw, array $other) : bool{
+		return $jigsaw["target"] === $other["name"] && $other["front"] === self::OPPOSITE[$jigsaw["front"]] && ($jigsaw["rollable"] || $jigsaw["top"] === $other["top"]);
+	}
+
+	/**
+	 * Whether an element has any jigsaw block that fits, whatever the order.
+	 *
+	 * @param array<string, mixed> $jigsaw
+	 * @param array<string, mixed> $element
+	 */
+	private static function canAttach(array $jigsaw, array $element, int $rotation) : bool{
+		foreach(self::jigsaws($element, $rotation) as $other){
+			if(self::matches($jigsaw, $other)){
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Room to keep free above a template for what may be attached inside it later (roofs of houses on streets). */
@@ -266,7 +307,9 @@ final class Jigsaw{
 	/** @return list<array<string, mixed>> */
 	private function shuffledJigsaws(array $element, int $rotation) : array{
 		$list = $this->shuffle(self::jigsaws($element, $rotation));
-		usort($list, static fn(array $a, array $b) : int => $b["selection"] <=> $a["selection"]);
+		if(self::$sorted[$element["key"]] ??= count(array_unique(array_column($list, "selection"))) > 1){
+			usort($list, static fn(array $a, array $b) : int => $b["selection"] <=> $a["selection"]);
+		}
 		return $list;
 	}
 
