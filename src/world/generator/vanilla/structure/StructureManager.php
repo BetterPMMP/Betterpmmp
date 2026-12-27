@@ -11,7 +11,11 @@ namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\world\generator\vanilla\BlockWriter;
 use function array_slice;
+use function array_values;
 use function count;
+use function hrtime;
+use function intdiv;
+use function spl_object_id;
 
 /**
  * Holds the structure types of a dimension, caches their starts and draws
@@ -80,6 +84,60 @@ final class StructureManager{
 			$this->chunkCache = array_slice($this->chunkCache, self::CHUNK_CACHE_LIMIT >> 1, null, true); //drop the older half
 		}
 		return $this->chunkCache[$key] = $this->findStarts($chunkX, $chunkZ);
+	}
+
+	/** Nanoseconds per 50 ms that startsAround() may spend on laying out structures nobody asked for before. */
+	private const LAYOUT_BUDGET = 5_000_000;
+	private const AREA_CACHE_LIMIT = 256;
+
+	private static int $budgetWindow = -1;
+	private static int $budgetUsed = 0;
+
+	/** @var array<string, list<StructureStart>> "chunkX:chunkZ:radius" => starts, only complete results */
+	private array $areaCache = [];
+
+	/**
+	 * The structure starts overlapping a square of chunks, each once. Meant for the main thread: laying out a village
+	 * takes a while, so new areas are worked through bit by bit. A start that is missing now is returned by a later call.
+	 * @return list<StructureStart>
+	 */
+	public function startsAround(int $chunkX, int $chunkZ, int $radius) : array{
+		$area = $chunkX . ":" . $chunkZ . ":" . $radius;
+		if(isset($this->areaCache[$area])){
+			return $this->areaCache[$area];
+		}
+		$window = intdiv(hrtime(true), 50_000_000);
+		if(self::$budgetWindow !== $window){
+			self::$budgetWindow = $window;
+			self::$budgetUsed = 0;
+		}
+		$result = [];
+		$complete = true;
+		for($x = $chunkX - $radius; $x <= $chunkX + $radius; ++$x){
+			for($z = $chunkZ - $radius; $z <= $chunkZ + $radius; ++$z){
+				if(isset($this->chunkCache[$x . ":" . $z])){
+					$starts = $this->chunkCache[$x . ":" . $z];
+				}elseif(self::$budgetUsed < self::LAYOUT_BUDGET){
+					$begin = hrtime(true);
+					$starts = $this->startsIn($x, $z);
+					self::$budgetUsed += hrtime(true) - $begin;
+				}else{
+					$complete = false;
+					continue;
+				}
+				foreach($starts as $start){
+					$result[spl_object_id($start)] = $start;
+				}
+			}
+		}
+		$result = array_values($result);
+		if($complete){
+			if(count($this->areaCache) >= self::AREA_CACHE_LIMIT){
+				$this->areaCache = array_slice($this->areaCache, self::AREA_CACHE_LIMIT >> 1, null, true);
+			}
+			$this->areaCache[$area] = $result;
+		}
+		return $result;
 	}
 
 	/** @return list<StructureStart> */

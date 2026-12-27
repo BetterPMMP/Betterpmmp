@@ -105,16 +105,12 @@ final class StructureInhabitants{
 		foreach($world->getPlayers() as $player){
 			$cx = $player->getPosition()->getFloorX() >> 4;
 			$cz = $player->getPosition()->getFloorZ() >> 4;
-			for($dx = -4; $dx <= 4; ++$dx){
-				for($dz = -4; $dz <= 4; ++$dz){
-					foreach($manager->startsIn($cx + $dx, $cz + $dz) as $start){
-						$key = $start->type . ":" . $start->chunkX . ":" . $start->chunkZ;
-						if(isset($done[$key])){
-							continue;
-						}
-						$changed = self::settle($world, $start, $key, $done) || $changed;
-					}
+			foreach($manager->startsAround($cx, $cz, 4) as $start){
+				$key = $start->type . ":" . $start->chunkX . ":" . $start->chunkZ;
+				if(isset($done[$key])){
+					continue;
 				}
+				$changed = self::settle($world, $start, $key, $done) || $changed;
 			}
 		}
 		if($changed){

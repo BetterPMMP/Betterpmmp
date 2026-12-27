@@ -55,6 +55,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | System | Stand |
 |---|---|
 | Ruckler mit vielen Spielern | Der Server suchte alle halbe Sekunde für jeden Spieler alle Bauwerke der Umgebung neu – behoben, das Ergebnis wird gemerkt. Simulation mit 20 Spielern: längster Tick von rund 385 auf rund 35 ms. Prüfungsspawner und Sculk-Kreischer werden sparsamer gesucht. Auf einem echten Server noch nicht gemessen |
+| Haken in neuen Gebieten | Dörfer, Prüfungskammern und Ruinenportale werden fast doppelt so schnell berechnet, mit genau demselben Ergebnis (445 Bauwerke verglichen). Pro Tick gibt es dafür ein Zeitlimit. Simulation: längster Haken beim Betreten von rund 105 auf rund 50 ms; eine große Ozeanruine kann beim ersten Mal noch länger brauchen |
 
 ## Neu in 5.91
 

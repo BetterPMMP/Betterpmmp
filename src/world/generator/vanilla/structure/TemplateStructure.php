@@ -54,7 +54,7 @@ final class TemplateStructure extends SimpleStructure{
 		$y = self::averageLevel($ctx, $x - 4, $z - 4, $x + 4, $z + 4);
 		$at = static function(string $name, int $dx, int $dy, int $dz, array $loot = []) use ($start, $random, $x, $y, $z, $rotation) : void{
 			[$rx, $rz] = Jigsaw::rotate($dx, $dz, $rotation);
-			self::part($start, $random, "igloo/$name", $x + $rx, $y + $dy, $z + $rz, $rotation, loot: $loot, skipAir: false);
+			self::part($start, $random, "igloo/$name", $x + $rx, $y + $dy, $z + $rz, $rotation, loot: $loot, skipAir: false, mobs: []);
 		};
 		$depth = $random->nextBoolean() ? 4 + $random->nextBoundedInt(8) : 0;
 		$box = Jigsaw::box(["element_type" => "minecraft:single_pool_element", "location" => "igloo/top"], $x, $y, $z, $rotation);
@@ -95,7 +95,7 @@ final class TemplateStructure extends SimpleStructure{
 				"supply_chest" => ["shipwreck_supply", null],
 				"map_chest" => ["shipwreck_map", null],
 				"treasure_chest" => ["shipwreck_treasure", null],
-			]);
+			], mobs: []);
 		});
 	}
 
@@ -184,7 +184,7 @@ final class TemplateStructure extends SimpleStructure{
 			$start->addGround(new StructurePiece($box[0] - 4, $y - 8, $box[2] - 4, $box[3] + 4, $y + 4, $box[5] + 4, static function(StructureCanvas $c, Random $r) use ($box, $foot, $y, $nether, $cold, $jungle) : void{
 				self::spread($c, $box, $foot, $y, $nether, $cold, $jungle);
 			}, 0));
-			self::part($start, $random, $name, $x - $ox, $y, $z - $oz, $rotation, $processors, skipAir: !$nether);
+			self::part($start, $random, $name, $x - $ox, $y, $z - $oz, $rotation, $processors, skipAir: !$nether, mobs: []);
 		});
 	}
 
@@ -249,8 +249,8 @@ final class TemplateStructure extends SimpleStructure{
 	 * @param array<string, string> $mobs data marker => mob
 	 */
 	public static function part(StructureStart $start, Random $random, string $name, int $x, int $y, int $z, int $rotation, array $processors = [], array $loot = [], bool $skipAir = true, array $mobs = ["drowned" => "drowned"]) : void{
-		$template = JavaTemplate::get($name);
-		if($template === null){
+		//the blocks are only needed when the part is drawn; laying it out must stay cheap, it also happens on the main thread
+		if(VanillaTemplates::info($name) === null && JavaTemplate::get($name) === null){
 			return;
 		}
 		$element = ["element_type" => "minecraft:single_pool_element", "location" => $name, "projection" => "rigid"];
@@ -267,12 +267,29 @@ final class TemplateStructure extends SimpleStructure{
 			}
 		}, $random->nextInt()));
 		JigsawStructure::markMobs($start, $name, $x, $y, $z, $rotation);
-		foreach($template->blocks as [$bx, $by, $bz, $block, , $marker]){
-			if($block === "structure_block" && isset($mobs[$marker])){
+		foreach($mobs === [] ? [] : self::dataMarkers($name) as [$bx, $by, $bz, $marker]){
+			if(isset($mobs[$marker])){
 				[$rx, $rz] = Jigsaw::rotate($bx, $bz, $rotation);
 				$start->markers["mob:" . $mobs[$marker] . ":" . count($start->markers)] = [$x + $rx, $y + $by, $z + $rz];
 			}
 		}
+	}
+
+	/** @var array<string, list<array{int, int, int, string}>> template => its data markers; the template itself may leave the cache */
+	private static array $dataMarkers = [];
+
+	/** @return list<array{int, int, int, string}> */
+	private static function dataMarkers(string $name) : array{
+		if(!isset(self::$dataMarkers[$name])){
+			$list = [];
+			foreach(JavaTemplate::get($name)->blocks ?? [] as [$bx, $by, $bz, $block, , $marker]){
+				if($block === "structure_block"){
+					$list[] = [$bx, $by, $bz, $marker];
+				}
+			}
+			self::$dataMarkers[$name] = $list;
+		}
+		return self::$dataMarkers[$name];
 	}
 
 	/**
