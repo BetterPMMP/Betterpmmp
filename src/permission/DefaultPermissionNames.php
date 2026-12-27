@@ -74,6 +74,14 @@ final class DefaultPermissionNames{
 	public const COMMAND_FILL = "pocketmine.command.fill";
 	public const COMMAND_SUMMON = "pocketmine.command.summon";
 	public const COMMAND_TELLRAW = "pocketmine.command.tellraw";
+	public const COMMAND_TESTFOR = "pocketmine.command.testfor";
+	public const COMMAND_TESTFORBLOCK = "pocketmine.command.testforblock";
+	public const COMMAND_TESTFORBLOCKS = "pocketmine.command.testforblocks";
+	public const COMMAND_CLEARSPAWNPOINT = "pocketmine.command.clearspawnpoint";
+	public const COMMAND_PLAYANIMATION = "pocketmine.command.playanimation";
+	public const COMMAND_INPUTPERMISSION = "pocketmine.command.inputpermission";
+	public const COMMAND_REPLACEITEM = "pocketmine.command.replaceitem";
+	public const COMMAND_LOOT = "pocketmine.command.loot";
 	public const COMMAND_PLAYSOUND = "pocketmine.command.playsound";
 	public const COMMAND_PLUGINS = "pocketmine.command.plugins";
 	public const COMMAND_SAVE_DISABLE = "pocketmine.command.save.disable";

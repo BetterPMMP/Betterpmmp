@@ -27,6 +27,7 @@ use pocketmine\world\sound\VanillaSound;
 use pocketmine\world\World;
 use function array_filter;
 use function array_keys;
+use function array_rand;
 use function count;
 use function crc32;
 use function file_exists;
@@ -364,6 +365,10 @@ final class TrialManager{
 			$nextSpawn = $tick + 20;
 		}
 
+		if(($this->ominous[$key] ?? false) && count($players) > 0 && $tick % 160 === crc32($key) % 160){
+			$this->dropOminousItem($players[array_rand($players)]);
+		}
+
 		if($spawned < $total){
 			$maxAlive = 2 + (count($participants) - 1);
 			if(count($mobs) < $maxAlive && $tick >= $nextSpawn){
@@ -413,6 +418,32 @@ final class TrialManager{
 			return;
 		}
 		$this->active[$key] = [$pos, $mobs, $spawned, $total, $participants, $phaseTicks, $nextSpawn];
+	}
+
+	/** Vanilla ominous trials: every eight seconds something falls down on one of the players. */
+	private function dropOminousItem(Player $player) : void{
+		$eye = $player->getEyePos();
+		$x = $eye->getFloorX();
+		$y = $eye->getFloorY();
+		$z = $eye->getFloorZ();
+		$height = 0;
+		while($height < 6 && $this->world->isInWorld($x, $y + $height + 1, $z) && !$this->world->getBlockAt($x, $y + $height + 1, $z)->isSolid()){
+			++$height;
+		}
+		if($height < 1){
+			return;
+		}
+		$at = new Location($x + 0.5, $y + $height + 0.4, $z + 0.5, $this->world, 0.0, 90.0);
+		$potions = [\pocketmine\item\PotionType::STRENGTH, \pocketmine\item\PotionType::SWIFTNESS, \pocketmine\item\PotionType::SLOW_FALLING];
+		$projectile = match(mt_rand(0, 3)){
+			0 => new \pocketmine\entity\projectile\Arrow($at, null, false),
+			1 => new \pocketmine\entity\projectile\SplashPotion($at, null, $potions[array_rand($potions)]),
+			2 => new \pocketmine\entity\projectile\SmallFireball($at, null),
+			default => new \pocketmine\entity\projectile\WindCharge($at, null)
+		};
+		$projectile->setMotion(new Vector3(0, -0.5, 0));
+		$projectile->spawnToAll();
+		$this->world->addSound($at, new VanillaSound(LevelSoundEvent::OMINOUS_ITEM_SPAWNER_SPAWN_ITEM));
 	}
 
 	/** @return list<class-string<Living>> */

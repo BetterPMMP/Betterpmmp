@@ -97,6 +97,14 @@ abstract class DefaultPermissions{
 		self::registerPermission(new Permission(Names::COMMAND_SUMMON, "Allows the user to summon entities"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_TELLRAW, "Allows the user to send JSON messages"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_PLAYSOUND, "Allows the user to play sounds"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_TESTFOR, "Allows the user to test for entities"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_TESTFORBLOCK, "Allows the user to test for a block"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_TESTFORBLOCKS, "Allows the user to compare two areas"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_CLEARSPAWNPOINT, "Allows the user to remove the spawn point of players"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_PLAYANIMATION, "Allows the user to play animations on entities"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_INPUTPERMISSION, "Allows the user to lock the controls of players"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_REPLACEITEM, "Allows the user to replace items in inventories"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_LOOT, "Allows the user to create loot"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_SWAPHANDS, "Allows the user to swap the items in both hands"), [$everyoneRoot]);
 
 		self::registerNoArgsDesc(Names::COMMAND_DUMPMEMORY, [$consoleRoot]);
