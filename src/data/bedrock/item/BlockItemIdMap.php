@@ -48,6 +48,9 @@ final class BlockItemIdMap{
 			throw new AssumptionFailedError("Invalid blockitem ID mapping table, expected array as root type");
 		}
 
+		foreach(\pocketmine\block\custom\CustomBlocks::getAll() as $identifier => $_){
+			$map[$identifier] = $identifier; //BetterPMMP: custom blocks
+		}
 		return new self($map);
 	}
 
@@ -63,6 +66,12 @@ final class BlockItemIdMap{
 	 */
 	public function __construct(private array $blockToItemId){
 		$this->itemToBlockId = array_flip($this->blockToItemId);
+	}
+
+	/** BetterPMMP: for custom blocks */
+	public function register(string $blockId, string $itemId) : void{
+		$this->blockToItemId[$blockId] = $itemId;
+		$this->itemToBlockId[$itemId] = $blockId;
 	}
 
 	public function lookupItemId(string $blockId) : ?string{

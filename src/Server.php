@@ -913,6 +913,7 @@ class Server{
 			$this->profilingTickRate = $this->configGroup->getPropertyInt(Yml::SETTINGS_PROFILE_REPORT_TRIGGER, self::TARGET_TICKS_PER_SECOND);
 
 			$this->asyncPool = new AsyncPool($poolSize, max(-1, $this->configGroup->getPropertyInt(Yml::MEMORY_ASYNC_WORKER_HARD_LIMIT, 256)), $this->autoloader, $this->logger, $this->tickSleeper);
+			\pocketmine\block\custom\CustomBlocks::setWorkers($this->asyncPool); //BetterPMMP: first task of every worker
 			$this->asyncPool->addWorkerStartHook(function(int $i) : void{
 				if(TimingsHandler::isEnabled()){
 					$this->asyncPool->submitTaskToWorker(TimingsControlTask::setEnabled(true), $i);
@@ -1025,7 +1026,7 @@ class Server{
 
 			$this->resourceManager = new ResourcePackManager(Path::join($this->dataPath, "resource_packs"), $this->logger);
 			\pocketmine\entity\custom\CustomEntities::load($this->dataPath, $this->logger); //BetterPMMP: custom_entities.yml
-			\pocketmine\item\custom\CustomItems::load($this->dataPath, $this->resourceManager, $this->logger); //BetterPMMP: custom_items.yml and the resource pack of all custom content
+			\pocketmine\item\custom\CustomItems::load($this->dataPath, $this->logger); //BetterPMMP: custom_items.yml
 			\pocketmine\block\custom\CustomBlocks::addToCreative();
 
 			$pluginGraylist = null;
@@ -1088,6 +1089,9 @@ class Server{
 				$this->forceShutdownExit();
 				return;
 			}
+
+			//BetterPMMP: recipes and the resource pack of all custom content, plugins have added theirs by now
+			\pocketmine\item\custom\CustomItems::finish($this->dataPath, $this->resourceManager, $this->craftingManager, $this->logger);
 
 			\pocketmine\world\generator\vanilla\structure\VanillaTemplates::prepare($this->dataPath, $this->logger);
 			if(!$this->startupPrepareWorlds()){

@@ -60,6 +60,10 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Kolben: falsch zerstörte Blöcke | Kupfertruhen, Regale, Woll- und Betonstufen, -treppen und Pappelzäune zerbrachen vor einem Kolben, Kupfertruhen und Regale samt Inhalt – behoben |
 | Redstone am Rand geladener Chunks | Wurde der Nachbar-Chunk entladen, ging Redstone-Staub aus und blieb nach dem Laden aus, samt Repeatern und Kolben dahinter – behoben. Wahrscheinlich der gemeldete Repeater-Fehler; Repeater selbst liefen in über 1.500 simulierten Schaltungen richtig |
 | Werfer, Spender, Crafter, Befehlsblöcke | Lösten beim Setzen und bei jedem Laden des Chunks einmal von selbst aus – behoben |
+| Eigene Blöcke | 🟡 offline geprüft, im Spiel ungetestet – neu: Blockbench-Modelle, Drehung (Ofen, Kolben, Baumstamm), Varianten mit Umschalten per Rechtsklick, Kreuzform für Pflanzen, bewegte und durchsichtige Texturen, Kollisionsboxen, Drops mit Chance, EP, Werkzeugstufe, Klänge, Reibung, brennbar, Brennstoff, Rezepte. Das Format für den Client entspricht jetzt den Definitionen von Mojang |
+| Eigene Items | 🟡 offline geprüft, im Spiel ungetestet – neu: Rezepte (Werkbank, formlos, Ofen), Getränke, Effekte, Rückgabe-Item, Abklingzeit, Brennstoff, Beschreibung, eigenes Reparaturmaterial, Rüstung am Körper sichtbar, Werkzeuge und Rüstung am Zaubertisch verzauberbar |
+| Eigene Blöcke in der Hand | Der Server nahm vom Client kein Item eines eigenen Blocks an („is not a blockitem“) – behoben |
+| Plugin-API | `CustomItems::register()` und `CustomBlocks::register()` in `onLoad()`, mit eigenen Klassen für eigenes Verhalten. Worker-Threads bekommen die Blöcke als erste Aufgabe |
 
 ## Neu in 5.91
 

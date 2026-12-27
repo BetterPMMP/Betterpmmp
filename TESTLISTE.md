@@ -89,6 +89,11 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] nach 5.91: auf Kolben stehen, mit Schleimblock hochschleudern
 - [ ] nach 5.91: Repeater-Schaltung verlassen (weit weg) und zurückkommen – läuft weiter
 - [ ] nach 5.91, Java: Kolben und geschobene Blöcke werden richtig angezeigt
+- [ ] nach 5.91: eigener Block lässt sich geben, setzen, abbauen (richtige Zeit, richtiger Drop) und ist nach Neustart noch da
+- [ ] nach 5.91: eigener Block mit Modell und Drehung schaut zum Spieler, Kollision passt
+- [ ] nach 5.91: Lampe mit `interact: next-variant` schaltet per Rechtsklick um
+- [ ] nach 5.91: eigenes Schwert, eigene Rüstung (am Körper sichtbar), Getränk mit Effekt, Rezepte
+- [ ] nach 5.91, Java: eigene Blöcke und Items – was wird angezeigt, bleibt die Verbindung stehen?
 - [ ] 5.91: vier Endkristalle auf dem Portal beschwören den Drachen neu, die Säulen stehen wieder
 - [ ] 5.91: Gateway führt zu den äußeren Inseln, dort gibt es End-Städte
 - [ ] 5.91, neuer Nether: Lavameere, Basaltdelta, Pilzwälder; keine Ruckler beim Fliegen

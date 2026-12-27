@@ -13,10 +13,12 @@ use pocketmine\block\Block;
 use pocketmine\block\BlockToolType;
 use pocketmine\entity\Entity;
 use pocketmine\item\ItemIdentifier;
+use pocketmine\item\enchantment\ItemEnchantmentTags;
 use pocketmine\item\TieredTool;
 use pocketmine\item\ToolTier;
 
-class CustomTool extends TieredTool{
+class CustomTool extends TieredTool implements CustomRepairable{
+	use CustomItemTrait;
 
 	public function __construct(
 		ItemIdentifier $identifier,
@@ -24,9 +26,16 @@ class CustomTool extends TieredTool{
 		ToolTier $tier,
 		private int $toolType,
 		private int $durability,
-		private int $attackPoints
+		private int $attackPoints,
+		private ?float $miningSpeed = null
 	){
-		parent::__construct($identifier, $name, $tier);
+		parent::__construct($identifier, $name, $tier, [match($toolType){
+			BlockToolType::PICKAXE => ItemEnchantmentTags::PICKAXE,
+			BlockToolType::AXE => ItemEnchantmentTags::AXE,
+			BlockToolType::SHOVEL => ItemEnchantmentTags::SHOVEL,
+			BlockToolType::HOE => ItemEnchantmentTags::HOE,
+			default => ItemEnchantmentTags::SWORD
+		}]);
 	}
 
 	public function getBlockToolType() : int{
@@ -43,6 +52,10 @@ class CustomTool extends TieredTool{
 
 	public function getAttackPoints() : int{
 		return $this->attackPoints;
+	}
+
+	protected function getBaseMiningEfficiency() : float{
+		return $this->miningSpeed ?? parent::getBaseMiningEfficiency();
 	}
 
 	public function getMiningEfficiency(bool $isCorrectTool) : float{

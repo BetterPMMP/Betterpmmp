@@ -12,7 +12,8 @@ namespace pocketmine\item\custom;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 
-class CustomItem extends Item{
+class CustomItem extends Item implements CustomRepairable{
+	use CustomItemTrait;
 
 	public function __construct(ItemIdentifier $identifier, string $name, private int $maxStackSize){
 		parent::__construct($identifier, $name);

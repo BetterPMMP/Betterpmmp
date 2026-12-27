@@ -6,7 +6,7 @@
 <title>Custom content – BetterPMMP</title>
 <meta name="title-en" content="Custom content – BetterPMMP">
 <meta name="title-de" content="Eigene Inhalte – BetterPMMP">
-<meta name="description" content="Add custom items, blocks and creatures to BetterPMMP with YAML files, without a plugin.">
+<meta name="description" content="Add custom items, blocks and creatures to BetterPMMP with YAML files or from a plugin.">
 <meta name="author" content="Leon Development">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b0f14">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BetterPMMP">
 <meta property="og:title" content="Custom content – BetterPMMP">
-<meta property="og:description" content="Add custom items, blocks and creatures to BetterPMMP with YAML files, without a plugin.">
+<meta property="og:description" content="Add custom items, blocks and creatures to BetterPMMP with YAML files or from a plugin.">
 <meta property="og:url" content="https://betterpmmp.github.io/Betterpmmp/custom-content.html">
 <meta property="og:image" content="https://betterpmmp.github.io/Betterpmmp/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,8 +39,8 @@
 <main class="wrap docs"><nav class="side" aria-label="Documentation"><p><span data-lang-block="en">Documentation</span><span data-lang-block="de">Dokumentation</span></p><a href="install.html"><span data-lang-block="en">Installation</span><span data-lang-block="de">Installation</span></a><a href="configuration.html"><span data-lang-block="en">Configuration</span><span data-lang-block="de">Konfiguration</span></a><a href="java.html"><span data-lang-block="en">Java players</span><span data-lang-block="de">Java-Spieler</span></a><a href="custom-content.html" aria-current="page"><span data-lang-block="en">Custom content</span><span data-lang-block="de">Eigene Inhalte</span></a><a href="commands.html"><span data-lang-block="en">Commands</span><span data-lang-block="de">Befehle</span></a><a href="plugins.html"><span data-lang-block="en">Plugin development</span><span data-lang-block="de">Plugins entwickeln</span></a></nav><article class="doc"><div data-lang-block="en"><h1>Custom content</h1>
 <p class="intro">Add your own items, blocks and creatures without writing a plugin. Describe them in a YAML file, put the textures next to it and restart. BetterPMMP builds a resource pack and sends it to every player automatically.</p>
 <div class="scroll"><table class="table"><thead><tr><th>File</th><th>Textures and models</th><th>What you can add</th></tr></thead><tbody>
-<tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>items, food, tools, armour</td></tr>
-<tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>full blocks, one texture or top/side/bottom, light, hardness</td></tr>
+<tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>items, food, drinks, tools, armour, recipes</td></tr>
+<tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>blocks with own models, rotation, variants, drops, light, sounds, recipes</td></tr>
 <tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>creatures with Blockbench models, animations and natural spawning</td></tr>
 </tbody></table></div>
 <p>All three files are created with commented examples on the first start.</p>
@@ -49,32 +49,62 @@
   myserver:ruby:
     name: &quot;Ruby&quot;
     texture: ruby.png
+    recipe: {smelt: &quot;myserver:ruby_ore&quot;, furnaces: [furnace, blast_furnace]}
   myserver:ruby_sword:
     name: &quot;Ruby Sword&quot;
+    lore: &quot;Sharp&quot;
     tool:
       type: sword
       tier: diamond
       attack: 8
       durability: 2000
-  myserver:golden_bread:
-    name: &quot;Golden Bread&quot;
+    repair-with: &quot;myserver:ruby&quot;
+    recipe:
+      pattern: [&quot;R&quot;, &quot;R&quot;, &quot;S&quot;]
+      key: {R: &quot;myserver:ruby&quot;, S: stick}
+  myserver:ruby_helmet:
+    name: &quot;Ruby Helmet&quot;
+    armor:
+      slot: helmet
+      defense: 3
+      durability: 400
+      texture: ruby_armor.png   # worn on the body, 64 x 32
+  myserver:energy_drink:
+    name: &quot;Energy Drink&quot;
+    cooldown: 5
     food:
-      nutrition: 8
-      saturation: 12.8
-      can-always-eat: true</code></pre>
+      nutrition: 2
+      drink: true
+      can-always-eat: true
+      returns: glass_bottle
+      effects:
+        speed: {seconds: 20, level: 2}</code></pre>
 <p>Textures are square PNG files, for example 16 × 16 pixels. Give an item with <code>/give @s myserver:ruby_sword</code>.</p>
 <h2>Blocks</h2>
 <pre><code class="lang-yaml">blocks:
-  myserver:ruby_block:
-    name: &quot;Ruby Block&quot;
-    texture: ruby_block.png
-    hardness: 5
+  myserver:ruby_ore:
+    name: &quot;Ruby Ore&quot;
+    hardness: 3
     tool: pickaxe
+    tool-tier: iron
+    drops:
+      myserver:ruby: [1, 2]
+    experience: [3, 7]
   myserver:crystal_lamp:
     name: &quot;Crystal Lamp&quot;
-    texture: crystal_lamp.png
-    light: 15</code></pre>
-<p>Use <code>texture-top</code>, <code>texture-bottom</code> and <code>texture-side</code> for different sides. Place a block with <code>/setblock ~ ~ ~ myserver:ruby_block</code>.</p>
+    texture: lamp_off.png
+    sound: glass
+    interact: next-variant      # right click switches it
+    variants:
+      - {texture: lamp_on.png, light: 15}
+  myserver:chair:
+    name: &quot;Chair&quot;
+    texture: chair.png
+    model: chair.geo.json       # made in Blockbench
+    rotation: horizontal
+    collision: [2, 0, 2, 14, 9, 14]
+    sound: wood</code></pre>
+<p>Rotations are <code>horizontal</code> (like a furnace), <code>all</code> (like a piston) and <code>axis</code> (like a log). Plants use <code>shape: cross</code>, animated textures <code>animation</code>. Every setting is explained in the files themselves. Use <code>texture-top</code>, <code>texture-bottom</code> and <code>texture-side</code> for different sides. Place a block with <code>/setblock ~ ~ ~ myserver:ruby_block</code>.</p>
 <h2>Creatures</h2>
 <pre><code class="lang-yaml">entities:
   myserver:goblin:
@@ -93,12 +123,39 @@
       chance: 0.3
       time: night</code></pre>
 <p>Make the model in <a href="https://www.blockbench.net/">Blockbench</a> as a "Bedrock Entity" and export it as <code>.geo.json</code>. Without a model the creature is a box of its size with the skin wrapped around it. Summon one with <code>/summon myserver:goblin</code>.</p>
+<h2>From a plugin</h2>
+<p>Plugins use the same settings in <code>onLoad()</code>. Clients get textures and models automatically. For own behaviour pass a class that extends <code>CustomBlock</code>, or an own item object as third argument.</p>
+<pre><code class="lang-php">use pocketmine\block\custom\{CustomBlock, CustomBlocks};
+use pocketmine\item\custom\CustomItems;
+
+class Main extends PluginBase{
+    protected function onLoad() : void{
+        CustomItems::register(&quot;myplugin:wand&quot;, [
+            &quot;name&quot; =&gt; &quot;Wand&quot;,
+            &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;wand.png&quot;),
+            &quot;cooldown&quot; =&gt; 2
+        ]);
+        CustomBlocks::register(&quot;myplugin:machine&quot;, [
+            &quot;name&quot; =&gt; &quot;Machine&quot;,
+            &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;machine.png&quot;),
+            &quot;rotation&quot; =&gt; &quot;horizontal&quot;
+        ], Machine::class);
+    }
+}
+
+class Machine extends CustomBlock{
+    public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &amp;$returnedItems = []) : bool{
+        $player?-&gt;sendMessage(&quot;Hello!&quot;);
+        return true;
+    }
+}</code></pre>
+<p>Registering later than worlds are loaded is refused, because blocks in chunks that were already read would be lost.</p>
 <div class="note warn"><p>Never rename or remove a block or creature that already exists in a world. Blocks would turn into unknown blocks, creatures would be deleted.</p></div>
 </div><div data-lang-block="de"><h1>Eigene Inhalte</h1>
 <p class="intro">Füge eigene Items, Blöcke und Wesen hinzu, ganz ohne Plugin. Beschreibe sie in einer YAML-Datei, lege die Texturen daneben und starte neu. BetterPMMP baut daraus ein Resource-Pack und schickt es automatisch an alle Spieler.</p>
 <div class="scroll"><table class="table"><thead><tr><th>Datei</th><th>Texturen und Modelle</th><th>Was du hinzufügen kannst</th></tr></thead><tbody>
-<tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>Items, Essen, Werkzeuge, Rüstung</td></tr>
-<tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>volle Blöcke, eine Textur oder oben/seitlich/unten, Licht, Härte</td></tr>
+<tr><td><code>custom_items.yml</code></td><td><code>custom_items/</code></td><td>Items, Essen, Getränke, Werkzeuge, Rüstung, Rezepte</td></tr>
+<tr><td><code>custom_blocks.yml</code></td><td><code>custom_blocks/</code></td><td>Blöcke mit eigenen Modellen, Drehung, Varianten, Drops, Licht, Klängen, Rezepten</td></tr>
 <tr><td><code>custom_entities.yml</code></td><td><code>custom_entities/</code></td><td>Wesen mit Blockbench-Modell, Animationen und natürlichem Spawnen</td></tr>
 </tbody></table></div>
 <p>Alle drei Dateien werden beim ersten Start mit kommentierten Beispielen angelegt.</p>
@@ -107,32 +164,62 @@
   myserver:ruby:
     name: &quot;Ruby&quot;
     texture: ruby.png
+    recipe: {smelt: &quot;myserver:ruby_ore&quot;, furnaces: [furnace, blast_furnace]}
   myserver:ruby_sword:
     name: &quot;Ruby Sword&quot;
+    lore: &quot;Sharp&quot;
     tool:
       type: sword
       tier: diamond
       attack: 8
       durability: 2000
-  myserver:golden_bread:
-    name: &quot;Golden Bread&quot;
+    repair-with: &quot;myserver:ruby&quot;
+    recipe:
+      pattern: [&quot;R&quot;, &quot;R&quot;, &quot;S&quot;]
+      key: {R: &quot;myserver:ruby&quot;, S: stick}
+  myserver:ruby_helmet:
+    name: &quot;Ruby Helmet&quot;
+    armor:
+      slot: helmet
+      defense: 3
+      durability: 400
+      texture: ruby_armor.png   # am Körper sichtbar, 64 x 32
+  myserver:energy_drink:
+    name: &quot;Energy Drink&quot;
+    cooldown: 5
     food:
-      nutrition: 8
-      saturation: 12.8
-      can-always-eat: true</code></pre>
+      nutrition: 2
+      drink: true
+      can-always-eat: true
+      returns: glass_bottle
+      effects:
+        speed: {seconds: 20, level: 2}</code></pre>
 <p>Texturen sind quadratische PNG-Dateien, zum Beispiel 16 × 16 Pixel. Ein Item gibst du mit <code>/give @s myserver:ruby_sword</code>.</p>
 <h2>Blöcke</h2>
 <pre><code class="lang-yaml">blocks:
-  myserver:ruby_block:
-    name: &quot;Ruby Block&quot;
-    texture: ruby_block.png
-    hardness: 5
+  myserver:ruby_ore:
+    name: &quot;Ruby Ore&quot;
+    hardness: 3
     tool: pickaxe
+    tool-tier: iron
+    drops:
+      myserver:ruby: [1, 2]
+    experience: [3, 7]
   myserver:crystal_lamp:
     name: &quot;Crystal Lamp&quot;
-    texture: crystal_lamp.png
-    light: 15</code></pre>
-<p>Für verschiedene Seiten gibt es <code>texture-top</code>, <code>texture-bottom</code> und <code>texture-side</code>. Setzen mit <code>/setblock ~ ~ ~ myserver:ruby_block</code>.</p>
+    texture: lamp_off.png
+    sound: glass
+    interact: next-variant      # Rechtsklick schaltet um
+    variants:
+      - {texture: lamp_on.png, light: 15}
+  myserver:chair:
+    name: &quot;Chair&quot;
+    texture: chair.png
+    model: chair.geo.json       # in Blockbench gebaut
+    rotation: horizontal
+    collision: [2, 0, 2, 14, 9, 14]
+    sound: wood</code></pre>
+<p>Drehungen: <code>horizontal</code> (wie ein Ofen), <code>all</code> (wie ein Kolben) und <code>axis</code> (wie ein Baumstamm). Pflanzen nehmen <code>shape: cross</code>, bewegte Texturen <code>animation</code>. Jede Einstellung ist in den Dateien selbst erklärt. Für verschiedene Seiten gibt es <code>texture-top</code>, <code>texture-bottom</code> und <code>texture-side</code>. Setzen mit <code>/setblock ~ ~ ~ myserver:ruby_block</code>.</p>
 <h2>Wesen</h2>
 <pre><code class="lang-yaml">entities:
   myserver:goblin:
@@ -151,6 +238,33 @@
       chance: 0.3
       time: night</code></pre>
 <p>Das Modell baust du in <a href="https://www.blockbench.net/">Blockbench</a> als „Bedrock Entity“ und exportierst es als <code>.geo.json</code>. Ohne Modell ist das Wesen ein Kasten in seiner Größe mit dem Skin außen herum. Beschwören mit <code>/summon myserver:goblin</code>.</p>
+<h2>Aus einem Plugin</h2>
+<p>Plugins nehmen dieselben Einstellungen in <code>onLoad()</code>. Texturen und Modelle gehen automatisch an die Spieler. Für eigenes Verhalten übergibst du eine Klasse, die <code>CustomBlock</code> erweitert, oder als drittes Argument ein eigenes Item-Objekt.</p>
+<pre><code class="lang-php">use pocketmine\block\custom\{CustomBlock, CustomBlocks};
+use pocketmine\item\custom\CustomItems;
+
+class Main extends PluginBase{
+    protected function onLoad() : void{
+        CustomItems::register(&quot;myplugin:wand&quot;, [
+            &quot;name&quot; =&gt; &quot;Wand&quot;,
+            &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;wand.png&quot;),
+            &quot;cooldown&quot; =&gt; 2
+        ]);
+        CustomBlocks::register(&quot;myplugin:machine&quot;, [
+            &quot;name&quot; =&gt; &quot;Machine&quot;,
+            &quot;texture&quot; =&gt; $this-&gt;getResourcePath(&quot;machine.png&quot;),
+            &quot;rotation&quot; =&gt; &quot;horizontal&quot;
+        ], Machine::class);
+    }
+}
+
+class Machine extends CustomBlock{
+    public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &amp;$returnedItems = []) : bool{
+        $player?-&gt;sendMessage(&quot;Hello!&quot;);
+        return true;
+    }
+}</code></pre>
+<p>Nach dem Laden der Welten wird das Registrieren abgelehnt, weil Blöcke in schon gelesenen Chunks sonst verloren gingen.</p>
 <div class="note warn"><p>Benenne nie einen Block oder ein Wesen um, das schon in einer Welt vorkommt, und entferne es nicht. Blöcke würden zu unbekannten Blöcken, Wesen würden gelöscht.</p></div>
 </div><div class="pager"><a href="java.html"><small><span data-lang-block="en">Previous</span><span data-lang-block="de">Zurück</span></small><span data-lang-block="en">Java players</span><span data-lang-block="de">Java-Spieler</span></a><a class="next" href="commands.html"><small><span data-lang-block="en">Next</span><span data-lang-block="de">Weiter</span></small><span data-lang-block="en">Commands</span><span data-lang-block="de">Befehle</span></a></div></article></main>
 <footer><div class="wrap cols">
