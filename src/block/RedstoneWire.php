@@ -97,12 +97,19 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 			$this->position->getWorld()->useBreakOn($this->position);
 			return;
 		}
+		if(RedstonePower::waitsForChunk($this)){
+			return;
+		}
 		$changed = $this->recalculateConnections();
 		$power = RedstonePower::wireInput($this);
 		if($changed || $power !== $this->signalStrength){
 			$this->signalStrength = $power;
 			$this->position->getWorld()->setBlock($this->position, $this);
 		}
+	}
+
+	public function onScheduledUpdate() : void{
+		$this->onNearbyBlockChange();
 	}
 
 	private function canBeSupportedAt(Block $block) : bool{

@@ -311,6 +311,12 @@ class World implements ChunkManager{
 	 * @phpstan-var array<ChunkPosHash, array<ChunkBlockPosHash, Vector3>>
 	 */
 	private array $changedBlocks = [];
+	/**
+	 * Blocks that Java Edition players see differently, sent after the block changes of the tick.
+	 * @var ClientboundPacket[][] chunkHash => packets
+	 * @phpstan-var array<int, list<ClientboundPacket>>
+	 */
+	private array $javaBlockPackets = [];
 
 	/** @phpstan-var ScheduledTickQueue */
 	private ScheduledTickQueue $scheduledBlockUpdateQueue;
@@ -1169,6 +1175,17 @@ class World implements ChunkManager{
 		}
 
 		$this->packetBuffersByChunk = [];
+
+		if(count($this->javaBlockPackets) > 0){
+			foreach($this->javaBlockPackets as $index => $packets){
+				World::getXZ($index, $chunkX, $chunkZ);
+				$javaPlayers = array_filter($this->getChunkPlayers($chunkX, $chunkZ), \pocketmine\network\JavaBridge::isJavaPlayer(...));
+				if(count($javaPlayers) > 0){
+					NetworkBroadcastUtils::broadcastPackets($javaPlayers, $packets);
+				}
+			}
+			$this->javaBlockPackets = [];
+		}
 	}
 
 	public function checkSleep() : void{
@@ -1213,6 +1230,21 @@ class World implements ChunkManager{
 
 	public function setSleepTicks(int $ticks) : void{
 		$this->sleepTicks = $ticks;
+	}
+
+	/**
+	 * @internal
+	 * BetterPMMP: Java Edition players cannot see a block while a piston moves it (it would vanish for a moment),
+	 * so they get to see it at its new place right away.
+	 */
+	public function showMovedBlockToJava(Vector3 $pos, Block $block) : void{
+		$hash = World::chunkHash($pos->getFloorX() >> Chunk::COORD_BIT_SIZE, $pos->getFloorZ() >> Chunk::COORD_BIT_SIZE);
+		$this->javaBlockPackets[$hash][] = UpdateBlockPacket::create(
+			BlockPosition::fromVector3($pos),
+			TypeConverter::getInstance()->getBlockTranslator()->internalIdToNetworkId($block->getStateId()),
+			UpdateBlockPacket::FLAG_NETWORK,
+			UpdateBlockPacket::DATA_LAYER_NORMAL
+		);
 	}
 
 	/**

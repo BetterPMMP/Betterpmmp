@@ -80,13 +80,16 @@ class VanillaCrafter extends GenericBedrockBlock{
 		$world = $this->position->getWorld();
 		if($powered && !$this->isTriggered()){
 			$world->setBlock($this->position, $this->withProperties(["triggered_bit" => true]), false);
-			$world->scheduleDelayedBlockUpdate($this->position, self::DELAY);
+			RedstonePower::trigger($this->position, $world, self::DELAY);
 		}elseif(!$powered && $this->isTriggered()){
 			$world->setBlock($this->position, $this->withProperties(["triggered_bit" => false, "crafting" => false]), false);
 		}
 	}
 
 	public function onScheduledUpdate() : void{
+		if(!RedstonePower::takeTrigger($this->position, $this->position->getWorld())){
+			return; // placed or loaded, not triggered
+		}
 		$tile = $this->tile();
 		if($tile === null){
 			return;

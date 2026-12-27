@@ -59,12 +59,39 @@ final class RedstonePower{
 		return $was !== $powered;
 	}
 
+	/** Whether the consumer was powered when it was last checked. */
+	public static function wasConsumerPowered(Vector3 $pos, World $world) : bool{
+		return isset(self::$poweredConsumers[$world->getId()][World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ())]);
+	}
+
 	public static function forgetConsumer(Vector3 $pos, World $world) : void{
 		unset(self::$poweredConsumers[$world->getId()][World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ())]);
 	}
 
+	/**
+	 * Blocks that were triggered and act at their next block tick. A block tick alone is not enough: blocks with
+	 * a tile also get one when they are placed and whenever their chunk is loaded.
+	 * @var bool[][]
+	 * @phpstan-var array<int, array<int, true>>
+	 */
+	private static array $triggered = [];
+
+	/** The block at this position was triggered and acts after the delay. */
+	public static function trigger(Vector3 $pos, World $world, int $delay) : void{
+		self::$triggered[$world->getId()][World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ())] = true;
+		$world->scheduleDelayedBlockUpdate($pos, $delay);
+	}
+
+	/** Whether the block tick at this position belongs to a trigger. Clears it. */
+	public static function takeTrigger(Vector3 $pos, World $world) : bool{
+		$hash = World::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
+		$triggered = isset(self::$triggered[$world->getId()][$hash]);
+		unset(self::$triggered[$world->getId()][$hash]);
+		return $triggered;
+	}
+
 	public static function forgetWorld(World $world) : void{
-		unset(self::$poweredConsumers[$world->getId()]);
+		unset(self::$poweredConsumers[$world->getId()], self::$triggered[$world->getId()]);
 	}
 
 	public static function isPowered(Block $receiver) : bool{
@@ -83,6 +110,25 @@ final class RedstonePower{
 		$z = $pos->getFloorZ();
 		return $world->isInWorld($x, $y, $z) && $world->isChunkLoaded($x >> 4, $z >> 4)
 			? $world->getBlockAt($x, $y, $z) : null;
+	}
+
+	/**
+	 * Whether a neighbour lies in a chunk that is not loaded. Its signal is unknown then, so the block keeps its
+	 * state and waits with a block tick, which only runs once the neighbours are loaded.
+	 */
+	public static function waitsForChunk(Block $block) : bool{
+		$pos = $block->getPosition();
+		$world = $pos->getWorld();
+		$x = $pos->getFloorX();
+		$z = $pos->getFloorZ();
+		if(
+			$world->isChunkLoaded(($x - 1) >> 4, $z >> 4) && $world->isChunkLoaded(($x + 1) >> 4, $z >> 4) &&
+			$world->isChunkLoaded($x >> 4, ($z - 1) >> 4) && $world->isChunkLoaded($x >> 4, ($z + 1) >> 4)
+		){
+			return false;
+		}
+		$world->scheduleDelayedBlockUpdate($pos, 1);
+		return true;
 	}
 
 	public static function side(Block $block, int $side) : ?Block{

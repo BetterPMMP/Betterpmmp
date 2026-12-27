@@ -84,6 +84,11 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] `/function` mit einer `.mcfunction`-Datei
 - [ ] `/tickingarea add` hält einen Bereich geladen
 - [ ] 5.91: Drachenkampf im neuen End – Drache fliegt ruhig, landet, speit Atem und Feuerbälle, nach dem Tod kommt kein zweiter
+- [ ] nach 5.91: Kolben und Klebekolben schieben und ziehen Blöcke sichtbar gleitend, auch Schleimgebilde
+- [ ] nach 5.91: Truhe mit Inhalt schieben und zurückziehen – alles noch da
+- [ ] nach 5.91: auf Kolben stehen, mit Schleimblock hochschleudern
+- [ ] nach 5.91: Repeater-Schaltung verlassen (weit weg) und zurückkommen – läuft weiter
+- [ ] nach 5.91, Java: Kolben und geschobene Blöcke werden richtig angezeigt
 - [ ] 5.91: vier Endkristalle auf dem Portal beschwören den Drachen neu, die Säulen stehen wieder
 - [ ] 5.91: Gateway führt zu den äußeren Inseln, dort gibt es End-Städte
 - [ ] 5.91, neuer Nether: Lavameere, Basaltdelta, Pilzwälder; keine Ruckler beim Fliegen

@@ -151,3 +151,22 @@ Kein Live-Test mit Client; nur statische Analyse (PHPStan Level 6) der geändert
 
 Getestet mit einer Testwelt, die die echte Block-Logik und die Update-Reihenfolge von
 `World` nachbildet: 13 Grundschaltungen und 15 Kolben/Beobachter/Werfer-Fälle.
+
+## Nach 5.91 — Kolben mit bewegten Blöcken, Chunkgrenzen
+
+- **Bewegte Blöcke** (`VanillaMovingBlock`, Tile `MovingBlock`): Während eines Schubs stehen am Ziel
+  `minecraft:moving_block`-Blöcke. Das Tile enthält den Block und seine Block-Entity, der Kolben nennt dem Client in
+  `AttachedBlocks` die bewegten Blöcke. Nach 2 Spielticks legt der Kolben sie ab. Fehlt der Kolben oder wurde der
+  Chunk entladen, legt sich der Block selbst ab.
+- **Reaktion der Blöcke** (`VanillaPiston::findReaction`): schieben, zerbrechen, fest, nur schieben (glasierte
+  Keramik, schwerer Kern). Block-Entities sind beweglich, außer Endertruhe, Zaubertisch, Leuchtfeuer, Spawner,
+  Plattenspieler u. a. Kürbis, Melone, Laub, Kakteen, Shulkerkisten und Laternen zerbrechen und droppen.
+- **Lebewesen und Items** werden mitgeschoben (Spieler bewegt ihr eigener Client).
+- **Chunkgrenzen**: Staub und Kolben, deren Nachbar-Chunk nicht geladen ist, behalten ihren Zustand und prüfen
+  neu, sobald er da ist (`RedstonePower::waitsForChunk`).
+- **Auslöser**: Werfer, Spender, Crafter und Befehlsblöcke handeln nur noch nach einem echten Signal
+  (`RedstonePower::trigger`), nicht beim Setzen oder Laden.
+
+Geprüft in der Simulation: 1.588 Repeater-Fälle, 205 Kolben-Fälle (alle Richtungen, Limit, Behälter, Schleim,
+Impulse, Speichern mitten im Schub, 700 zufällige Schaltvorgänge ohne verlorenen oder doppelten Block). Kein Test
+mit einem echten Client.

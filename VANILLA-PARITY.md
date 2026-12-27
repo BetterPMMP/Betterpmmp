@@ -17,7 +17,7 @@ Legende: ✅ weitgehend umgesetzt · 🟡 teilweise · ❌ fehlt
 | Zauntore | ✅ | **neu in 4.4** |
 | Notenblock | ✅ | **neu in 4.4**: Stimmen, Schlagen, steigende Flanke, Instrument nach Block darunter, nur mit Luft darüber |
 | Trichter | ✅ | **neu in 4.4**: Schieben/Ziehen, Item-Aufsammeln, 8-Tick-Cooldown, Sperre durch Redstone, Ofen-Seitenregeln, Doppeltruhen. Komposter und Braustand-Seitenregeln (5.86) |
-| Kolben / Klebekolben | ✅/🟡 | **neu in 4.7**: Bedrock-Regeln (keine Quasi-Konnektivität), Limit 12, Schleim/Honig ziehen Nachbarn mit, Obsidian/Tile-Blöcke unbeweglich, zerbrechliche Blöcke droppen, Kopf über PistonArm-Tile. Blöcke springen ohne moving_block-Animation |
+| Kolben / Klebekolben | 🟡 | Bedrock-Regeln (keine Quasi-Konnektivität), Limit 12, Schleim/Honig ziehen Nachbarn mit. Nach 5.91: Blöcke gleiten sichtbar (`moving_block`), Behälter wandern mit Inhalt, Lebewesen werden geschoben |
 | Beobachter | ✅ | **neu in 4.7**: 2 Ticks Verzögerung, 2 Ticks Impuls, stark versorgt nach hinten |
 | Werfer / Spender | ✅/🟡 | **neu in 4.7**: Inventar-UI, Pfeile, Schneebälle, Eier, EP-Flaschen, Wurftränke, Wasser/Lava-Eimer setzen und aufnehmen, Feuerzeug, Feuerkugel, Knochenmehl, TNT; Werfer füllt Container. Rüstung anlegen, Boote/Loren (5.86), Shulker |
 | Schienen + Loren | ✅/🟡 | **neu in 5.2**: Lore zum Mitfahren, folgt geraden, gebogenen und schrägen Schienen, Schwung mit Reibung, Antriebsschienen beschleunigen/bremsen, Aktivierungsschienen werfen ab. Fehlt: Truhen-/Trichter-/TNT-Lore, Sensorschiene |
@@ -56,6 +56,10 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 |---|---|
 | Ruckler mit vielen Spielern | Der Server suchte alle halbe Sekunde für jeden Spieler alle Bauwerke der Umgebung neu – behoben, das Ergebnis wird gemerkt. Simulation mit 20 Spielern: längster Tick von rund 385 auf rund 35 ms. Prüfungsspawner und Sculk-Kreischer werden sparsamer gesucht. Auf einem echten Server noch nicht gemessen |
 | Haken in neuen Gebieten | Dörfer, Prüfungskammern und Ruinenportale werden fast doppelt so schnell berechnet, mit genau demselben Ergebnis (445 Bauwerke verglichen). Pro Tick gibt es dafür ein Zeitlimit. Simulation: längster Haken beim Betreten von rund 105 auf rund 50 ms; eine große Ozeanruine kann beim ersten Mal noch länger brauchen |
+| Kolben | 🟡 Blöcke gleiten sichtbar statt zu springen und liegen nach 2 Spielticks an ihrem Platz. Truhen, Öfen, Fässer, Trichter usw. lassen sich wie in Bedrock samt Inhalt schieben. Kolben schieben Mobs und Items, Schleim schleudert, Honig trägt. Beobachter geben nach dem Schieben einen Impuls. Wird der Server mitten im Schub gespeichert, geht kein Block verloren. Java-Spieler sehen die Blöcke sofort am Ziel (ohne Gleiten) |
+| Kolben: falsch zerstörte Blöcke | Kupfertruhen, Regale, Woll- und Betonstufen, -treppen und Pappelzäune zerbrachen vor einem Kolben, Kupfertruhen und Regale samt Inhalt – behoben |
+| Redstone am Rand geladener Chunks | Wurde der Nachbar-Chunk entladen, ging Redstone-Staub aus und blieb nach dem Laden aus, samt Repeatern und Kolben dahinter – behoben. Wahrscheinlich der gemeldete Repeater-Fehler; Repeater selbst liefen in über 1.500 simulierten Schaltungen richtig |
+| Werfer, Spender, Crafter, Befehlsblöcke | Lösten beim Setzen und bei jedem Laden des Chunks einmal von selbst aus – behoben |
 
 ## Neu in 5.91
 

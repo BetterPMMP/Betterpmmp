@@ -1187,6 +1187,16 @@ abstract class Entity{
 		return $block->isSolid() && !$block->isTransparent() && $block->collidesWithBB($this->getBoundingBox());
 	}
 
+	/**
+	 * @internal
+	 * BetterPMMP: a piston or a block moved by a piston pushes the entity out of its way.
+	 */
+	public function pushByPiston(float $dx, float $dy, float $dz) : void{
+		$this->move($dx, $dy, $dz);
+		$this->updateMovement();
+		$this->scheduleUpdate();
+	}
+
 	protected function move(float $dx, float $dy, float $dz) : void{
 		$this->blocksAround = null;
 
