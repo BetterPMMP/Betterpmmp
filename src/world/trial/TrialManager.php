@@ -33,6 +33,7 @@ use function file_exists;
 use function file_get_contents;
 use function file_put_contents;
 use function floor;
+use function intdiv;
 use function is_array;
 use function json_decode;
 use function json_encode;
@@ -154,10 +155,13 @@ final class TrialManager{
 	public function tick() : void{
 		if(++$this->scanTicks >= 40){
 			$this->scanTicks = 0;
-			$this->discover();
+			$this->queueScan();
 			if($this->world->getServer()->getTick() % 1200 === 0){
 				$this->save();
 			}
+		}
+		if($this->scanQueue !== []){
+			$this->scanQueued();
 		}
 		foreach($this->active as $key => $_){
 			$this->tickSpawner($key);
@@ -203,47 +207,68 @@ final class TrialManager{
 		}
 	}
 
-	/** Finds trial spawners in the chunks around players (palette check first, so it is cheap). */
-	private function discover() : void{
-		$seen = [];
+	/** @var array<int, array{int, int}> chunk hash => chunk that still has to be searched in this round */
+	private array $scanQueue = [];
+	private int $scanPerTick = 1;
+
+	/** Queues the chunks around players; tick() searches a few of them per tick, so there is no spike. */
+	private function queueScan() : void{
 		foreach($this->world->getPlayers() as $player){
 			$cx = $player->getPosition()->getFloorX() >> Chunk::COORD_BIT_SIZE;
 			$cz = $player->getPosition()->getFloorZ() >> Chunk::COORD_BIT_SIZE;
 			for($x = $cx - 1; $x <= $cx + 1; ++$x){
 				for($z = $cz - 1; $z <= $cz + 1; ++$z){
-					if(isset($seen[World::chunkHash($x, $z)]) || !$this->world->isChunkLoaded($x, $z) || ($chunk = $this->world->getChunk($x, $z)) === null){
-						continue;
+					$this->scanQueue[World::chunkHash($x, $z)] = [$x, $z];
+				}
+			}
+		}
+		$this->scanPerTick = max(1, intdiv(count($this->scanQueue) + 38, 39));
+	}
+
+	private function scanQueued() : void{
+		$left = $this->scanPerTick;
+		foreach($this->scanQueue as $hash => [$x, $z]){
+			unset($this->scanQueue[$hash]);
+			$this->scanChunk($x, $z);
+			if(--$left <= 0){
+				return;
+			}
+		}
+	}
+
+	/** Finds trial spawners and vaults in a chunk (palette check first, so it is cheap). */
+	private function scanChunk(int $x, int $z) : void{
+		if(!$this->world->isChunkLoaded($x, $z) || ($chunk = $this->world->getChunk($x, $z)) === null){
+			return;
+		}
+		self::loadStates();
+		$states = (self::$spawnerStates ?? []) + (self::$vaultStates ?? []);
+		foreach($chunk->getSubChunks() as $sy => $sub){
+			$has = false;
+			foreach($sub->getBlockLayers() as $layer){
+				foreach($layer->getPalette() as $id){
+					if(isset($states[$id])){
+						$has = true;
+						break 2;
 					}
-					$seen[World::chunkHash($x, $z)] = true;
-					foreach($chunk->getSubChunks() as $sy => $sub){
-						$has = false;
-						foreach($sub->getBlockLayers() as $layer){
-							foreach($layer->getPalette() as $id){
-								if(self::isSpawnerState($id) || self::isVaultState($id)){
-									$has = true;
-									break 2;
-								}
+				}
+			}
+			if(!$has){
+				continue;
+			}
+			for($bx = 0; $bx < 16; ++$bx){
+				for($by = 0; $by < 16; ++$by){
+					for($bz = 0; $bz < 16; ++$bz){
+						$stateId = $sub->getBlockStateId($bx, $by, $bz);
+						if(self::isSpawnerState($stateId)){
+							$pos = new Vector3(($x << 4) + $bx, ($sy << 4) + $by, ($z << 4) + $bz);
+							if(!isset($this->active[self::key($pos)])){
+								$this->world->getLogger()->info("[Prüfungsspawner] gefunden bei " . self::key($pos) . (isset($this->cooldowns[self::key($pos)]) ? " (Abklingzeit noch " . max(0, $this->cooldowns[self::key($pos)] - time()) . " s)" : ""));
 							}
-						}
-						if(!$has){
-							continue;
-						}
-						for($bx = 0; $bx < 16; ++$bx){
-							for($by = 0; $by < 16; ++$by){
-								for($bz = 0; $bz < 16; ++$bz){
-									$stateId = $sub->getBlockStateId($bx, $by, $bz);
-									if(self::isSpawnerState($stateId)){
-										$pos = new Vector3(($x << 4) + $bx, ($sy << 4) + $by, ($z << 4) + $bz);
-										if(!isset($this->active[self::key($pos)])){
-											$this->world->getLogger()->info("[Prüfungsspawner] gefunden bei " . self::key($pos) . (isset($this->cooldowns[self::key($pos)]) ? " (Abklingzeit noch " . max(0, $this->cooldowns[self::key($pos)] - time()) . " s)" : ""));
-										}
-										$this->active[self::key($pos)] ??= [$pos, [], 0, 0, [], 0, 0];
-									}elseif(self::isVaultState($stateId)){
-										$pos = new Vector3(($x << 4) + $bx, ($sy << 4) + $by, ($z << 4) + $bz);
-										$this->knownVaults[self::key($pos)] ??= $pos;
-									}
-								}
-							}
+							$this->active[self::key($pos)] ??= [$pos, [], 0, 0, [], 0, 0];
+						}elseif(self::isVaultState($stateId)){
+							$pos = new Vector3(($x << 4) + $bx, ($sy << 4) + $by, ($z << 4) + $bz);
+							$this->knownVaults[self::key($pos)] ??= $pos;
 						}
 					}
 				}

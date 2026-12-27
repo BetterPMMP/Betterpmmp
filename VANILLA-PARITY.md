@@ -50,6 +50,12 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut bleiben Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
+## Nach 5.91 (noch nicht veröffentlicht)
+
+| System | Stand |
+|---|---|
+| Ruckler mit vielen Spielern | Der Server suchte alle halbe Sekunde für jeden Spieler alle Bauwerke der Umgebung neu – behoben, das Ergebnis wird gemerkt. Simulation mit 20 Spielern: längster Tick von rund 385 auf rund 35 ms. Prüfungsspawner und Sculk-Kreischer werden sparsamer gesucht. Auf einem echten Server noch nicht gemessen |
+
 ## Neu in 5.91
 
 Kurz auf einem echten Server angesehen: End, Nether, Dörfer, Bogen und Armbrust. Alles andere ist nur offline geprüft (Simulation mit der echten Welt-Klasse, Renderbilder).

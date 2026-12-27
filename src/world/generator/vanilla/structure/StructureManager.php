@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\world\generator\vanilla\BlockWriter;
+use function array_slice;
 use function count;
 
 /**
@@ -50,10 +51,6 @@ final class StructureManager{
 		return $this->cache[$key] = $structure->buildStart($this->ctx, $chunkX, $chunkZ);
 	}
 
-	/**
-	 * All structure starts overlapping a chunk.
-	 * @return StructureStart[]
-	 */
 	/** The start of a structure type at a start chunk, or null if none generates there. */
 	public function startOf(string $name, int $chunkX, int $chunkZ) : ?StructureStart{
 		foreach($this->structures as $structure){
@@ -64,7 +61,29 @@ final class StructureManager{
 		return null;
 	}
 
+	/** Chunks whose starts are remembered; mob spawning asks for the same chunks around players all the time. */
+	private const CHUNK_CACHE_LIMIT = 16384;
+
+	/** @var array<string, list<StructureStart>> "chunkX:chunkZ" => starts */
+	private array $chunkCache = [];
+
+	/**
+	 * All structure starts overlapping a chunk. The layout only depends on the seed, so the result is remembered.
+	 * @return StructureStart[]
+	 */
 	public function startsIn(int $chunkX, int $chunkZ) : array{
+		$key = $chunkX . ":" . $chunkZ;
+		if(isset($this->chunkCache[$key])){
+			return $this->chunkCache[$key];
+		}
+		if(count($this->chunkCache) >= self::CHUNK_CACHE_LIMIT){
+			$this->chunkCache = array_slice($this->chunkCache, self::CHUNK_CACHE_LIMIT >> 1, null, true); //drop the older half
+		}
+		return $this->chunkCache[$key] = $this->findStarts($chunkX, $chunkZ);
+	}
+
+	/** @return list<StructureStart> */
+	private function findStarts(int $chunkX, int $chunkZ) : array{
 		$minX = $chunkX << 4;
 		$minZ = $chunkZ << 4;
 		$result = [];

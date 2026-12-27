@@ -1523,11 +1523,12 @@ class World implements ChunkManager{
 		}
 
 		$blockFactory = $this->blockStateRegistry;
+		//BetterPMMP: game rule randomTickSpeed (Bedrock default 1 = the configured number of blocks)
+		$ticked = $this->tickedBlocksPerSubchunkPerTick * GameRules::int($this, "randomtickspeed");
 		foreach($chunk->getSubChunks() as $Y => $subChunk){
 			if(!$subChunk->isEmptyFast()){
 				$k = 0;
-				//BetterPMMP: game rule randomTickSpeed (Bedrock default 1 = the configured number of blocks)
-				for($i = 0, $ticked = $this->tickedBlocksPerSubchunkPerTick * GameRules::int($this, "randomtickspeed"); $i < $ticked; ++$i){
+				for($i = 0; $i < $ticked; ++$i){
 					if(($i % 5) === 0){
 						//60 bits will be used by 5 blocks (12 bits each)
 						$k = mt_rand(0, (1 << 60) - 1);
