@@ -43,6 +43,8 @@ final class JigsawStructure extends Structure{
 
 	/** chunks around the drawn chunk in which a building on the surface looks for a place */
 	private const SEARCH = 6;
+	/** how far the pieces of /place jigsaw may reach from the first one */
+	private const POOL_DISTANCE = 80;
 	/** @var array<string, string> biome group of the abandoned camps by biome */
 	private const CAMPS = [
 		B::BAMBOO_JUNGLE => "bamboo_jungle", B::BIRCH_FOREST => "birch_forest", B::CHERRY_GROVE => "cherry_grove", B::FLOWER_FOREST => "flower_forest", B::FOREST => "forest",
@@ -150,7 +152,7 @@ final class JigsawStructure extends Structure{
 	}
 
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
-		if($this->condition !== null && !($this->condition)($ctx, $chunkX, $chunkZ, $random)){
+		if(!$this->forced && $this->condition !== null && !($this->condition)($ctx, $chunkX, $chunkZ, $random)){
 			return null;
 		}
 		$site = $this->site($ctx, $chunkX, $chunkZ);
@@ -161,14 +163,30 @@ final class JigsawStructure extends Structure{
 		$y = $this->height === null ? null : $random->nextRange($this->height[0], $this->height[1]);
 		$pieces = Jigsaw::layout($ctx, $random, $pool, $x, $y, $this->offset, $z, $this->depth, $this->distance, $this->expansionHack,
 			$this->aliases !== null ? ($this->aliases)($random) : [], $this->anchor);
+		return $pieces === [] ? null : $this->assemble($pieces, $chunkX, $chunkZ, $random, str_contains($pool, "desert"));
+	}
+
+	/**
+	 * A structure from any template pool, for /place jigsaw.
+	 *
+	 * @param string $anchor name of the jigsaw block of the first piece that comes to the position
+	 */
+	public static function fromPool(StructureContext $ctx, string $pool, string $anchor, int $depth, int $x, int $y, int $z, Random $random) : ?StructureStart{
+		$pieces = Jigsaw::layout($ctx, $random, $pool, $x, $y, 0, $z, $depth, self::POOL_DISTANCE, false, [], $anchor);
 		if($pieces === []){
 			return null;
 		}
+		$self = new self("jigsaw", 1, 0, 0, static fn(int $biome) : string => $pool, $depth, self::POOL_DISTANCE, false, [$y, $y], 0, "", $anchor);
+		return $self->assemble($pieces, $x >> 4, $z >> 4, $random, false);
+	}
+
+	/** @param non-empty-list<JigsawPiece> $pieces */
+	private function assemble(array $pieces, int $chunkX, int $chunkZ, Random $random, bool $sand) : StructureStart{
 		$start = new StructureStart($this->name, $chunkX, $chunkZ, $this->isSurface());
 		$start->templates = true;
 		$start->evidence = static fn() : array => self::evidence($pieces);
 		if($this->terrain !== ""){
-			$this->addTerrain($start, $pieces, str_contains($pool, "desert"));
+			$this->addTerrain($start, $pieces, $sand);
 		}
 		foreach($pieces as $piece){
 			$box = $piece->box;
@@ -176,6 +194,7 @@ final class JigsawStructure extends Structure{
 				$this->draw($c, $r, $piece);
 			}, $random->nextInt()));
 			foreach(Jigsaw::parts($piece->element) as $part){
+				$start->templateNames[VanillaTemplates::name($part["location"])] = true;
 				self::markMobs($start, $part["location"], $piece->x, $piece->y, $piece->z, $piece->rotation);
 				if(str_starts_with($part["location"], "minecraft:trial_chambers/spawner/")){
 					$this->markSpawner($start, $piece, $part["location"]);
@@ -194,6 +213,14 @@ final class JigsawStructure extends Structure{
 	private function site(StructureContext $ctx, int $chunkX, int $chunkZ) : ?array{
 		$x = ($chunkX << 4) + 8;
 		$z = ($chunkZ << 4) + 8;
+		if($this->forced){
+			//right here; in a biome without this structure it looks like the one of the plains, taiga ...
+			$pool = ($this->pool)($ctx->biomeAt($x, $this->height[0] ?? 64, $z));
+			foreach([B::PLAINS, B::TAIGA, B::FOREST] as $biome){
+				$pool ??= ($this->pool)($biome);
+			}
+			return $pool === null ? null : [$x, $z, $pool];
+		}
 		if(!$this->isSurface()){
 			$pool = ($this->pool)($ctx->biomeAt($x, $this->height[0] ?? 64, $z));
 			return $pool === null ? null : [$x, $z, $pool];

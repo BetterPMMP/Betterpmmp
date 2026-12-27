@@ -159,7 +159,7 @@ final class UndergroundFeatures{
 		$w->setBlock($x, $y, $z, VanillaBlocks::MONSTER_SPAWNER(), LootTables::spawnerNbt($mob));
 	}
 
-	private function geode(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
+	public function geode(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
 		$radius = 4.0 + $r->nextFloat() * 2.5;
 		$basalt = VanillaBlocks::SMOOTH_BASALT();
 		$calcite = VanillaBlocks::CALCITE();
@@ -307,7 +307,7 @@ final class UndergroundFeatures{
 		return $block instanceof \pocketmine\block\Opaque && str_ends_with($block->getName(), " Ore");
 	}
 
-	private function fossil(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
+	public function fossil(BlockWriter $w, int $x, int $y, int $z, Random $r) : void{
 		if(VanillaTemplates::available()){
 			//bones first, then ore over a tenth of them: coal, or diamonds in the depths
 			$name = "fossil/" . ($r->nextBoolean() ? "skull_" : "spine_") . (1 + $r->nextBoundedInt(4));

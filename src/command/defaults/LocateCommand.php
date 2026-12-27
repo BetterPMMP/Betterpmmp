@@ -40,6 +40,11 @@ final class LocateCommand extends WorldEditingCommand{
 		$this->setPermission(DefaultPermissionNames::COMMAND_LOCATE);
 	}
 
+	/** The name of a structure in the world generators for one of the names used in commands. */
+	public static function structureName(string $name) : string{
+		return self::ALIASES[$name] ?? $name;
+	}
+
 	public function execute(CommandSender $sender, string $commandLabel, array $args){
 		if(count($args) < 1){
 			throw new InvalidCommandSyntaxException();
@@ -58,7 +63,7 @@ final class LocateCommand extends WorldEditingCommand{
 		foreach($manager->getStructures() as $structure){
 			$known[$structure->getName()] = true;
 		}
-		$wanted = self::ALIASES[$name] ?? $name;
+		$wanted = self::structureName($name);
 		if(!isset($known[$wanted])){
 			$sender->sendMessage("§cUnknown structure for this dimension: " . $name . ". Available: " . implode(", ", array_keys($known)));
 			return true;

@@ -94,6 +94,13 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] 5.92: Mit 1.26.50 oder 1.26.60 joinen – kein Ruckler für die anderen (ab dem zweiten Spieler)
 - [ ] 5.92: Kupfergolem bauen (Kupferblock, geschnitzter Kürbis) – er öffnet die Kupfertruhe sichtbar und sortiert in andere Truhen
 - [ ] 5.92: Honigwabe, Axt und Schere am Kupfergolem; Rechtsklick auf die Statue wechselt die Pose
+- [ ] 5.92: `/place structure village` und `/place structure trial_chambers` – alles steht, Server ruckelt kaum
+- [ ] 5.92: `/place feature oak_tree_feature` und `/place feature amethyst_geode_feature ~ ~-20 ~`
+- [ ] 5.92: `/music play record.cat 1 3`, `/music volume 0.3`, `/music queue record.11`, `/music stop 3`
+- [ ] 5.92: NPC im Kreativmodus antippen (als Operator) – Text und Knöpfe eintragen, im Überlebensmodus antippen und Knopf drücken
+- [ ] 5.92: `/dialogue open` mit einer Dialog-Datei; dasselbe mit einem Java-Spieler
+- [ ] 5.92: `/aimassist @s set`, `/controlscheme @s set camera_relative`, `/camerashake add @s 1 2`
+- [ ] 5.92: `/event entity @e[type=creeper] minecraft:become_charged`; Creeper mit Feuerzeug anzünden
 - [ ] 5.92: `/inputpermission set @s jump disabled` sperrt das Springen, `enabled` gibt es wieder frei
 - [ ] 5.92: Kolben und Klebekolben schieben und ziehen Blöcke sichtbar gleitend, auch Schleimgebilde
 - [ ] 5.92: Truhe mit Inhalt schieben und zurückziehen – alles noch da

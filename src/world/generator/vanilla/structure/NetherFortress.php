@@ -101,7 +101,7 @@ final class NetherFortress extends PiecewiseStructure{
 	}
 
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
-		if(!self::isFortress($ctx->seed, $chunkX, $chunkZ)){
+		if(!$this->forced && !self::isFortress($ctx->seed, $chunkX, $chunkZ)){
 			return null;
 		}
 		//a fortress without blazes or nether wart is no use to anybody: take the best of a few layouts

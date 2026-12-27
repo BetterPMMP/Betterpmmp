@@ -399,7 +399,27 @@ abstract class GenericCreeperMob extends GenericHostileMob{
 	public function saveNBT() : CompoundTag{ $nbt = parent::saveNBT(); $nbt->setByte("powered", $this->powered ? 1 : 0); return $nbt; }
 	private const FUSE_DURATION_TICKS = 30;
 	private int $fuseTicks = -1;
+	/** BetterPMMP: lit with flint and steel or by /event - it explodes, whoever is near */
+	private bool $lit = false;
+	public function ignite() : void{ if(!$this->lit){ $this->lit = true; $this->fuseTicks = max(0, $this->fuseTicks); $this->networkPropertiesDirty = true; } }
+	/** Swells like next to a player; goes on only while there is one. */
+	public function startFuse() : void{ if($this->fuseTicks < 0){ $this->fuseTicks = 0; $this->networkPropertiesDirty = true; } }
+	public function stopFuse() : void{ $this->lit = false; $this->fuseTicks = -1; $this->networkPropertiesDirty = true; }
+	public function onInteract(Player $player, \pocketmine\math\Vector3 $clickPos) : bool{
+		$held = $player->getInventory()->getItemInHand();
+		if(!$held instanceof \pocketmine\item\FlintSteel || $this->lit){ return parent::onInteract($player, $clickPos); }
+		$this->getWorld()->addSound($this->getPosition(), new \pocketmine\world\sound\FlintSteelSound());
+		if($player->hasFiniteResources()){ $held->applyDamage(1); $player->getInventory()->setItemInHand($held); }
+		$this->ignite();
+		return true;
+	}
 	protected function tickWandering(int $tickDiff) : void{
+		if($this->lit){
+			$this->setMotion(new \pocketmine\math\Vector3(0, $this->getMotion()->y, 0));
+			$this->fuseTicks += $tickDiff; $this->networkPropertiesDirty = true;
+			if($this->fuseTicks >= self::FUSE_DURATION_TICKS){ $this->lit = false; $this->detonate(); }
+			return;
+		}
 		$target = $this->findTarget($tickDiff); if($target === null){ if($this->fuseTicks !== -1){ $this->fuseTicks = -1; $this->networkPropertiesDirty = true; } parent::tickWandering($tickDiff); return; }
 		$distanceSquared = $this->getPosition()->distanceSquared($target->getPosition()); $visible = $this->hasLineOfSight($this->getEyePos(), $target->getEyePos());
 		if($this->fuseTicks >= 0){ if($distanceSquared > 49 || !$visible){ $this->fuseTicks = -1; $this->networkPropertiesDirty = true; }else{ $this->fuseTicks += $tickDiff; $this->networkPropertiesDirty = true; if($this->fuseTicks >= self::FUSE_DURATION_TICKS){ $this->detonate(); return; } $motion = $this->getMotion(); $this->setMotion(new \pocketmine\math\Vector3(0, $motion->y, 0)); return; } }
@@ -3204,8 +3224,10 @@ class NautilusMob extends GenericSwimmingAnimalMob implements \pocketmine\entity
 }
 
 class NpcMob extends GenericAnimalMob{
+	/** BetterPMMP: stands still, cannot be hurt in survival, talks through dialogues ({@link \pocketmine\entity\npc\NpcDialogues}) */
+	use \pocketmine\entity\npc\NpcTrait;
 	protected const ENTITY_ID = EntityIds::NPC;
-	protected const DISPLAY_NAME = "Npc";
+	protected const DISPLAY_NAME = "NPC";
 	protected const SPAWN_EGG_GETTER = "NPC_SPAWN_EGG";
 	protected const HEIGHT = 2.1;
 	protected const WIDTH = 0.6;

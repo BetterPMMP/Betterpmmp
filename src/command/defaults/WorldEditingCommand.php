@@ -21,6 +21,7 @@ use pocketmine\world\Position;
 use pocketmine\world\World;
 use function cos;
 use function deg2rad;
+use function is_numeric;
 use function sin;
 use function str_starts_with;
 use function strtolower;
@@ -86,6 +87,14 @@ abstract class WorldEditingCommand extends VanillaCommand{
 
 	private static function number(string $value) : float{
 		return $value === "" ? 0.0 : (float) $value;
+	}
+
+	/** A number within limits; anything else is a wrong use of the command. */
+	protected function boundedFloat(string $value, float $min, float $max) : float{
+		if(!is_numeric($value) || (float) $value < $min || (float) $value > $max){
+			throw new InvalidCommandSyntaxException();
+		}
+		return (float) $value;
 	}
 
 	/** A block from its name ("stone", "minecraft:oak_planks"); null if there is no such block. */

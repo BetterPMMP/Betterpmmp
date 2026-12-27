@@ -35,10 +35,10 @@ final class AncientCity extends SimpleStructure{
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
 		//vanilla: only below terrain with low erosion (where the deep dark is)
-		if($this->isDeepDark !== null && !($this->isDeepDark)($x, $z)){
+		if(!$this->forced && $this->isDeepDark !== null && !($this->isDeepDark)($x, $z)){
 			return false;
 		}
-		if($ctx->heightAt($x, $z) < 75){
+		if(!$this->forced && $ctx->heightAt($x, $z) < 75){
 			return false;
 		}
 		$y = self::Y;

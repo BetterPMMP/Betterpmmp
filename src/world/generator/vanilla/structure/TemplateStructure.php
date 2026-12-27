@@ -118,7 +118,7 @@ final class TemplateStructure extends SimpleStructure{
 					if($y === null){
 						$box = Jigsaw::box(["element_type" => "minecraft:single_pool_element", "location" => $name], $x, 0, $z, $rotation);
 						$y = self::groundLevel($ctx, $box[0], $box[2], $box[3], $box[5]);
-						if($y > 54){
+						if($y > 54 && !$ctx->forced){
 							return; //too shallow
 						}
 					}
@@ -256,6 +256,7 @@ final class TemplateStructure extends SimpleStructure{
 		}
 		$element = ["element_type" => "minecraft:single_pool_element", "location" => $name, "projection" => "rigid"];
 		$box = Jigsaw::box($element, $x, $y, $z, $rotation);
+		$start->templateNames[$name] = true;
 		if($start->evidence === null){
 			$start->templates = true;
 			$first = new JigsawPiece($element, $x, $y, $z, $rotation, $box, 0);

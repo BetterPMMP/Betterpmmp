@@ -37,6 +37,23 @@ use function usort;
  */
 final class TargetSelector{
 
+	/** The player whom "@initiator" means while an NPC runs its commands */
+	private static ?Player $initiator = null;
+
+	/**
+	 * Runs something in which "@initiator" means a player (commands of NPC dialogues).
+	 * @phpstan-param \Closure() : void $run
+	 */
+	public static function withInitiator(Player $player, \Closure $run) : void{
+		$before = self::$initiator;
+		self::$initiator = $player;
+		try{
+			$run();
+		}finally{
+			self::$initiator = $before;
+		}
+	}
+
 	public static function isSelector(string $target) : bool{
 		return strlen($target) >= 2 && $target[0] === "@";
 	}
@@ -51,11 +68,14 @@ final class TargetSelector{
 			$player = $server->getPlayerExact($target) ?? $server->getPlayerByPrefix($target);
 			return $player === null ? [] : [$player];
 		}
-		$kind = strtolower($target[1]);
-		$args = self::parseArguments(substr($target, 2));
+		$byInitiator = str_starts_with(strtolower($target), "@initiator");
+		$kind = $byInitiator ? "initiator" : strtolower($target[1]);
+		$args = self::parseArguments(substr($target, $byInitiator ? 10 : 2));
 		$origin = self::origin($sender, $server);
 
-		if($kind === "s"){
+		if($byInitiator){
+			$candidates = self::$initiator !== null && self::$initiator->isOnline() ? [self::$initiator] : [];
+		}elseif($kind === "s"){
 			$self = $sender instanceof ExecuteContext ? $sender->executor : $sender;
 			$candidates = $self instanceof Entity && !$self->isClosed() ? [$self] : [];
 		}elseif($kind === "e" || $kind === "n"){

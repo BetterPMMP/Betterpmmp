@@ -15,6 +15,9 @@ namespace pocketmine\world\generator\vanilla\structure;
  * biome at a position and an estimate of the surface height.
  */
 final class StructureContext{
+	/** Placed by hand, see Structure::buildForced() */
+	public bool $forced = false;
+
 	/**
 	 * @phpstan-param \Closure(int, int, int) : int $biomeAt
 	 * @phpstan-param \Closure(int, int) : int $heightAt

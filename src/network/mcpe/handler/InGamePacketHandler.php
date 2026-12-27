@@ -691,6 +691,12 @@ class InGamePacketHandler extends PacketHandler{
 		return true;
 	}
 
+	public function handleNpcRequest(\pocketmine\network\mcpe\protocol\NpcRequestPacket $packet) : bool{
+		//BetterPMMP: buttons of NPC dialogues
+		\pocketmine\entity\npc\NpcDialogues::handleRequest($this->player, $packet);
+		return true;
+	}
+
 	public function handleScriptMessage(\pocketmine\network\mcpe\protocol\ScriptMessagePacket $packet) : bool{
 		//BetterPMMP: inventory clicks of Java Edition players, forwarded by the BetterViaBedrock ViaProxy plugin
 		if($packet->getMessageId() === "betterpmmp:java_click" && \pocketmine\network\JavaBridge::isJavaPlayer($this->player)){

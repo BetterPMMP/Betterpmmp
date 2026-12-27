@@ -33,7 +33,7 @@ final class TrialChamber extends SimpleStructure{
 	}
 
 	protected function layout(StructureContext $ctx, int $x, int $z, Random $random, StructureStart $start) : bool{
-		if($ctx->heightAt($x, $z) < 50){
+		if(!$this->forced && $ctx->heightAt($x, $z) < 50){
 			return false; // not under oceans
 		}
 		$y = -40 + $random->nextBoundedInt(16);

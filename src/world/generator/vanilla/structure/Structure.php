@@ -19,6 +19,9 @@ use function floor;
  */
 abstract class Structure{
 
+	/** Placed by hand (/place): biome, distance and chance do not matter. */
+	protected bool $forced = false;
+
 	/** Structure type name (also used for logging/debug). */
 	abstract public function getName() : string;
 
@@ -91,6 +94,19 @@ abstract class Structure{
 	public function buildStart(StructureContext $ctx, int $chunkX, int $chunkZ) : ?StructureStart{
 		$random = new Random(($ctx->seed ^ ($chunkX * 0x5DEECE66D) ^ ($chunkZ * 0xB) ^ $this->getSalt()) & 0x7fffffffffff);
 		$start = $this->createStart($ctx, $chunkX, $chunkZ, $random);
+		return $start !== null && !$start->isEmpty() ? $start : null;
+	}
+
+	/**
+	 * Builds the start in a chunk where the world would not have one, for /place. Null only if it cannot be laid out
+	 * at all (templates missing).
+	 */
+	public function buildForced(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
+		$copy = clone $this;
+		$copy->forced = true;
+		$ctx = clone $ctx;
+		$ctx->forced = true;
+		$start = $copy->createStart($ctx, $chunkX, $chunkZ, $random);
 		return $start !== null && !$start->isEmpty() ? $start : null;
 	}
 

@@ -173,6 +173,18 @@ class SimpleCommandMap implements CommandMap{
 			new \pocketmine\command\defaults\LootCommand(),
 			new \pocketmine\command\defaults\RecipeCommand(),
 			new \pocketmine\command\defaults\AchievementsCommand(),
+			new \pocketmine\command\defaults\PlaceCommand(),
+			new \pocketmine\command\defaults\MusicCommand(),
+			new \pocketmine\command\defaults\DialogueCommand(),
+			new \pocketmine\command\defaults\MobeventCommand(),
+			new \pocketmine\command\defaults\EventCommand(),
+			new \pocketmine\command\defaults\ScripteventCommand(),
+			new \pocketmine\command\defaults\AimassistCommand(),
+			new \pocketmine\command\defaults\ControlschemeCommand(),
+			new \pocketmine\command\defaults\CamerashakeCommand(),
+			new \pocketmine\command\defaults\TitlerawCommand(),
+			new \pocketmine\command\defaults\SetmaxplayersCommand(),
+			new \pocketmine\command\defaults\ReloadCommand(),
 		]);
 	}
 
@@ -250,7 +262,7 @@ class SimpleCommandMap implements CommandMap{
 	 * @param string[] $args
 	 */
 	private function executeWithSelectors(CommandSender $sender, Command $command, string $label, array $args) : void{
-		static $selectorAware = ["kill", "testfor", "testforblock", "testforblocks", "clearspawnpoint", "playanimation", "inputpermission", "replaceitem", "loot", "recipe", "achievements", "tellraw", "playsound", "say", "me", "summon", "gamerule", "setblock", "fill", "clone", "execute", "scoreboard", "tag", "function", "stopsound", "damage", "tp", "effect", "spreadplayers", "ride", "fog", "hud", "camera", "schedule", "tickingarea", "structure"];
+		static $selectorAware = ["kill", "testfor", "testforblock", "testforblocks", "clearspawnpoint", "playanimation", "inputpermission", "replaceitem", "loot", "recipe", "achievements", "tellraw", "playsound", "say", "me", "summon", "gamerule", "setblock", "fill", "clone", "execute", "scoreboard", "tag", "function", "stopsound", "damage", "tp", "effect", "spreadplayers", "ride", "fog", "hud", "camera", "schedule", "tickingarea", "structure", "place", "music", "dialogue", "mobevent", "event", "scriptevent", "aimassist", "controlscheme", "camerashake", "titleraw"];
 		$index = null;
 		foreach($args as $i => $arg){
 			if(\pocketmine\command\utils\TargetSelector::isSelector($arg) && strtolower($arg) !== "@s"){

@@ -44,7 +44,7 @@ final class EndCity extends Structure{
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
 		$x = ($chunkX << 4) + 7;
 		$z = ($chunkZ << 4) + 7;
-		if($x * $x + $z * $z < 1024 * 1024){
+		if(!$this->forced && $x * $x + $z * $z < 1024 * 1024){
 			return null;
 		}
 		$rotation = $random->nextBoundedInt(4);
@@ -52,7 +52,7 @@ final class EndCity extends Structure{
 		$dx = $rotation === 1 || $rotation === 2 ? -5 : 5;
 		$dz = $rotation === 2 || $rotation === 3 ? -5 : 5;
 		$y = min($ctx->heightAt($x, $z), $ctx->heightAt($x, $z + $dz), $ctx->heightAt($x + $dx, $z), $ctx->heightAt($x + $dx, $z + $dz));
-		if($y < 60){
+		if(!$this->forced && $y < 60){
 			return null;
 		}
 		$sizes = [];

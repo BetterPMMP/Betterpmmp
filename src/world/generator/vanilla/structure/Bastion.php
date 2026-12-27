@@ -32,12 +32,12 @@ final class Bastion extends Structure{
 	public function isSurface() : bool{ return false; }
 
 	protected function createStart(StructureContext $ctx, int $chunkX, int $chunkZ, Random $random) : ?StructureStart{
-		if(NetherFortress::isFortress($ctx->seed, $chunkX, $chunkZ)){
+		if(!$this->forced && NetherFortress::isFortress($ctx->seed, $chunkX, $chunkZ)){
 			return null;
 		}
 		$x = ($chunkX << 4) + 8;
 		$z = ($chunkZ << 4) + 8;
-		if($ctx->biomeAt($x, 64, $z) === B::BASALT_DELTAS){
+		if(!$this->forced && $ctx->biomeAt($x, 64, $z) === B::BASALT_DELTAS){
 			return null;
 		}
 		$start = new StructureStart($this->getName(), $chunkX, $chunkZ, false);

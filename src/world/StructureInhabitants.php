@@ -164,18 +164,7 @@ final class StructureInhabitants{
 			return true;
 		}
 		foreach($ready as $name => [$x, $y, $z]){
-			$parts = explode(":", $name);
-			if($parts[0] === "spawner"){
-				$block = $world->getBlockAt($x, $y, $z);
-				if($block instanceof GenericBedrockBlock && $block->getBedrockName() === "minecraft:trial_spawner"){
-					$world->getTrialManager()->setSpawnerMob(new Vector3($x, $y, $z), "minecraft:" . $parts[1]);
-				}
-			}elseif(isset(self::CLASSES[$parts[1]])){
-				$spot = $start->templates ? self::floorNear($world, $x, $y, $z, $parts[1] === "drowned") : (self::fits($world, $parts[1], $x, $y, $z) ? $y : null);
-				if($spot !== null){
-					self::spawn($world, $parts[1], new Vector3($x + 0.5, $spot, $z + 0.5), ($parts[3] ?? "") === "baby");
-				}
-			}
+			self::fill($world, $start, $name, $x, $y, $z);
 			$done[$key . "#" . $name] = true;
 			unset($open[$name]);
 		}
@@ -187,6 +176,30 @@ final class StructureInhabitants{
 			$done[$key] = true;
 		}
 		return true;
+	}
+
+	/** Fills all spots of a structure that was just built by hand (/place). */
+	public static function settleNow(World $world, StructureStart $start) : void{
+		foreach($start->markers as $name => [$x, $y, $z]){
+			if((str_starts_with((string) $name, "mob:") || str_starts_with((string) $name, "spawner:")) && $world->isChunkLoaded($x >> 4, $z >> 4)){
+				self::fill($world, $start, (string) $name, $x, $y, $z);
+			}
+		}
+	}
+
+	private static function fill(World $world, StructureStart $start, string $name, int $x, int $y, int $z) : void{
+		$parts = explode(":", $name);
+		if($parts[0] === "spawner"){
+			$block = $world->getBlockAt($x, $y, $z);
+			if($block instanceof GenericBedrockBlock && $block->getBedrockName() === "minecraft:trial_spawner"){
+				$world->getTrialManager()->setSpawnerMob(new Vector3($x, $y, $z), "minecraft:" . $parts[1]);
+			}
+		}elseif(isset(self::CLASSES[$parts[1]])){
+			$spot = $start->templates ? self::floorNear($world, $x, $y, $z, $parts[1] === "drowned") : (self::fits($world, $parts[1], $x, $y, $z) ? $y : null);
+			if($spot !== null){
+				self::spawn($world, $parts[1], new Vector3($x + 0.5, $spot, $z + 0.5), ($parts[3] ?? "") === "baby");
+			}
+		}
 	}
 
 	private static function spawn(World $world, string $kind, Vector3 $position, bool $baby) : void{

@@ -60,7 +60,7 @@ final class Mineshaft extends Structure{
 		$surface = $ctx->heightAt($x, $z);
 		$biome = $ctx->biomeAt($x, 64, $z);
 		$mesa = $biome === B::MESA || $biome === B::MESA_BRYCE || $biome === B::MESA_PLATEAU_STONE;
-		if($biome === B::DEEP_OCEAN || $biome === B::DEEP_COLD_OCEAN || $biome === B::DEEP_FROZEN_OCEAN || $biome === B::DEEP_LUKEWARM_OCEAN){
+		if(!$this->forced && ($biome === B::DEEP_OCEAN || $biome === B::DEEP_COLD_OCEAN || $biome === B::DEEP_FROZEN_OCEAN || $biome === B::DEEP_LUKEWARM_OCEAN)){
 			return null;
 		}
 		$y = $mesa ? min($surface - 12, 40 + $random->nextBoundedInt(30)) : -40 + $random->nextBoundedInt(min(70, max(10, $surface - 50)));

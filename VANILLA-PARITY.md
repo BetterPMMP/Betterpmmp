@@ -47,7 +47,7 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Kern | – |
 | Blöcke ohne Funktion | Puzzleblock (Jigsaw; der Generator nutzt das Verfahren seit 5.89, der Block selbst hat kein Menü) |
 | Fortschritt | Xbox-Erfolge kann ein Server nicht vergeben; Rezeptbuch und Erfolge der Java-Spieler zeigt die Bridge nicht als Fenster |
-| Befehle | `/dialogue`, `/event`, `/mobevent`, `/music`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/place` |
+| Befehle | `/changesetting`, `/permission`, `/packstack`; bei `/place structure` die Schalter ignoreStartHeight, keepJigsaws und Wasser; `/event` kennt die Ereignisse mit sichtbarer Wirkung, nicht jedes aus den Dateien des Spiels |
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleiben die Räume im Ozeanmonument und der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
@@ -62,7 +62,8 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Kupfer altert | 🟡 offline geprüft – jeder ungewachste Kupferblock, auch Türen, Truhen, Statuen und Blitzableiter; jüngeres Kupfer in der Nähe bremst, älteres beschleunigt; Blitze reinigen |
 | Kupfergolem | 🟡 offline geprüft – trägt bis zu 16 Items aus Kupfertruhen in passende oder leere Truhen, altert in vier Stufen, wird zur Statue, Wachs, Axt, Schere und Blitz wirken, Blume vom Eisengolem. Beim Bauen wird der Kupferblock zur Kupfertruhe |
 | Kupfergolem-Statue | 🟡 offline geprüft – vier Posen, Axt weckt den Golem wieder auf, sein Name bleibt |
-| Befehle | 🟡 offline geprüft – `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`, `/inputpermission`, `/clearspawnpoint` |
+| Befehle | 🟡 offline geprüft – `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`, `/inputpermission`, `/clearspawnpoint`, `/place`, `/music`, `/dialogue`, `/event`, `/mobevent`, `/scriptevent`, `/aimassist`, `/controlscheme`, `/camerashake`, `/titleraw`, `/setmaxplayers`, `/reload`, `/allowlist` |
+| NPC | 🟡 offline geprüft – steht fest, unverwundbar im Überleben, Dialoge aus `behavior_packs/*/dialogue/*.json` oder im Editor (Operator im Kreativmodus), Java-Spieler bekommen ein Formular |
 | Rezepte freischalten | 🟡 offline geprüft – 2144 von 3081 Rezepten sind erst gesperrt und werden durch ihre Zutat frei, Truhen durch 10 belegte Plätze, Boote durch Wasser. Spielregeln `recipesUnlock` und `doLimitedCrafting`, Befehl `/recipe` |
 | Erfolge | 🟡 offline geprüft – 55 eigene Erfolge nach dem Vorbild des Spiels, mit Einblendung, Chat-Nachricht und `/achievements`; abschaltbar in `betterpmmp.yml` |
 | Böse Prüfungen | 🟡 offline geprüft – alle 8 Sekunden fallen Trank, Pfeil, Feuerkugel oder Windkugel von oben |
