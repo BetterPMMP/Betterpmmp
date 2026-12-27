@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace pocketmine\world;
 
-use pocketmine\block\Leaves;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\block\Wood;
 use pocketmine\command\CommandSender;
@@ -148,7 +147,7 @@ final class StructurePlacer{
 		$lz = $z & Chunk::COORD_MASK;
 		for($y = $chunk->getHighestBlockAt($lx, $lz) ?? $world->getMinY(); $y > $world->getMinY(); --$y){
 			$block = $registry->fromStateId($chunk->getBlockStateId($lx, $y, $lz));
-			if($block->isSolid() && !$block instanceof Leaves && !$block instanceof Wood){
+			if($block->isSolid() && !\pocketmine\world\generator\vanilla\VanillaTrees::isLeaves($block) && !$block instanceof Wood && !$block instanceof \pocketmine\block\VanillaPillarLog){
 				return $y;
 			}
 		}

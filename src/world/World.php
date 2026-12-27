@@ -2549,7 +2549,12 @@ class World implements ChunkManager{
 				$ev->cancel();
 			}
 
-			if($player->isAdventure(true) && !$ev->isCancelled()){
+			//BetterPMMP: allow, deny and border blocks
+			$rights = BuildRights::mayBuild($player, $this, $vector->getFloorX(), $vector->getFloorY(), $vector->getFloorZ());
+			if($rights === false || (BuildRights::isOperatorBlock($target) && !BuildRights::isExempt($player))){
+				$ev->cancel();
+			}
+			if($player->isAdventure(true) && $rights !== true && !$ev->isCancelled()){
 				$canBreak = false;
 				$itemParser = LegacyStringToItemParser::getInstance();
 				foreach($item->getCanDestroy() as $v){
@@ -2670,6 +2675,10 @@ class World implements ChunkManager{
 				$this->logger->info("[Block] " . $player->getName() . " darf " . $blockClicked->getBedrockName() . " nicht benutzen: PlayerInteractEvent wurde abgebrochen (Schutz-Plugin?)");
 			}
 			if(!$ev->isCancelled()){
+				//BetterPMMP: without sneaking the chest opens, with honeycomb or an axe sneaking waxes or scrapes it
+				if($player->isSneakPressed() && $blockClicked instanceof \pocketmine\block\VanillaCopperChest && $blockClicked->treat($item, $player)){
+					return true;
+				}
 				if($ev->useBlock() && $blockClicked->onInteract($item, $face, $clickVector, $player, $returnedItems)){
 					return true;
 				}
@@ -2736,7 +2745,16 @@ class World implements ChunkManager{
 				$ev->cancel();
 			}
 
-			if($player->isAdventure(true) && !$ev->isCancelled()){
+			//BetterPMMP: allow, deny and border blocks
+			$rights = null;
+			foreach($tx->getBlocks() as [$x, $y, $z, $placed]){
+				$rights = BuildRights::mayBuild($player, $this, $x, $y, $z);
+				if($rights === false || (BuildRights::isOperatorBlock($placed) && !BuildRights::isExempt($player))){
+					$ev->cancel();
+					break;
+				}
+			}
+			if($player->isAdventure(true) && $rights !== true && !$ev->isCancelled()){
 				$canPlace = false;
 				$itemParser = LegacyStringToItemParser::getInstance();
 				foreach($item->getCanPlaceOn() as $v){

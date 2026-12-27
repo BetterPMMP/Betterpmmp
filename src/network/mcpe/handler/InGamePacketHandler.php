@@ -671,7 +671,17 @@ class InGamePacketHandler extends PacketHandler{
 
 	public function handleCommandBlockUpdate(\pocketmine\network\mcpe\protocol\CommandBlockUpdatePacket $packet) : bool{
 		//BetterPMMP: command block screen (operators in creative mode)
-		if(!$packet->isBlock || !\pocketmine\block\VanillaCommandBlock::canEdit($this->player)){
+		if(!\pocketmine\block\VanillaCommandBlock::canEdit($this->player)){
+			return true;
+		}
+		if(!$packet->isBlock){
+			$cart = $this->player->getWorld()->getEntity($packet->minecartActorRuntimeId);
+			if($cart instanceof \pocketmine\entity\object\CommandBlockMinecartEntity && $cart->getPosition()->distanceSquared($this->player->getLocation()) <= 10000){
+				$cart->setCommand($packet->command, $packet->shouldTrackOutput);
+				if($packet->name !== ""){
+					$cart->setNameTag($packet->name);
+				}
+			}
 			return true;
 		}
 		$pos = new Vector3($packet->blockPosition->getX(), $packet->blockPosition->getY(), $packet->blockPosition->getZ());
@@ -944,6 +954,10 @@ class InGamePacketHandler extends PacketHandler{
 		$nbt = $packet->nbt->getRoot();
 		if(!($nbt instanceof CompoundTag)) throw new AssumptionFailedError("PHPStan should ensure this is a CompoundTag"); //for phpstorm's benefit
 
+		if($block instanceof \pocketmine\block\VanillaJigsawBlock){
+			$block->applySettings($this->player, $nbt);
+			return true;
+		}
 		if($block instanceof \pocketmine\block\VanillaGenericSign){
 			//BetterPMMP: signs of new wood types (poplar...)
 			foreach([Sign::TAG_FRONT_TEXT => true, Sign::TAG_BACK_TEXT => false] as $tagName => $front){

@@ -27,6 +27,7 @@ use pocketmine\player\Player;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\BlockTransaction;
+use pocketmine\world\Position;
 use pocketmine\world\World;
 use function array_map;
 use function assert;
@@ -37,6 +38,7 @@ use function min;
 use function str_replace;
 use function str_ends_with;
 use function str_starts_with;
+use function mb_strcut;
 use function strlen;
 use function substr;
 
@@ -371,6 +373,32 @@ class VanillaCommandBlock extends GenericBedrockBlock{
 		return $tile !== null && $tile->successCount > 0;
 	}
 
+	/**
+	 * Runs a command like a command block at a place: "~" and "@p" start there.
+	 * @return array{bool, string} success and output
+	 */
+	public static function run(Position $at, string $command, bool $trackOutput, ?\pocketmine\entity\Entity $executor = null) : array{
+		$world = $at->getWorld();
+		$server = $world->getServer();
+		$sender = new CommandBlockSender($server, $server->getLanguage());
+		try{
+			$ok = $server->dispatchCommand(\pocketmine\command\utils\ExecuteContext::of($sender)->with($executor, $at), str_starts_with($command, "/") ? substr($command, 1) : $command);
+		}catch(\Throwable $e){
+			$ok = false;
+			$sender->output = $e->getMessage();
+		}
+		$output = strlen($sender->output) > 512 ? mb_strcut($sender->output, 0, 512) : $sender->output;
+		//game rule commandBlockOutput: operators nearby see what the block did, like vanilla
+		if($trackOutput && $output !== "" && \pocketmine\world\GameRules::bool($world, "commandblockoutput")){
+			foreach($world->getPlayers() as $player){
+				if($player->hasPermission(\pocketmine\permission\DefaultPermissions::ROOT_OPERATOR)){
+					$player->sendMessage(TextFormat::GRAY . TextFormat::ITALIC . "[@: " . $output . "]");
+				}
+			}
+		}
+		return [$ok, $output];
+	}
+
 	/** Runs the command and then the chain block in front. */
 	public function execute(int $depth) : void{
 		$tile = $this->tile();
@@ -379,30 +407,11 @@ class VanillaCommandBlock extends GenericBedrockBlock{
 		if($tile === null || $depth > min(self::MAX_CHAIN, \pocketmine\world\GameRules::int($world, "maxcommandchainlength")) || !\pocketmine\world\GameRules::bool($world, "commandblocksenabled")){
 			return;
 		}
-		$command = $tile->command;
-		if(str_starts_with($command, "/")){
-			$command = (string) substr($command, 1);
-		}
 		$tile->successCount = 0;
-		if($command !== "" && $this->conditionMet()){
-			$server = Server::getInstance();
-			$sender = new CommandBlockSender($server, $server->getLanguage());
-			try{
-				$ok = $server->dispatchCommand($sender, $command);
-			}catch(\Throwable $e){
-				$ok = false;
-				$sender->output = $e->getMessage();
-			}
+		if($tile->command !== "" && $this->conditionMet()){
+			[$ok, $output] = self::run(Position::fromObject($this->position->add(0.5, 0.5, 0.5), $world), $tile->command, $tile->trackOutput);
 			$tile->successCount = $ok ? 1 : 0;
-			$tile->lastOutput = strlen($sender->output) > 512 ? substr($sender->output, 0, 512) : $sender->output;
-			//game rule commandBlockOutput: operators nearby see what the block did, like vanilla
-			if($tile->trackOutput && $sender->output !== "" && \pocketmine\world\GameRules::bool($world, "commandblockoutput")){
-				foreach($world->getPlayers() as $player){
-					if($player->hasPermission(\pocketmine\permission\DefaultPermissions::ROOT_OPERATOR)){
-						$player->sendMessage(TextFormat::GRAY . TextFormat::ITALIC . "[@: " . $tile->lastOutput . "]");
-					}
-				}
-			}
+			$tile->lastOutput = $output;
 		}
 		$tile->changed();
 		[$dx, $dy, $dz] = Facing::OFFSET[$this->getFacing()];

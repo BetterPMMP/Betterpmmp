@@ -22,7 +22,7 @@ Current version: **5.92-vanilla-beta.1** (API 5.51.0, plugins for PocketMine-MP 
 
 ### World generation
 - New overworld generator like 1.18+: world height −64 to 319, deepslate, multi-noise
-  biomes (50+ surface biomes, lush caves, deep dark, dripstone caves), mountains up to
+  biomes (50+ surface biomes, lush, dripstone, sulfur and ice caves, deep dark), mountains up to
   y 200+, rivers, coasts, all 9 ocean types.
 - Caves: cheese, spaghetti and noodle caves, ravines, geodes, lakes, fossils, lava below y −55.
 - Pale garden biome (1.21.4) with pale oaks, hanging moss, eyeblossoms and creaking hearts.
@@ -142,8 +142,8 @@ Aktuelle Version: **5.92-vanilla-beta.1** (API 5.51.0, Plugins für PocketMine-M
 
 ### Weltgenerierung
 - Neuer Oberwelt-Generator wie ab 1.18: Welthöhe −64 bis 319, Tiefenschiefer,
-  Multi-Noise-Biome (über 50 Oberflächenbiome, üppige Höhlen, Tiefes Dunkel,
-  Tropfsteinhöhlen), Berge über y 200, Flüsse, Küsten, alle 9 Ozeanarten.
+  Multi-Noise-Biome (über 50 Oberflächenbiome, üppige Höhlen, Tropfstein-, Schwefel- und
+  Eishöhlen, Tiefes Dunkel), Berge über y 200, Flüsse, Küsten, alle 9 Ozeanarten.
 - Höhlen: Käse-, Spaghetti- und Nudelhöhlen, Schluchten, Geoden, Seen, Fossilien, Lava unter y −55.
 - Blassgarten (1.21.4) mit Blasseichen, hängendem Moos, Augenblüten und Knarzherzen.
 - Seit 5.89 entstehen die meisten Strukturen aus Mojangs Bauplänen, die der Server einmal bei Mojang lädt.

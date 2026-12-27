@@ -68,6 +68,35 @@ class VanillaCopperChest extends GenericBedrockBlock{
 
 	public function setWaxed(bool $waxed) : self{ return $this->variant($this->getOxidation(), $waxed); }
 
+	/** Honeycomb waxes the chest, an axe takes off the wax or a layer of oxidation. Returns whether it did something. */
+	public function treat(Item $item, ?Player $player) : bool{
+		if($item->getTypeId() === \pocketmine\item\ItemTypeIds::HONEYCOMB && !$this->isWaxed()){
+			$new = $this->setWaxed(true);
+			$item->pop();
+			$sound = new \pocketmine\world\sound\CopperWaxApplySound();
+			$step = "on";
+		}elseif($item instanceof \pocketmine\item\Axe && $this->isWaxed()){
+			$new = $this->setWaxed(false);
+			$item->applyDamage(1);
+			$sound = new \pocketmine\world\sound\CopperWaxRemoveSound();
+			$step = "off";
+		}elseif($item instanceof \pocketmine\item\Axe && ($younger = $this->getOxidation()->getPrevious()) !== null){
+			$new = $this->setOxidation($younger);
+			$item->applyDamage(1);
+			$sound = new \pocketmine\world\sound\ScrapeSound();
+			$step = null;
+		}else{
+			return false;
+		}
+		$world = $this->position->getWorld();
+		CopperWeathering::replace($this, $new);
+		$world->addSound($this->position, $sound);
+		if($player !== null && $step !== null){
+			\pocketmine\achievement\Achievements::step($player, "wax_on_wax_off", $step);
+		}
+		return true;
+	}
+
 	public function ticksRandomly() : bool{
 		return !$this->isWaxed() && $this->getOxidation() !== CopperOxidation::OXIDIZED;
 	}

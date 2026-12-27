@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace pocketmine\block\tile;
 
 use pocketmine\block\CyclingPotentSulfur;
+use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\world\World;
 
 /**
  * Holds the phase-shift countdown at runtime only ({@see CyclingPotentSulfur});
@@ -32,7 +34,15 @@ use pocketmine\nbt\tag\CompoundTag;
  */
 final class PotentSulfur extends Tile{
 
+	private const WAKE_TICKS = 10;
+
 	private int $heartbeatsUntilPhaseShift = 0;
+
+	/** The clock of a geyser is a scheduled update, and those are not saved: it starts again with the chunk. */
+	public function __construct(World $world, Vector3 $pos){
+		parent::__construct($world, $pos);
+		$world->scheduleDelayedBlockUpdate($pos, self::WAKE_TICKS);
+	}
 
 	public function readSaveData(CompoundTag $nbt) : void{
 		//NOOP

@@ -11,7 +11,6 @@ namespace pocketmine\world\generator\vanilla\structure;
 
 use pocketmine\block\Block;
 use pocketmine\block\Flowable;
-use pocketmine\block\Leaves;
 use pocketmine\block\Liquid;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\block\VanillaBlocks;
@@ -43,7 +42,7 @@ final class TerrainAdapter{
 		if($block instanceof Liquid){
 			return 1;
 		}
-		return !$block->isSolid() || $block instanceof Flowable || $block instanceof Leaves || $block instanceof Wood ? 0 : 2;
+		return !$block->isSolid() || $block instanceof Flowable || \pocketmine\world\generator\vanilla\VanillaTrees::isLeaves($block) || $block instanceof Wood || $block instanceof \pocketmine\block\VanillaPillarLog ? 0 : 2;
 	}
 
 	/** Highest ground or water block of a column below trees and plants. */

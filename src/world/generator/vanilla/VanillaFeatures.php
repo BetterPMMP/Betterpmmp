@@ -43,6 +43,13 @@ final class VanillaFeatures{
 	/** Small and large trees of the usual kinds; false if there was no room. */
 	public static function tree(BlockWriter $w, int $x, int $y, int $z, string $kind, Random $r, bool $snow = false) : bool{
 		[$log, $leaves] = match($kind){
+			"poplar", "red_poplar", "orange_poplar", "yellow_poplar", "fallen_poplar" => [
+				\pocketmine\block\ExtraVanillaBlocks::get("minecraft:poplar_log") ?? VanillaBlocks::BIRCH_LOG(),
+				\pocketmine\block\ExtraVanillaBlocks::get("minecraft:" . (match($kind){
+					"red_poplar", "orange_poplar", "yellow_poplar" => $kind,
+					default => ["red_poplar", "orange_poplar", "yellow_poplar"][$r->nextBoundedInt(3)]
+				}) . "_leaves") ?? VanillaBlocks::BIRCH_LEAVES()
+			],
 			"birch", "tall_birch", "fallen_birch" => [VanillaBlocks::BIRCH_LOG(), VanillaBlocks::BIRCH_LEAVES()],
 			"spruce", "pine", "fallen_spruce", "mega_spruce", "mega_pine" => [VanillaBlocks::SPRUCE_LOG(), VanillaBlocks::SPRUCE_LEAVES()],
 			"jungle", "jungle_plain", "fallen_jungle" => [VanillaBlocks::JUNGLE_LOG(), VanillaBlocks::JUNGLE_LEAVES()],
@@ -50,6 +57,8 @@ final class VanillaFeatures{
 		};
 		$tree = new VanillaTrees($w, $r, $log, $leaves);
 		$grown = match($kind){
+			"poplar", "red_poplar", "orange_poplar", "yellow_poplar" => $tree->poplar($x, $y, $z),
+			"fallen_poplar" => $tree->fallenPoplar($x, $y, $z),
 			"birch" => $tree->round($x, $y, $z, 5 + $r->nextBoundedInt(3)),
 			"tall_birch" => $tree->round($x, $y, $z, 5 + $r->nextBoundedInt(3) + $r->nextBoundedInt(7)),
 			"spruce" => $tree->spruce($x, $y, $z),

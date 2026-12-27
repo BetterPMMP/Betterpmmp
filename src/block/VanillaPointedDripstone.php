@@ -26,74 +26,9 @@ use function mt_rand;
  * goes and breaks. A hanging tip under a dripstone with water or lava two
  * blocks above slowly fills a cauldron up to 10 blocks below it.
  */
-class VanillaPointedDripstone extends GenericBedrockBlock{
+class VanillaPointedDripstone extends VanillaSpeleothem{
 
-	private function isHanging() : bool{
-		$tag = $this->getStateData()->getStates()["hanging"] ?? null;
-		return $tag !== null && (int) $tag->getValue() === 1;
-	}
-
-	private function thickness() : string{
-		$tag = $this->getStateData()->getStates()["dripstone_thickness"] ?? null;
-		return $tag === null ? "tip" : (string) $tag->getValue();
-	}
-
-	public function isSolid() : bool{
-		return false;
-	}
-
-	protected function recalculateCollisionBoxes() : array{
-		return [new AxisAlignedBB(0.3125, 0, 0.3125, 0.6875, 1, 0.6875)];
-	}
-
-	public function onEntityLand(Entity $entity) : ?float{
-		if(!$this->isHanging() && $this->thickness() === "tip" && $entity instanceof Living){
-			$distance = $entity->getFallDistance();
-			$entity->resetFallDistance();
-			$damage = max(0, ((int) $distance + 2) * 2 - 2);
-			if($damage > 0){
-				$entity->attack(new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_FALL, $damage));
-			}
-		}
-		return null;
-	}
-
-	public function onNearbyBlockChange() : void{
-		$support = $this->getSide($this->isHanging() ? Facing::UP : Facing::DOWN);
-		$ok = $support->isSolid() || ($support instanceof self && $support->isHanging() === $this->isHanging());
-		if(!$ok){
-			if($this->isHanging()){
-				$this->fall();
-				return;
-			}
-			$this->position->getWorld()->useBreakOn($this->position);
-		}
-	}
-
-	/**
-	 * A stalactite without support falls: it hurts what is below it
-	 * (2 per block fallen, up to 40) and breaks into an item where it lands.
-	 */
-	private function fall() : void{
-		$world = $this->position->getWorld();
-		$x = $this->position->getFloorX();
-		$y = $this->position->getFloorY();
-		$z = $this->position->getFloorZ();
-		$world->setBlockAt($x, $y, $z, VanillaBlocks::AIR());
-		$landY = $y - 1;
-		while($landY > $world->getMinY() && $world->getBlockAt($x, $landY, $z)->canBeReplaced()){
-			--$landY;
-		}
-		$distance = $y - $landY;
-		$damage = min(40, 2 * $distance);
-		foreach($world->getNearbyEntities(new AxisAlignedBB($x, $landY + 1, $z, $x + 1, $y, $z + 1)) as $entity){
-			if($entity instanceof Living){
-				$entity->attack(new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_FALLING_BLOCK, $damage));
-			}
-		}
-		$world->dropItem(new \pocketmine\math\Vector3($x + 0.5, $landY + 1.2, $z + 0.5), $this->asItem());
-		$world->addSound(new \pocketmine\math\Vector3($x + 0.5, $landY + 1, $z + 0.5), new VanillaSound(LevelSoundEvent::DRIP_WATER_POINTED_DRIPSTONE));
-	}
+	protected function landSound() : \pocketmine\world\sound\Sound{ return new VanillaSound(LevelSoundEvent::DRIP_WATER_POINTED_DRIPSTONE); }
 
 	public function ticksRandomly() : bool{
 		return $this->isHanging() && $this->thickness() === "tip";

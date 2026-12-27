@@ -86,6 +86,15 @@ final class ExtraVanillaBlocks{
 		"minecraft:powder_snow" => [VanillaPowderSnow::class, null],
 		"minecraft:honey_block" => [VanillaHoneyBlock::class, null],
 		"minecraft:pointed_dripstone" => [VanillaPointedDripstone::class, null],
+		"minecraft:sulfur_spike" => [VanillaSpeleothem::class, null],
+		"minecraft:icicle" => [VanillaSpeleothem::class, null],
+		"minecraft:ice_crystal" => [VanillaIceCrystal::class, null],
+		"minecraft:shelf_mushroom" => [VanillaShelfMushroom::class, null],
+		"minecraft:red_shrub" => [VanillaGroundPlant::class, null],
+		"minecraft:moss_carpet" => [VanillaMossCarpet::class, null],
+		"minecraft:pale_moss_carpet" => [VanillaMossCarpet::class, null],
+		"minecraft:sculk_vein" => [VanillaSculkVein::class, null],
+		"minecraft:jigsaw" => [VanillaJigsawBlock::class, \pocketmine\block\tile\JigsawBlock::class],
 		"minecraft:turtle_egg" => [VanillaTurtleEgg::class, null],
 		"minecraft:scaffolding" => [VanillaScaffolding::class, null],
 		"minecraft:cherry_sapling" => [VanillaSapling::class, null],
@@ -229,12 +238,12 @@ final class ExtraVanillaBlocks{
 				}
 			}
 			$props = $properties[$name] ?? [];
-			$hardness = (float) ($props["hardness"] ?? 1.0);
+			$hardness = in_array($name, ["minecraft:allow", "minecraft:deny", "minecraft:border_block"], true) ? -1.0 : (float) ($props["hardness"] ?? 1.0);
 			$opacity = (float) ($props["opacity"] ?? 1.0);
 			$brightness = (float) ($props["brightness"] ?? 0.0);
 			$solid = !($hardness <= 0.0 && $opacity <= 0.0) && !self::isNonSolid($name);
 			$transparent = $opacity < 1.0;
-			$light = (int) max(0, min(15, round($brightness * 15)));
+			$light = (int) max(0, min(15, round($brightness))); //the table counts from 0 to 15
 			$hasItem = array_key_exists($name, $itemMap) && !self::isTechnical($name);
 			$breakInfo = $hardness < 0 ? BlockBreakInfo::indestructible() : new BlockBreakInfo($hardness, self::toolType($name), 0, (float) ($props["blastResistance"] ?? $hardness * 5));
 			[$class, $tileClass] = self::BEHAVIOURS[$name] ?? [self::shapeClass($name, $states[$default] ?? null), null];
@@ -291,9 +300,7 @@ final class ExtraVanillaBlocks{
 	private static function isTechnical(string $name) : bool{
 		return match($name){
 			"minecraft:moving_block", "minecraft:piston_arm_collision", "minecraft:sticky_piston_arm_collision",
-			"minecraft:bubble_column", "minecraft:end_gateway", "minecraft:border_block", "minecraft:allow", "minecraft:deny",
-			"minecraft:jigsaw", "minecraft:structure_block", "minecraft:command_block", "minecraft:chain_command_block",
-			"minecraft:repeating_command_block", "minecraft:camera", "minecraft:chalkboard" => true,
+			"minecraft:bubble_column", "minecraft:end_gateway", "minecraft:camera", "minecraft:chalkboard" => true,
 			default => false
 		};
 	}

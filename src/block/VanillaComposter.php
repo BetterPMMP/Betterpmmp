@@ -43,7 +43,7 @@ class VanillaComposter extends GenericBedrockBlock{
 			$has("apple", "beetroot", "carrot", "cocoa", "fern", "lily pad", "melon", "mushroom", "nether wart", "potato", "pumpkin", "sea pickle", "wheat", "fungus", "roots", "azalea", "dandelion", "poppy", "orchid",
 				"allium", "bluet", "tulip", "daisy", "cornflower", "lily of the valley", "sunflower", "lilac", "rose", "peony", "spore blossom", "moss block", "shroomlight", "big dripleaf") && !$has("seeds", "golden", "slice", "poisonous") => 65,
 			$has("melon slice", "cactus", "sugar cane", "vines", "tall grass", "dripleaf", "glow lichen", "nether sprouts") => 50,
-			$has("seeds", "leaves", "sapling", "grass", "kelp", "seagrass", "sweet berries", "glow berries", "moss carpet", "hanging roots", "propagule", "pitcher pod", "petals", "wildflowers", "leaf litter", "bush") => 30,
+			$has("seeds", "leaves", "sapling", "grass", "kelp", "seagrass", "sweet berries", "glow berries", "moss carpet", "hanging roots", "propagule", "pitcher pod", "petals", "wildflowers", "leaf litter", "bush", "shrub") => 30,
 			default => 0,
 		};
 	}

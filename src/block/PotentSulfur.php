@@ -43,6 +43,11 @@ class PotentSulfur extends Opaque{
 		}
 	}
 
+	/** Generated in a pool or a spring: finds out what it is. */
+	public function onScheduledUpdate() : void{
+		$this->onNearbyBlockChange();
+	}
+
 	/**
 	 * Called on the new target block immediately after a variant swap.
 	 */

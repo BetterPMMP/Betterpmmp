@@ -1517,6 +1517,14 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$delta = $to->distanceSquared($from);
 		$deltaAngle = abs($this->lastLocation->yaw - $to->yaw) + abs($this->lastLocation->pitch - $to->pitch);
 
+		//BetterPMMP: border blocks close their column; whoever stands in one may leave it
+		if(($from->getFloorX() !== $to->getFloorX() || $from->getFloorZ() !== $to->getFloorZ()) && $from->getWorld() === $to->getWorld()
+			&& \pocketmine\world\BuildRights::isBorder($to->getWorld(), $to->getFloorX(), $to->getFloorZ())
+			&& !\pocketmine\world\BuildRights::isBorder($from->getWorld(), $from->getFloorX(), $from->getFloorZ()) && !\pocketmine\world\BuildRights::isExempt($this)){
+			$this->revertMovement($from);
+			return;
+		}
+
 		if($delta > 0.0001 || $deltaAngle > 1.0){
 			if(PlayerMoveEvent::hasHandlers()){
 				$ev = new PlayerMoveEvent($this, $from, $to);

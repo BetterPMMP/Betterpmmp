@@ -23,6 +23,7 @@ class VariantMinecart extends GenericBedrockItem{
 			"minecraft:tnt_minecart" => TntMinecartEntity::class,
 			"minecraft:chest_minecart" => \pocketmine\entity\object\ChestMinecartEntity::class,
 			"minecraft:hopper_minecart" => \pocketmine\entity\object\HopperMinecartEntity::class,
+			"minecraft:command_block_minecart" => \pocketmine\entity\object\CommandBlockMinecartEntity::class,
 			default => MinecartEntity::class,
 		};
 		if(MinecartEntity::placeOnRail($player, $player->getWorld(), $blockClicked->getPosition(), $class)){

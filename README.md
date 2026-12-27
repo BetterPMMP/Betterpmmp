@@ -62,7 +62,7 @@ Nether and the End with their bosses.
 
 **World generation**
 - Terrain like 1.18+: height −64 to 319, deepslate, 50+ biomes from multi-noise, mountains, rivers, all ocean types
-- Cheese, spaghetti and noodle caves, lush caves, dripstone caves, the deep dark, geodes, fossils
+- Cheese, spaghetti and noodle caves, lush, dripstone, sulfur and ice caves, the deep dark, geodes, fossils
 - Built from Mojang's own building plans (downloaded once from Mojang on the first start): villages in five
   styles, pillager outposts, bastions, ancient cities, trial chambers, mansions, shipwrecks, igloos and more
 - Also mineshafts, strongholds, temples and ocean monuments
@@ -215,6 +215,12 @@ or be deleted.
 ## What's new
 
 **5.92**
+- New biomes in new areas: dappled forest with wide poplars, sulfur caves with geysers and sulfur cubes, ice caves
+  with icicles and frostbites. `/locate biome <name>` finds them
+- Sulfur cubes swallow blocks and turn into balls that bounce, slide, burn or explode, depending on the block
+- Blocks that did nothing now work: dripstone from the ceiling, icicles, sulfur spikes, shelf mushrooms, sculk veins,
+  moss carpets, allow, deny and border blocks, minecarts with command block
+- Command blocks run where they stand: `~ ~ ~` and `@p` used to start at the world spawn
 - Structures rebuilt after the game's measurements: nether fortresses with arched bridges and castles, strongholds,
   mineshafts with chest minecarts, ocean monuments, desert and jungle temples, witch huts with a black cat
 - Woodland mansions with three storeys, branching corridors, secret rooms and a different floor plan every time
@@ -230,7 +236,8 @@ or be deleted.
   taming, breeding, riding, spawn eggs, and a plugin API for all of it
 - New commands: `/loot`, `/replaceitem`, `/testfor`, `/testforblock`, `/testforblocks`, `/playanimation`,
   `/inputpermission`, `/clearspawnpoint`, `/titleraw`, `/camerashake`, `/controlscheme`, `/aimassist`,
-  `/scriptevent`, `/event entity`, `/mobevent`, `/setmaxplayers`, `/reload`, `/allowlist`
+  `/scriptevent`, `/event entity`, `/mobevent`, `/setmaxplayers`, `/reload`, `/allowlist`, `/changesetting`,
+  `/permission`, `/packstack`
 - `/place` builds structures, features and jigsaw pieces in an existing world, spread over many ticks
 - `/music` plays, queues, fades and stops music
 - NPCs talk: `/dialogue`, dialogue files of behavior packs, an editor for operators in creative mode;
@@ -239,7 +246,8 @@ or be deleted.
 - Wool muffles vibrations; in ominous trials potions, arrows and fire charges fall from the ceiling
 - Less lag with many players: structure lookups are remembered (longest tick in a simulation with 20 players
   about 385 ms before, about 35 ms after)
-- Fixed: custom mobs with natural spawning crashed the server
+- Fixed: geysers stopped after a restart, many blocks glowed too brightly, custom mobs with natural spawning
+  crashed the server
 - Checked offline, not yet on a live server
 
 **5.91**
@@ -284,11 +292,12 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 - Nether fortresses, mineshafts, strongholds, ocean monuments, desert and jungle temples and witch huts follow the
   game's measurements, but are our own code: rooms inside the ocean monument and some details differ
 - In worlds from before 5.92, eyes of ender may miss a stronghold that was already generated
+- New biomes only appear in areas nobody has visited yet; the border to old areas can be visible
 - Achievements are kept on the server; the game does not let servers give Xbox achievements
 - How Java players see custom blocks, items and mobs has not been tested much
 
-[`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists every block and item that is registered but has no
-behaviour yet.
+[`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists the blocks and items that have no
+behaviour of their own yet or only a part of it.
 
 Found a bug? Open an [issue](https://github.com/BetterPMMP/Betterpmmp/issues) with the server log, your
 BetterPMMP version and whether it happened on Bedrock or Java.

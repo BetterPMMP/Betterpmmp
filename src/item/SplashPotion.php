@@ -25,6 +25,7 @@ namespace pocketmine\item;
 
 use pocketmine\data\runtime\RuntimeDataDescriber;
 use pocketmine\entity\Location;
+use pocketmine\entity\projectile\LingeringPotion;
 use pocketmine\entity\projectile\SplashPotion as SplashPotionEntity;
 use pocketmine\entity\projectile\Throwable;
 use pocketmine\player\Player;
@@ -62,9 +63,7 @@ class SplashPotion extends ProjectileItem{
 	}
 
 	protected function createEntity(Location $location, Player $thrower) : Throwable{
-		$projectile = new SplashPotionEntity($location, $thrower, $this->potionType);
-		$projectile->setLinger($this->linger);
-		return $projectile;
+		return $this->linger ? new LingeringPotion($location, $thrower, $this->potionType) : new SplashPotionEntity($location, $thrower, $this->potionType);
 	}
 
 	public function getThrowForce() : float{

@@ -102,6 +102,12 @@ class Overworld extends Generator{
 		return OverworldBiomeBuilder::pick($t, $h, $c, $e, $w);
 	}
 
+	private Simplex $caveNoise;
+	private int $sulfur;
+	private int $cinnabar;
+	/** @var array<string, array{float, float}> waves of the cave rock by column */
+	private array $caveWaves = [];
+
 	public function __construct(int $seed, string $preset){
 		parent::__construct($seed, $preset);
 		$this->climate = new OverworldClimate($seed);
@@ -117,6 +123,9 @@ class Overworld extends Generator{
 		$this->entrance = new Simplex($r, 2, 0.5, 1 / 110);
 		$this->surfaceNoise = new Simplex($r, 2, 0.5, 1 / 24);
 
+		$this->caveNoise = new Simplex(new Random($seed ^ 0x5C1F0E), 2, 0.5, 1 / 40);
+		$this->sulfur = VanillaBlocks::SULFUR()->getStateId();
+		$this->cinnabar = VanillaBlocks::CINNABAR()->getStateId();
 		$this->air = VanillaBlocks::AIR()->getStateId();
 		$this->stone = VanillaBlocks::STONE()->getStateId();
 		$this->deepslate = VanillaBlocks::DEEPSLATE()->getStateId();
@@ -538,17 +547,10 @@ class Overworld extends Generator{
 	private function applyCaveBiomes(array $subChunks, int $baseX, int $baseZ, array $colH, array $cellClimate) : void{
 		for($cx = 0; $cx < 4; ++$cx){
 			for($cz = 0; $cz < 4; ++$cz){
-				[$t, $h, $c, $e] = $cellClimate[$cx][$cz];
+				[$t, $h, $c, $e, $w] = $cellClimate[$cx][$cz];
 				$surface = $colH[$cx * 4 + 2][$cz * 4 + 2];
 				for($y = self::MIN_Y; $y < $surface - 24; $y += 4){
-					$biome = null;
-					if($e < -0.45 && $y < -16 && $surface > 70){
-						$biome = B::DEEP_DARK;
-					}elseif($h > 0.55){
-						$biome = B::LUSH_CAVES;
-					}elseif($c > 0.65){
-						$biome = B::DRIPSTONE_CAVES;
-					}
+					$biome = OverworldBiomeBuilder::cave($t, $h, $c, $e, $w, $y, $surface);
 					if($biome === null){
 						continue;
 					}
@@ -560,6 +562,36 @@ class Overworld extends Generator{
 								$biomes->set($cx * 4 + $lx, ($y + $ly) & 15, $cz * 4 + $lz, $biome);
 							}
 						}
+					}
+					if($biome === B::SULFUR_CAVES || $biome === B::ICE_CAVES){
+						$this->caveRock($sub, $baseX, $baseZ, $cx * 4, $y, $cz * 4, $biome === B::SULFUR_CAVES);
+					}
+				}
+			}
+		}
+	}
+
+	/** Wavy layers of sulfur and cinnabar, or packed ice with pockets of calcite and stone; ore grows only in what stays stone. */
+	private function caveRock(SubChunk $sub, int $baseX, int $baseZ, int $x0, int $y0, int $z0, bool $sulfur) : void{
+		for($x = $x0; $x < $x0 + 4; ++$x){
+			for($z = $z0; $z < $z0 + 4; ++$z){
+				$key = ($baseX + $x) . ":" . ($baseZ + $z);
+				if(!isset($this->caveWaves[$key])){
+					if(count($this->caveWaves) >= 256){
+						$this->caveWaves = [];
+					}
+					$this->caveWaves[$key] = [$this->caveNoise->noise2D($baseX + $x, $baseZ + $z, true) * 18, $this->caveNoise->noise2D($baseZ + $z + 5000, $baseX + $x - 5000, true) * 0.9];
+				}
+				[$shift, $lift] = $this->caveWaves[$key];
+				for($y = $y0; $y < $y0 + 4; ++$y){
+					$id = $sub->getBlockStateId($x, $y & 15, $z);
+					if($id !== $this->stone && $id !== $this->deepslate){
+						continue;
+					}
+					$wave = sin(($y + $shift) * 0.3) + $lift;
+					$new = $sulfur ? ($wave > 0.15 ? $this->sulfur : ($wave < -0.15 ? $this->cinnabar : null)) : ($wave < -1.05 ? $this->calcite : ($wave > 1.1 ? null : $this->packedIce));
+					if($new !== null){
+						$sub->setBlockStateId($x, $y & 15, $z, $new);
 					}
 				}
 			}
@@ -726,6 +758,11 @@ class Overworld extends Generator{
 				return [$noise > 0.35 ? $this->coarseDirt : ($noise < -0.4 ? $this->stone : $this->grass), $this->dirt, null, false];
 			case B::MANGROVE_SWAMP:
 				return [$this->mud, $this->mud, null, false];
+			case B::DAPPLED_FOREST:
+				if($noise > 0.35 && !$shore && !($steep && $top > 110)){
+					return [$this->coarseDirt, $this->dirt, null, false];
+				}
+				//no break
 			default:
 				if($steep && $top > 110){
 					return [$this->stone, $this->stone, null, false];
