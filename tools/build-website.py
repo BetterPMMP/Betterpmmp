@@ -753,7 +753,7 @@ def plugins(lang):
 <ul>
 <li>A BetterPMMP server for testing (see <a href="install.html">Installation</a>).</li>
 <li>An editor with PHP support, for example <a href="https://code.visualstudio.com/">VS Code</a> with the PHP Intelephense extension or PhpStorm.</li>
-<li>The <a href="https://poggit.pmmp.io/p/DevTools">DevTools</a> plugin, so the server loads plugins from folders while you develop.</li>
+<li>The <a href="https://github.com/pmmp/DevTools/releases">DevTools</a> plugin, so the server loads plugins from folders while you develop.</li>
 </ul>
 <h2>Your first plugin</h2>
 <p>A plugin is a folder with a <code>plugin.yml</code> and PHP classes. Put it into the <code>plugins</code> folder of your server:</p>
@@ -808,7 +808,7 @@ def plugins(lang):
 <ul>
 <li>Einen BetterPMMP-Server zum Testen (siehe <a href="install.html">Installation</a>).</li>
 <li>Einen Editor mit PHP-Unterstützung, zum Beispiel <a href="https://code.visualstudio.com/">VS Code</a> mit der Erweiterung PHP Intelephense oder PhpStorm.</li>
-<li>Das Plugin <a href="https://poggit.pmmp.io/p/DevTools">DevTools</a>, damit der Server beim Entwickeln Plugins aus Ordnern lädt.</li>
+<li>Das Plugin <a href="https://github.com/pmmp/DevTools/releases">DevTools</a>, damit der Server beim Entwickeln Plugins aus Ordnern lädt.</li>
 </ul>
 <h2>Dein erstes Plugin</h2>
 <p>Ein Plugin ist ein Ordner mit einer <code>plugin.yml</code> und PHP-Klassen. Er kommt in den Ordner <code>plugins</code> deines Servers:</p>
@@ -951,7 +951,7 @@ pages["hub.html"] = page("hub.html", "Plugins – BetterPMMP", "Plugins – Bett
 
 for p in HUB["plugins"]:
     is_ext = p["download"].startswith("http")
-    dl_label = t("Download on Poggit", "Auf Poggit herunterladen") if "poggit" in p["download"] else t("Download .phar", ".phar herunterladen")
+    dl_label = t("Download .phar", ".phar herunterladen")
     cmd_rows = "".join(f'<tr><td><code>{html.escape(c)}</code></td><td>{t(html.escape(e), html.escape(d))}</td></tr>' for c, e, d in p.get("commands", []))
     cmds = ""
     if cmd_rows:
@@ -1021,7 +1021,7 @@ SUBMIT_EN = f'''<h1>Submit a plugin</h1>
 <h2>How to submit</h2>
 <ol>
 <li>Open the form on GitHub (you need a free GitHub account).</li>
-<li>Add your plugin: pack the <code>.phar</code> into a <code>.zip</code> and drag it into the form, or paste a direct link to the file from GitHub, GitLab, Codeberg or Poggit.</li>
+<li>Add your plugin: pack the <code>.phar</code> into a <code>.zip</code> and drag it into the form, or paste a direct link to the file from GitHub, GitLab or Codeberg.</li>
 <li>The automatic check comments what is missing. Edit your submission and it checks again.</li>
 <li>After the review the plugin gets its own page in the list.</li>
 </ol>
@@ -1051,7 +1051,7 @@ SUBMIT_DE = f'''<h1>Plugin einreichen</h1>
 <h2>So reichst du ein</h2>
 <ol>
 <li>Das Formular auf GitHub öffnen (du brauchst ein kostenloses GitHub-Konto).</li>
-<li>Plugin anhängen: die <code>.phar</code> in eine <code>.zip</code> packen und ins Formular ziehen, oder einen direkten Link zur Datei bei GitHub, GitLab, Codeberg oder Poggit einfügen.</li>
+<li>Plugin anhängen: die <code>.phar</code> in eine <code>.zip</code> packen und ins Formular ziehen, oder einen direkten Link zur Datei bei GitHub, GitLab oder Codeberg einfügen.</li>
 <li>Die automatische Prüfung schreibt dir, was fehlt. Bearbeite deine Einreichung, dann prüft sie noch einmal.</li>
 <li>Nach der Freigabe bekommt das Plugin eine eigene Seite in der Liste.</li>
 </ol>

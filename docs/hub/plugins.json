@@ -173,11 +173,11 @@
       "id": "devtools",
       "name": "DevTools",
       "author": "PMMP",
-      "version": "Poggit",
+      "version": "1.17.2",
       "api": "5.0.0",
       "categories": ["developer"],
       "betterpmmp_only": false,
-      "updated": "2026-11-26",
+      "updated": "2026-12-28",
       "summary": {
         "en": "Load plugins from folders and build .phar files while you develop.",
         "de": "Plugins aus Ordnern laden und .phar-Dateien bauen, während du entwickelst."
@@ -189,7 +189,7 @@
       "commands": [
         ["/makeplugin <name>", "Build a .phar from a folder plugin", "Aus einem Ordner-Plugin eine .phar bauen"]
       ],
-      "download": "https://poggit.pmmp.io/p/DevTools",
+      "download": "https://github.com/pmmp/DevTools/releases/download/1.17.2/DevTools.phar",
       "source": "https://github.com/pmmp/DevTools"
     }
   ],
