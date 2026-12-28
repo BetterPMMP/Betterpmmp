@@ -40,6 +40,7 @@ One server for Java players (1.7.2 to 26.4.1) and Bedrock players (1.26.50 to 1.
 - Wool muffles vibrations; in ominous trials potions, arrows and fire charges fall from the ceiling
 - Less lag with many players: structure lookups are remembered (longest tick in a simulation with 20 players
   about 385 ms before, about 35 ms after)
+- Port scanners on the Java port no longer fill the console with errors, they get one short line
 - Fixed: geysers stopped after a restart, many blocks glowed too brightly, custom mobs with natural spawning
   crashed the server
 
