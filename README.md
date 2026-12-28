@@ -248,6 +248,7 @@ or be deleted.
 - Wool muffles vibrations; in ominous trials potions, arrows and fire charges fall from the ceiling
 - Less lag with many players: structure lookups are remembered (longest tick in a simulation with 20 players
   about 385 ms before, about 35 ms after)
+- Port scanners on the Java port no longer fill the console with errors, they get one short line
 - Fixed: geysers stopped after a restart, many blocks glowed too brightly, custom mobs with natural spawning
   crashed the server
 - Checked offline, not yet on a live server

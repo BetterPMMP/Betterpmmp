@@ -14,9 +14,13 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\Internet;
 use Symfony\Component\Filesystem\Path;
+use function array_push;
 use function array_search;
+use function array_slice;
 use function chmod;
 use function clearstatcache;
+use function count;
+use function dirname;
 use function end;
 use function fclose;
 use function file_exists;
@@ -25,13 +29,13 @@ use function file_put_contents;
 use function filesize;
 use function fopen;
 use function glob;
+use function implode;
 use function is_array;
 use function is_dir;
 use function is_resource;
 use function is_string;
 use function json_decode;
 use function json_encode;
-use function dirname;
 use function mkdir;
 use function php_uname;
 use function preg_match;
@@ -44,13 +48,14 @@ use function proc_open;
 use function proc_terminate;
 use function rename;
 use function rtrim;
+use function sprintf;
 use function str_contains;
 use function str_ends_with;
 use function stream_get_contents;
 use function strlen;
 use function strtolower;
-use function sprintf;
 use function substr;
+use function time;
 use function trim;
 use function unlink;
 use function usleep;
@@ -94,6 +99,7 @@ final class JavaBridge{
 	private static int $logOffset = 0;
 	/** How far proxy.log was copied into the server console */
 	private static int $mirrorOffset = 0;
+	private static int $lastProbeNotice = 0;
 	private static ?\Logger $logger = null;
 	private static bool $mismatchReported = false;
 	private static int $versionChecks = 0;
@@ -247,7 +253,7 @@ final class JavaBridge{
 		self::$mirrorOffset += $end + 1;
 		$logger = $server->getLogger();
 		$shown = 0;
-		foreach(explode("\n", substr($data, 0, $end)) as $line){
+		foreach(self::withoutProbes(explode("\n", substr($data, 0, $end)), $logger) as $line){
 			$line = rtrim((string) preg_replace('/\x1b\[[0-9;]*m/', '', $line));
 			if($line === "" || preg_match('/^\s+(at |\.\.\. \d+ more)/', $line) === 1 || preg_match('/^[A-Z][a-z]{2}\.? \d{1,2}, \d{4} /', $line) === 1){
 				continue; //stack trace lines, java.util.logging date lines
@@ -267,6 +273,37 @@ final class JavaBridge{
 			$line = str_replace("[BetterViaBedrock] ", "", $line);
 			$logger->$level("[" . self::BRIDGE_NAME . "] " . TextFormat::clean($line));
 		}
+	}
+
+	/**
+	 * Port scanners send data that is no Minecraft handshake, and ViaVersion answers each with a long error. Those
+	 * errors become one line every ten minutes at most; proxy.log keeps them in full.
+	 * @param list<string> $lines
+	 * @return list<string>
+	 */
+	private static function withoutProbes(array $lines, \Logger $logger) : array{
+		$isEntry = static fn(string $line) : bool => preg_match('/^(\x1b\[[0-9;]*m)*\[\d\d:\d\d:\d\d\] \[/', $line) === 1;
+		$result = [];
+		$found = false;
+		for($i = 0, $count = count($lines); $i < $count; $i = $end){
+			//a log entry and the lines of its error
+			$end = $i + 1;
+			while($end < $count && !$isEntry($lines[$end])){
+				++$end;
+			}
+			$entry = array_slice($lines, $i, $end - $i);
+			$text = implode("\n", $entry);
+			if(str_contains($text, "InformativeException") && str_contains($text, "CLIENT_INTENTION") && str_contains($text, "IndexOutOfBoundsException")){
+				$found = true;
+			}else{
+				array_push($result, ...$entry);
+			}
+		}
+		if($found && time() - self::$lastProbeNotice >= 600){
+			self::$lastProbeNotice = time();
+			$logger->info("[" . self::BRIDGE_NAME . "] Ungültige Anfrage am Java-Port abgewiesen (meist ein Port-Scanner aus dem Internet, kein Spieler). Details: java-bridge/proxy.log");
+		}
+		return $result;
 	}
 
 	/** Restarts ViaProxy if it stopped (called every 10 seconds from the server tick). */
