@@ -97,6 +97,7 @@
       "version": "0.7.0",
       "api": "5.51.0",
       "categories": ["world", "admin"],
+      "requires": ["bettermoneyapi"],
       "betterpmmp_only": true,
       "updated": "2026-11-28",
       "summary": {
@@ -200,6 +201,7 @@
     "admin": ["Administration", "Verwaltung"],
     "economy": ["Economy", "Wirtschaft"],
     "world": ["World and building", "Welt und Bauen"],
-    "fun": ["Fun", "Spaß"]
+    "fun": ["Fun", "Spaß"],
+    "other": ["Other", "Sonstiges"]
   }
 }

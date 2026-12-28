@@ -1,17 +1,18 @@
 name: Submit a plugin
-description: Add your plugin to the BetterPMMP plugin list on the website
+description: Add a new plugin or add-on to the BetterPMMP plugin list
 title: "[Plugin] "
-labels: ["plugin submission"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for sharing your plugin! Every submission is checked by hand before it appears on https://betterpmmp.github.io/Betterpmmp/hub.html
+        Thanks for sharing your plugin! An automatic check answers here within a few minutes. After that a person decides.
+        Is your plugin already in the list? Then use the [update form](https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-update.yml).
   - type: input
     id: name
     attributes:
       label: Plugin name
-      placeholder: KillBoard
+      description: "Exactly as in plugin.yml"
+      placeholder: "KillBoard"
     validations:
       required: true
   - type: input
@@ -21,18 +22,56 @@ body:
     validations:
       required: true
   - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Exactly as in plugin.yml"
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Plugin file
+      description: "Pack the .phar into a .zip and drag it in here, or paste a direct link to the .phar (GitHub, GitLab, Codeberg or Poggit). At most 16 MB."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the source code
+      placeholder: "https://github.com/you/YourPlugin"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: "The license of your plugin"
+      placeholder: "MIT"
+    validations:
+      required: true
+  - type: input
     id: summary
     attributes:
       label: Short description (one sentence)
     validations:
       required: true
+  - type: input
+    id: summary_de
+    attributes:
+      label: Short description in German (optional)
   - type: textarea
     id: description
     attributes:
       label: Full description
-      description: What does the plugin do? Commands and permissions are welcome too.
+      description: "What does the plugin do? Commands and permissions are welcome too."
     validations:
       required: true
+  - type: textarea
+    id: description_de
+    attributes:
+      label: Full description in German (optional)
   - type: dropdown
     id: category
     attributes:
@@ -48,27 +87,38 @@ body:
         - Other
     validations:
       required: true
-  - type: input
-    id: source
+  - type: dropdown
+    id: runs
     attributes:
-      label: Link to the source code
-      placeholder: https://github.com/you/YourPlugin
+      label: Runs on
+      options:
+        - BetterPMMP and PocketMine-MP 5
+        - Only BetterPMMP
     validations:
       required: true
   - type: input
-    id: download
+    id: parent
     attributes:
-      label: Link to the .phar download
-      placeholder: https://github.com/you/YourPlugin/releases
-    validations:
-      required: true
+      label: Main plugin
+      description: "Only for add-ons: the plugin from the list that yours extends. It then appears under that plugin."
+      placeholder: "BetterPlots"
   - type: input
-    id: version
+    id: requires
     attributes:
-      label: Version
-      placeholder: 1.0.0
-    validations:
-      required: true
+      label: Required plugins
+      description: "Plugins that yours cannot run without (depend in plugin.yml), separated by commas."
+      placeholder: "BetterMoneyAPI, AnotherPlugin"
+  - type: textarea
+    id: icon
+    attributes:
+      label: Icon
+      description: "Optional. Drag in a square PNG, 64 to 512 pixels, at most 256 KB."
+  - type: checkboxes
+    id: hosting
+    attributes:
+      label: Hosting
+      options:
+        - label: BetterPMMP may offer the file for download on its website. Without this the list links to your download.
   - type: checkboxes
     id: checks
     attributes:
@@ -76,5 +126,7 @@ body:
       options:
         - label: The plugin runs on BetterPMMP (PocketMine-MP API 5).
           required: true
-        - label: The plugin contains no malware, no hidden tracking and is not a copy of someone else's plugin.
+        - label: I am the author, or the license allows me to share this plugin.
+          required: true
+        - label: The plugin contains no malware and no hidden tracking.
           required: true

@@ -192,7 +192,16 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .chip{font:600 .85rem/1 Inter,system-ui,sans-serif;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
 .chip[aria-pressed="true"]{color:var(--text);border-color:var(--green);background:var(--greenbg)}
 .plugin .pl-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.plugin{position:relative}
+.plugin:hover{border-color:#3a4654;background:var(--card2)}
 .plugin h3{margin:0}
+.pl-link{color:var(--text)}
+.pl-link:hover{text-decoration:none}
+.pl-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.pl-subs{position:relative;z-index:1;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem}
+.pl-subs b{flex-basis:100%}
+img.pl-icon{object-fit:cover}
+.pl-side .pl-more{display:grid;gap:6px;margin:14px 0 0;font-size:.9rem}
 .plugin small{color:var(--muted)}
 .pl-icon{width:44px;height:44px;flex:none;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#06210c;background:linear-gradient(135deg,#6ee07f,#2f9e44)}
 .pl-icon.big{width:72px;height:72px;border-radius:16px;font-size:1.6rem}

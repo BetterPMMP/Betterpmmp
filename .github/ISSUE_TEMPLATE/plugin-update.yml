@@ -1,0 +1,54 @@
+name: Update a plugin
+description: Send a new version of a plugin that is already in the list
+title: "[Plugin update] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An automatic check answers here within a few minutes. After that a person decides.
+        Please send the update from the account of the author, or link to the release in the plugin's own repository.
+  - type: input
+    id: name
+    attributes:
+      label: Plugin name
+      description: "Exactly as in the list"
+      placeholder: "KillBoard"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Exactly as in plugin.yml, newer than the one in the list"
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Plugin file
+      description: "Pack the .phar into a .zip and drag it in here, or paste a direct link to the .phar (GitHub, GitLab, Codeberg or Poggit). At most 16 MB."
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: What is new?
+    validations:
+      required: true
+  - type: textarea
+    id: icon
+    attributes:
+      label: Icon
+      description: "Optional. Drag in a square PNG, 64 to 512 pixels, at most 256 KB."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The plugin runs on BetterPMMP (PocketMine-MP API 5).
+          required: true
+        - label: I am the author, or the license allows me to share this plugin.
+          required: true
+        - label: The plugin contains no malware and no hidden tracking.
+          required: true
