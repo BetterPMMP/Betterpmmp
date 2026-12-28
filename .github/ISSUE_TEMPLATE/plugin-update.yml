@@ -27,7 +27,7 @@ body:
     id: file
     attributes:
       label: Plugin file
-      description: "Pack the .phar into a .zip and drag it in here, or paste a direct link to the .phar (GitHub, GitLab, Codeberg or Poggit). At most 16 MB."
+      description: "Pack the .phar into a .zip and drag it in here, or paste a direct link to the .phar (GitHub, GitLab or Codeberg). At most 16 MB."
     validations:
       required: true
   - type: textarea

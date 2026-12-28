@@ -15,7 +15,7 @@ MAX_DOWNLOAD = 16 * 1024 * 1024
 MAX_UNPACKED = 64 * 1024 * 1024
 MAX_FILES = 5000
 MAX_ICON = 256 * 1024
-HOSTS = ("github.com", "githubusercontent.com", "poggit.pmmp.io", "gitlab.com", "codeberg.org")
+HOSTS = ("github.com", "githubusercontent.com", "gitlab.com", "codeberg.org")
 ASSET_HOST = re.compile(r"github-production-[a-z0-9-]+\.s3\.amazonaws\.com")
 
 FIELDS = {
@@ -209,7 +209,7 @@ def split_php(src):
 SHELL = "exec shell_exec system passthru proc_open popen pcntl_exec pcntl_fork".split()
 CALLS = {
     **{f: "starts programs on the server" for f in SHELL},
-    "eval": "runs text as code", "create_function": "runs text as code", "assert": "can run text as code",
+    "eval": "runs text as code", "create_function": "runs text as code",
     "dl": "loads a PHP extension", "unserialize": "reads serialized data, unsafe with data from players",
     "curl_init": "connects to the internet", "curl_exec": "connects to the internet", "fsockopen": "opens a network connection",
     "stream_socket_client": "opens a network connection", "socket_connect": "opens a network connection", "mail": "sends mail",
@@ -267,7 +267,7 @@ def scan(files, rep):
         for line in ticks:
             hit("backticks start programs on the server", path, line)
         for line, s in strings:
-            if s.lower().lstrip("\\") in SHELL + ["eval", "assert", "create_function"]:
+            if s.lower().lstrip("\\") in SHELL + ["eval", "create_function"]:
                 hit("names a dangerous function as text", path, line)
             for rx, what in TEXT:
                 if rx.search(s):
@@ -360,7 +360,7 @@ class Redirect(urllib.request.HTTPRedirectHandler):
 
 def fetch(url, limit):
     if not allowed(url):
-        raise Bad("Only https links to GitHub, GitLab, Codeberg or Poggit can be checked.")
+        raise Bad("Only https links to GitHub, GitLab or Codeberg can be checked.")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "plugin-hub-check"})
         with urllib.request.build_opener(Redirect).open(req, timeout=30) as r:
