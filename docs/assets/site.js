@@ -68,25 +68,25 @@
   placeholder();
 })();
 
-// newest release: version numbers and the direct download link (the pages work without it)
+// The pages link to the version below. A GitHub release with the same or a newer version replaces it.
 (function(){
   if(!window.fetch || !document.querySelector("[data-ver],[data-dl]")){ return; }
+  var CURRENT = "5.92";
   function num(v){ return v.split(".").reduce(function(n, p, i){ return n + (parseInt(p, 10) || 0) / Math.pow(1000, i); }, 0); }
   function show(r){
     document.querySelectorAll("[data-ver],[data-dlver]").forEach(function(e){ e.textContent = r.version; });
     document.querySelectorAll("[data-dl]").forEach(function(a){ a.href = r.url; });
-    document.querySelectorAll("[data-until]").forEach(function(e){ e.hidden = num(r.version) >= num(e.dataset.until); });
   }
   try{
     var saved = JSON.parse(sessionStorage.getItem("release"));
-    if(saved){ show(saved); return; }
+    if(saved && num(saved.version) >= num(CURRENT)){ show(saved); return; }
   }catch(e){}
   fetch("https://api.github.com/repos/BetterPMMP/Betterpmmp/releases?per_page=10").then(function(r){ return r.ok ? r.json() : []; }).then(function(list){
     var best = null;
     list.forEach(function(rel){
       (rel.assets || []).forEach(function(a){
         var m = /^BetterPMMP-(\d+(?:\.\d+)+)\.phar$/.exec(a.name);
-        if(m && (!best || num(m[1]) > num(best.version))){ best = {version: m[1], url: a.browser_download_url}; }
+        if(m && num(m[1]) >= num(CURRENT) && (!best || num(m[1]) > num(best.version))){ best = {version: m[1], url: a.browser_download_url}; }
       });
     });
     if(best){

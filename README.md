@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BetterPMMP/Betterpmmp/releases"><b>Download</b></a> ·
+  <a href="https://github.com/BetterPMMP/Betterpmmp/raw/main/release/BetterPMMP-5.92.phar"><b>Download</b></a> ·
   <a href="https://betterpmmp.github.io/Betterpmmp/"><b>Website</b></a> ·
   <a href="https://betterpmmp.github.io/Betterpmmp/install.html">Installation</a> ·
   <a href="https://betterpmmp.github.io/Betterpmmp/hub.html">Plugins</a> ·
@@ -102,8 +102,8 @@ Download the one for your system from
 [pmmp/PHP-Binaries](https://github.com/pmmp/PHP-Binaries/releases) and unpack it into an empty folder.
 You should end up with a `bin` folder.
 
-**2. Get BetterPMMP.** Download `BetterPMMP-5.92.phar` from the
-[latest release](https://github.com/BetterPMMP/Betterpmmp/releases) and put it next to the `bin` folder.
+**2. Get BetterPMMP.** Download
+[BetterPMMP-5.92.phar](https://github.com/BetterPMMP/Betterpmmp/raw/main/release/BetterPMMP-5.92.phar) and put it next to the `bin` folder.
 
 ```
 my-server/
