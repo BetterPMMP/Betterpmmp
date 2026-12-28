@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Builds the BetterPMMP website in docs/ (English and German in one page each). Usage: python3 tools/build-website.py docs"""
-import html, os, sys
+"""Builds the BetterPMMP website in docs/ (English and German in one page each).
 
+Usage: python3 tools/build-website.py docs hub   builds only the plugin hub (list, plugin pages, submit page)
+       python3 tools/build-website.py docs all   builds everything and overwrites pages that were changed by hand since"""
+import datetime, html, os, re, sys
+
+if len(sys.argv) != 3 or sys.argv[2] not in ("hub", "all"):
+    sys.exit(__doc__)
 OUT = sys.argv[1]
+ONLY_HUB = sys.argv[2] == "hub"
+ASSETS = "593"
 BASE = "https://betterpmmp.github.io/Betterpmmp/"
 REPO = "https://github.com/BetterPMMP/Betterpmmp"
 VERSION = "5.86-vanilla-beta.1"
@@ -49,7 +56,7 @@ def page(name, title_en, title_de, desc, body, current=None):
 <meta name="description" content="{html.escape(desc)}">
 <meta name="author" content="Leon Development">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#0a0f1c">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BetterPMMP">
@@ -60,10 +67,7 @@ def page(name, title_en, title_de, desc, body, current=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={ASSETS}">
 {STRUCTURED if name == "index.html" else ""}
 </head>
 <body>
@@ -71,8 +75,8 @@ def page(name, title_en, title_de, desc, body, current=None):
   <a class="logo" href="index.html"><img src="assets/icon.png" alt="" width="34" height="34"><span>Better<b>PMMP</b></span></a>
   <nav class="menu" aria-label="Main">{links}</nav>
   <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-set-lang="de" title="Deutsch" aria-label="Deutsch">🇩🇪</button>
-    <button type="button" data-set-lang="en" title="English" aria-label="English">🇬🇧</button>
+    <button type="button" data-set-lang="de" title="Deutsch" aria-label="Deutsch">DE</button>
+    <button type="button" data-set-lang="en" title="English" aria-label="English">EN</button>
   </div>
   <a class="gh" href="{REPO}" title="GitHub" aria-label="GitHub">{GH_ICON}</a>
 </div></header>
@@ -90,7 +94,7 @@ def page(name, title_en, title_de, desc, body, current=None):
     <a href="{REPO}/issues">{t("Report a bug", "Fehler melden")}</a>
   </nav>
 </div></footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v={ASSETS}"></script>
 </body>
 </html>
 '''
@@ -859,15 +863,28 @@ pages["plugins.html"] = doc_page("plugins.html", "Plugin development", "Plugins 
 
 
 # ---------------------------------------------------------------- plugin hub
-import json
+import json, urllib.parse
 with open(os.path.join(OUT, "hub", "plugins.json"), encoding="utf-8") as f:
     HUB = json.load(f)
 CATS = HUB["categories"]
-SUBMIT_URL = f"{REPO}/issues/new?template=plugin-submission.yml"
+BY_ID = {p["id"]: p for p in HUB["plugins"]}
+TOP = [p for p in HUB["plugins"] if not p.get("parent")]
+
+
+def form_url(template, title, **values):
+    return html.escape(f"{REPO}/issues/new?" + urllib.parse.urlencode({"template": template, "title": title, **values}, quote_via=urllib.parse.quote))
+
+
+SUBMIT_URL = form_url("plugin-submission.yml", "[Plugin] ")
+UPDATE_URL = form_url("plugin-update.yml", "[Plugin update] ")
+
+
+def addons(p):
+    return [q for q in HUB["plugins"] if q.get("parent") == p["id"]]
 
 
 def dl_url(p):
-    return p["download"] if p["download"].startswith("http") else "hub/" + p["download"]
+    return html.escape(p["download"] if p["download"].startswith("http") else "hub/" + p["download"])
 
 
 def badges(p):
@@ -877,31 +894,51 @@ def badges(p):
     return out
 
 
-def initials(name):
-    return html.escape(name[:2])
+def icon(p, big=""):
+    if p.get("icon"):
+        return f'<img class="pl-icon{big}" src="hub/{html.escape(p["icon"])}" alt="">'
+    return f'<div class="pl-icon{big}">{html.escape(p["name"][:2])}</div>'
+
+
+def ver(p):
+    return ("v" if p["version"][:1].isdigit() else "") + html.escape(p["version"])
+
+
+def link(q):
+    """A plugin from the list by id, or the plain name of one that is not in the list."""
+    return f'<a href="plugin-{q}.html">{html.escape(BY_ID[q]["name"])}</a>' if q in BY_ID else html.escape(q)
+
+
+def words(p):
+    return (p["name"] + " " + p["author"] + " " + p["summary"]["en"] + " " + p["summary"]["de"] + " "
+            + " ".join(CATS[c][0] + " " + CATS[c][1] for c in p["categories"] if c in CATS)).lower()
 
 
 def hub_card(p):
-    cats = " ".join(p["categories"])
-    catnames = " ".join(CATS[c][0] + " " + CATS[c][1] for c in p["categories"] if c in CATS)
-    search = html.escape((p["name"] + " " + p["author"] + " " + p["summary"]["en"] + " " + p["summary"]["de"] + " " + catnames).lower())
-    return (f'<a class="card plugin" href="plugin-{p["id"]}.html" data-cats="{cats}" data-search="{search}">'
-            f'<div class="pl-head"><div class="pl-icon">{initials(p["name"])}</div><div><h3>{html.escape(p["name"])}</h3>'
-            f'<small>{t("by", "von")} {html.escape(p["author"])} · {("v" if p["version"][:1].isdigit() else "") + html.escape(p["version"])}</small></div></div>'
-            f'<p>{t(html.escape(p["summary"]["en"]), html.escape(p["summary"]["de"]))}</p><div class="tags">{badges(p)}</div></a>')
+    subs = addons(p)
+    cats = " ".join(dict.fromkeys(c for q in [p] + subs for c in q["categories"]))
+    search = html.escape(" ".join(words(q) for q in [p] + subs))
+    sub = ""
+    if subs:
+        sub = (f'<div class="pl-subs"><b>{t("Add-ons", "Unterplugins")}</b>'
+               + "".join(f'<a href="plugin-{q["id"]}.html">{html.escape(q["name"])} <small>{ver(q)}</small></a>' for q in subs) + '</div>')
+    return (f'<div class="card plugin" data-cats="{cats}" data-search="{search}">'
+            f'<div class="pl-head">{icon(p)}<div><h3><a class="pl-link" href="plugin-{p["id"]}.html">{html.escape(p["name"])}</a></h3>'
+            f'<small>{t("by", "von")} {html.escape(p["author"])} · {ver(p)}</small></div></div>'
+            f'<p>{t(html.escape(p["summary"]["en"]), html.escape(p["summary"]["de"]))}</p><div class="tags">{badges(p)}</div>{sub}</div>')
 
 
 used = sorted({c for p in HUB["plugins"] for c in p["categories"]}, key=lambda c: list(CATS).index(c))
 chips = f'<button type="button" class="chip" data-cat="" aria-pressed="true">{t("All", "Alle")}</button>' + "".join(
     f'<button type="button" class="chip" data-cat="{c}" aria-pressed="false">{t(CATS[c][0], CATS[c][1])}</button>' for c in used)
-cards = "".join(hub_card(p) for p in HUB["plugins"])
+cards = "".join(hub_card(p) for p in TOP)
 n = len(HUB["plugins"])
 HUB_BODY = (
     '<section class="hero small"><div class="wrap">'
     f'<span class="badge">{t(f"{n} plugins", f"{n} Plugins")}</span>'
     f'<h1>{t("Plugins for <b>BetterPMMP</b>", "Plugins für <b>BetterPMMP</b>")}</h1>'
     f'<p class="lead">{t("Download plugins for your server, or share your own. Every plugin for PocketMine-MP 5 runs on BetterPMMP, and many old ones for API 3 and 4 too.", "Lade Plugins für deinen Server herunter oder teile deine eigenen. Jedes Plugin für PocketMine-MP 5 läuft auf BetterPMMP, viele alte für API 3 und 4 auch.")}</p>'
-    f'<div class="btns"><a class="btn main" href="submit.html">{t("Submit a plugin", "Plugin einreichen")}</a><a class="btn" href="plugins.html">{t("Write a plugin", "Plugin schreiben")}</a></div>'
+    f'<div class="btns"><a class="btn main" href="submit.html">{t("Submit a plugin", "Plugin einreichen")}</a><a class="btn" href="{UPDATE_URL}">{t("Update a plugin", "Plugin aktualisieren")}</a><a class="btn" href="plugins.html">{t("Write a plugin", "Plugin schreiben")}</a></div>'
     '</div></section>'
     '<section style="padding-top:8px"><div class="wrap">'
     f'<div class="hub-bar"><input id="hub-search" type="search" placeholder="Search plugins …" data-ph-de="Plugins suchen …" data-ph-en="Search plugins …" aria-label="Search"><div class="chips">{chips}</div></div>'
@@ -923,85 +960,134 @@ for p in HUB["plugins"]:
     fname = html.escape(p["download"].rsplit("/", 1)[-1])
     what_en = "the plugin" if is_ext else f"<code>{fname}</code>"
     what_de = "Das Plugin" if is_ext else f"<code>{fname}</code>"
+    needs = p.get("requires", [])
+    if p.get("parent") and p["parent"] not in needs:
+        needs = [p["parent"]] + needs
+    need_links = ", ".join(link(q) for q in needs)
+    need_en = f"<li>This plugin needs {need_links}. Install that first.</li>" if needs else ""
+    need_de = f"<li>Dieses Plugin braucht {need_links}. Installiere das zuerst.</li>" if needs else ""
+    used_by = [q["id"] for q in HUB["plugins"] if p["id"] in q.get("requires", []) and q.get("parent") != p["id"]]
+    subs = ""
+    if addons(p):
+        subs = f'<h2>{t("Add-ons", "Unterplugins")}</h2><ul>' + "".join(
+            f'<li>{link(q["id"])}: {t(html.escape(q["summary"]["en"]), html.escape(q["summary"]["de"]))}</li>' for q in addons(p)) + '</ul>'
+    news = f'<h2>{t("New in this version", "Neu in dieser Version")}</h2><p style="white-space:pre-line">{html.escape(p["changes"])}</p>' if p.get("changes") else ""
     install = t(
-        f'<ol><li>Download {what_en}.</li><li>Put the <code>.phar</code> into the <code>plugins</code> folder of your server.</li><li>Restart the server.</li></ol>',
-        f'<ol><li>{what_de} herunterladen.</li><li>Die <code>.phar</code> in den Ordner <code>plugins</code> deines Servers legen.</li><li>Server neu starten.</li></ol>')
+        f'<ol>{need_en}<li>Download {what_en}.</li><li>Put the <code>.phar</code> into the <code>plugins</code> folder of your server.</li><li>Restart the server.</li></ol>',
+        f'<ol>{need_de}<li>{what_de} herunterladen.</li><li>Die <code>.phar</code> in den Ordner <code>plugins</code> deines Servers legen.</li><li>Server neu starten.</li></ol>')
     req = t("BetterPMMP" if p["betterpmmp_only"] else "BetterPMMP or PocketMine-MP 5", "BetterPMMP" if p["betterpmmp_only"] else "BetterPMMP oder PocketMine-MP 5")
     dl_attr = "" if is_ext else " download"
     body = (
         '<main class="wrap plugin-page">'
-        f'<p class="crumb"><a href="hub.html">{t("Plugins", "Plugins")}</a> / {html.escape(p["name"])}</p>'
-        f'<div class="pl-top"><div class="pl-icon big">{initials(p["name"])}</div>'
+        f'<p class="crumb"><a href="hub.html">{t("Plugins", "Plugins")}</a> / {link(p["parent"]) + " / " if p.get("parent") else ""}{html.escape(p["name"])}</p>'
+        f'<div class="pl-top">{icon(p, " big")}'
         f'<div style="flex:1;min-width:0"><h1>{html.escape(p["name"])}</h1>'
         f'<p class="sub" style="margin:0">{t(html.escape(p["summary"]["en"]), html.escape(p["summary"]["de"]))}</p>'
         f'<div class="tags" style="margin-top:10px">{badges(p)}</div></div></div>'
         '<div class="pl-layout"><article class="doc">'
         f'<h2 style="margin-top:0">{t("About", "Über das Plugin")}</h2>'
         f'<p>{t(html.escape(p["description"]["en"]), html.escape(p["description"]["de"]))}</p>'
-        f'{cmds}<h2>{t("Installation", "Installation")}</h2>{install}'
+        f'{news}{subs}{cmds}<h2>{t("Installation", "Installation")}</h2>{install}'
         '</article><aside class="card pl-side">'
         f'<a class="btn main wide" href="{dl_url(p)}"{dl_attr}>{dl_label}</a>'
-        f'<a class="btn wide" href="{p["source"]}">{t("Source code", "Quellcode")}</a>'
+        f'<a class="btn wide" href="{html.escape(p["source"])}">{t("Source code", "Quellcode")}</a>'
         '<dl>'
         f'<dt>{t("Author", "Autor")}</dt><dd>{html.escape(p["author"])}</dd>'
         f'<dt>{t("Version", "Version")}</dt><dd>{html.escape(p["version"])}</dd>'
         f'<dt>{t("Plugin API", "Plugin-API")}</dt><dd>{html.escape(p["api"])}</dd>'
         f'<dt>{t("Runs on", "Läuft auf")}</dt><dd>{req}</dd>'
         f'<dt>{t("Updated", "Aktualisiert")}</dt><dd>{html.escape(p["updated"])}</dd>'
-        '</dl></aside></div></main>'
+        + (f'<dt>{t("Add-on for", "Unterplugin von")}</dt><dd>{link(p["parent"])}</dd>' if p.get("parent") else "")
+        + (f'<dt>{t("Needs", "Braucht")}</dt><dd>{need_links}</dd>' if needs else "")
+        + (f'<dt>{t("Used by", "Genutzt von")}</dt><dd>{", ".join(link(q) for q in used_by)}</dd>' if used_by else "")
+        + (f'<dt>{t("License", "Lizenz")}</dt><dd>{html.escape(p["license"])}</dd>' if p.get("license") else "")
+        + '</dl><p class="pl-more">'
+        + f'<a href="{form_url("plugin-update.yml", "[Plugin update] " + p["name"], name=p["name"])}">{t("Submit an update", "Update einreichen")}</a>'
+        + ("" if p.get("parent") else f'<a href="{form_url("plugin-submission.yml", "[Plugin] ", parent=p["name"])}">{t("Submit an add-on", "Unterplugin einreichen")}</a>')
+        + '</p></aside></div></main>'
     )
     pages[f'plugin-{p["id"]}.html'] = page(f'plugin-{p["id"]}.html', f'{p["name"]} – BetterPMMP Plugins', f'{p["name"]} – BetterPMMP-Plugins', p["summary"]["en"], body)
 
 SUBMIT_EN = f'''<h1>Submit a plugin</h1>
-<p class="intro">Made a plugin for BetterPMMP or PocketMine-MP 5? Share it here. Every submission is checked by hand before it appears in the list.</p>
+<p class="intro">Made a plugin for BetterPMMP or PocketMine-MP 5? Share it here. An automatic check answers in your submission, then a person decides.</p>
+<div class="btns"><a class="btn main" href="{SUBMIT_URL}">New plugin</a><a class="btn" href="{UPDATE_URL}">Update a plugin</a></div>
 <h2>Requirements</h2>
 <ul>
 <li>The plugin runs on BetterPMMP (API 5).</li>
 <li>The source code is public, for example on GitHub.</li>
-<li>There is a <code>.phar</code> to download, for example as a GitHub release or on Poggit.</li>
+<li>You are the author, or the license allows you to share it.</li>
 <li>No malware, no hidden tracking, no copied plugins under a new name.</li>
 </ul>
 <h2>How to submit</h2>
 <ol>
-<li>Open the submission form on GitHub (you need a free GitHub account).</li>
-<li>Fill in name, description, link to the source and the download.</li>
-<li>After the check the plugin gets its own page in the list.</li>
+<li>Open the form on GitHub (you need a free GitHub account).</li>
+<li>Add your plugin: pack the <code>.phar</code> into a <code>.zip</code> and drag it into the form, or paste a direct link to the file from GitHub, GitLab, Codeberg or Poggit.</li>
+<li>The automatic check comments what is missing. Edit your submission and it checks again.</li>
+<li>After the review the plugin gets its own page in the list.</li>
 </ol>
-<p><a class="btn main" href="{SUBMIT_URL}">Open the submission form</a></p>
+<h2>Add-ons</h2>
+<p>Does your plugin extend another one? Enter it as <b>main plugin</b>. It then appears under that plugin in the list. Plugins that yours cannot run without go under <b>required plugins</b>.</p>
+<h2>What the check looks at</h2>
+<ul>
+<li>Is the <code>.phar</code> complete, and do name, version, API and main class in <code>plugin.yml</code> fit?</li>
+<li>Are all required plugins named?</li>
+<li>Are there places a person should look at, such as started programs, web addresses or hidden code?</li>
+</ul>
+<p>The check only reads the file and never runs it. It cannot prove that a plugin is safe.</p>
 <h2>For developers</h2>
-<p>The plugin list is also available as JSON, for tools and launchers: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>.</p>
+<p>The plugin list is also available as JSON, for tools and launchers: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>. <code>parent</code> is the main plugin, <code>requires</code> the plugins it needs.</p>
+<p>You can run the same check at home: <code>python3 tools/hub.py phar MyPlugin.phar</code></p>
 '''
 SUBMIT_DE = f'''<h1>Plugin einreichen</h1>
-<p class="intro">Du hast ein Plugin für BetterPMMP oder PocketMine-MP 5 gebaut? Teile es hier. Jede Einreichung wird von Hand geprüft, bevor sie in der Liste erscheint.</p>
+<p class="intro">Du hast ein Plugin für BetterPMMP oder PocketMine-MP 5 gebaut? Teile es hier. Eine automatische Prüfung antwortet in deiner Einreichung, danach entscheidet ein Mensch.</p>
+<div class="btns"><a class="btn main" href="{SUBMIT_URL}">Neues Plugin</a><a class="btn" href="{UPDATE_URL}">Plugin aktualisieren</a></div>
 <h2>Voraussetzungen</h2>
 <ul>
 <li>Das Plugin läuft auf BetterPMMP (API 5).</li>
 <li>Der Quellcode ist öffentlich, zum Beispiel auf GitHub.</li>
-<li>Es gibt eine <code>.phar</code> zum Herunterladen, zum Beispiel als GitHub-Release oder auf Poggit.</li>
+<li>Du bist der Autor, oder die Lizenz erlaubt dir das Teilen.</li>
 <li>Keine Schadsoftware, kein heimliches Tracking, keine kopierten Plugins unter neuem Namen.</li>
 </ul>
 <h2>So reichst du ein</h2>
 <ol>
 <li>Das Formular auf GitHub öffnen (du brauchst ein kostenloses GitHub-Konto).</li>
-<li>Name, Beschreibung, Link zum Quellcode und zum Download eintragen.</li>
-<li>Nach der Prüfung bekommt das Plugin eine eigene Seite in der Liste.</li>
+<li>Plugin anhängen: die <code>.phar</code> in eine <code>.zip</code> packen und ins Formular ziehen, oder einen direkten Link zur Datei bei GitHub, GitLab, Codeberg oder Poggit einfügen.</li>
+<li>Die automatische Prüfung schreibt dir, was fehlt. Bearbeite deine Einreichung, dann prüft sie noch einmal.</li>
+<li>Nach der Freigabe bekommt das Plugin eine eigene Seite in der Liste.</li>
 </ol>
-<p><a class="btn main" href="{SUBMIT_URL}">Formular öffnen</a></p>
+<h2>Unterplugins</h2>
+<p>Erweitert dein Plugin ein anderes? Trag es als <b>Main plugin</b> (Hauptplugin) ein. Dann erscheint deins in der Liste darunter. Plugins, ohne die deins nicht läuft, kommen zu <b>Required plugins</b> (benötigte Plugins).</p>
+<h2>Was geprüft wird</h2>
+<ul>
+<li>Ist die <code>.phar</code> vollständig, und passen Name, Version, API und Hauptklasse in der <code>plugin.yml</code>?</li>
+<li>Sind alle benötigten Plugins angegeben?</li>
+<li>Gibt es Stellen, die sich ein Mensch ansehen sollte, zum Beispiel gestartete Programme, Webadressen oder versteckten Code?</li>
+</ul>
+<p>Die Prüfung liest die Datei nur und startet sie nie. Sie kann nicht beweisen, dass ein Plugin sicher ist.</p>
 <h2>Für Entwickler</h2>
-<p>Die Plugin-Liste gibt es auch als JSON, für Tools und Launcher: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>.</p>
+<p>Die Plugin-Liste gibt es auch als JSON, für Tools und Launcher: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>. <code>parent</code> ist das Hauptplugin, <code>requires</code> sind die benötigten Plugins.</p>
+<p>Dieselbe Prüfung geht auch bei dir zu Hause: <code>python3 tools/hub.py phar MeinPlugin.phar</code></p>
 '''
 pages["submit.html"] = page("submit.html", "Submit a plugin – BetterPMMP", "Plugin einreichen – BetterPMMP",
     "Submit your plugin to the BetterPMMP plugin list.",
     f'<main class="wrap" style="max-width:820px;padding-top:34px"><article class="doc">{both(SUBMIT_EN, SUBMIT_DE)}</article></main>')
 
 
-for name, content in pages.items():
+HUB_PAGES = [n for n in pages if n in ("hub.html", "submit.html") or n.startswith("plugin-")]
+for name in HUB_PAGES if ONLY_HUB else pages:
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
-        f.write(content)
+        f.write(pages[name])
 
-with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
+# sitemap: known pages keep their date, new plugin pages are added, removed ones go
+path = os.path.join(OUT, "sitemap.xml")
+with open(path, encoding="utf-8") as f:
+    dates = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", f.read()))
+with open(path, "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for name in pages:
-        f.write(f'  <url><loc>{BASE}{"" if name == "index.html" else name}</loc><lastmod>2026-11-26</lastmod></url>\n')
+        url = BASE + ("" if name == "index.html" else name)
+        old = dates.get(url, "")
+        day = datetime.date.today().isoformat() if name in HUB_PAGES or not old else old
+        f.write(f"  <url><loc>{url}</loc><lastmod>{day}</lastmod></url>\n")
     f.write('</urlset>\n')
-print("wrote", ", ".join(pages))
+print("wrote", ", ".join(HUB_PAGES if ONLY_HUB else pages))

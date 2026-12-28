@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
-<link rel="stylesheet" href="assets/site.css?v=592">
+<link rel="stylesheet" href="assets/site.css?v=593">
 
 </head>
 <body>
@@ -34,41 +34,63 @@
   <a class="gh" href="https://github.com/BetterPMMP/Betterpmmp" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </div></header>
 <main class="wrap" style="max-width:820px;padding-top:34px"><article class="doc"><div data-lang-block="en"><h1>Submit a plugin</h1>
-<p class="intro">Made a plugin for BetterPMMP or PocketMine-MP 5? Share it here. Every submission is checked by hand before it appears in the list.</p>
+<p class="intro">Made a plugin for BetterPMMP or PocketMine-MP 5? Share it here. An automatic check answers in your submission, then a person decides.</p>
+<div class="btns"><a class="btn main" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-submission.yml&amp;title=%5BPlugin%5D%20">New plugin</a><a class="btn" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-update.yml&amp;title=%5BPlugin%20update%5D%20">Update a plugin</a></div>
 <h2>Requirements</h2>
 <ul>
 <li>The plugin runs on BetterPMMP (API 5).</li>
 <li>The source code is public, for example on GitHub.</li>
-<li>There is a <code>.phar</code> to download, for example as a GitHub release or on Poggit.</li>
+<li>You are the author, or the license allows you to share it.</li>
 <li>No malware, no hidden tracking, no copied plugins under a new name.</li>
 </ul>
 <h2>How to submit</h2>
 <ol>
-<li>Open the submission form on GitHub (you need a free GitHub account).</li>
-<li>Fill in name, description, link to the source and the download.</li>
-<li>After the check the plugin gets its own page in the list.</li>
+<li>Open the form on GitHub (you need a free GitHub account).</li>
+<li>Add your plugin: pack the <code>.phar</code> into a <code>.zip</code> and drag it into the form, or paste a direct link to the file from GitHub, GitLab, Codeberg or Poggit.</li>
+<li>The automatic check comments what is missing. Edit your submission and it checks again.</li>
+<li>After the review the plugin gets its own page in the list.</li>
 </ol>
-<p><a class="btn main" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-submission.yml">Open the submission form</a></p>
+<h2>Add-ons</h2>
+<p>Does your plugin extend another one? Enter it as <b>main plugin</b>. It then appears under that plugin in the list. Plugins that yours cannot run without go under <b>required plugins</b>.</p>
+<h2>What the check looks at</h2>
+<ul>
+<li>Is the <code>.phar</code> complete, and do name, version, API and main class in <code>plugin.yml</code> fit?</li>
+<li>Are all required plugins named?</li>
+<li>Are there places a person should look at, such as started programs, web addresses or hidden code?</li>
+</ul>
+<p>The check only reads the file and never runs it. It cannot prove that a plugin is safe.</p>
 <h2>For developers</h2>
-<p>The plugin list is also available as JSON, for tools and launchers: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>.</p>
+<p>The plugin list is also available as JSON, for tools and launchers: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>. <code>parent</code> is the main plugin, <code>requires</code> the plugins it needs.</p>
+<p>You can run the same check at home: <code>python3 tools/hub.py phar MyPlugin.phar</code></p>
 </div><div data-lang-block="de"><h1>Plugin einreichen</h1>
-<p class="intro">Du hast ein Plugin für BetterPMMP oder PocketMine-MP 5 gebaut? Teile es hier. Jede Einreichung wird von Hand geprüft, bevor sie in der Liste erscheint.</p>
+<p class="intro">Du hast ein Plugin für BetterPMMP oder PocketMine-MP 5 gebaut? Teile es hier. Eine automatische Prüfung antwortet in deiner Einreichung, danach entscheidet ein Mensch.</p>
+<div class="btns"><a class="btn main" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-submission.yml&amp;title=%5BPlugin%5D%20">Neues Plugin</a><a class="btn" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-update.yml&amp;title=%5BPlugin%20update%5D%20">Plugin aktualisieren</a></div>
 <h2>Voraussetzungen</h2>
 <ul>
 <li>Das Plugin läuft auf BetterPMMP (API 5).</li>
 <li>Der Quellcode ist öffentlich, zum Beispiel auf GitHub.</li>
-<li>Es gibt eine <code>.phar</code> zum Herunterladen, zum Beispiel als GitHub-Release oder auf Poggit.</li>
+<li>Du bist der Autor, oder die Lizenz erlaubt dir das Teilen.</li>
 <li>Keine Schadsoftware, kein heimliches Tracking, keine kopierten Plugins unter neuem Namen.</li>
 </ul>
 <h2>So reichst du ein</h2>
 <ol>
 <li>Das Formular auf GitHub öffnen (du brauchst ein kostenloses GitHub-Konto).</li>
-<li>Name, Beschreibung, Link zum Quellcode und zum Download eintragen.</li>
-<li>Nach der Prüfung bekommt das Plugin eine eigene Seite in der Liste.</li>
+<li>Plugin anhängen: die <code>.phar</code> in eine <code>.zip</code> packen und ins Formular ziehen, oder einen direkten Link zur Datei bei GitHub, GitLab, Codeberg oder Poggit einfügen.</li>
+<li>Die automatische Prüfung schreibt dir, was fehlt. Bearbeite deine Einreichung, dann prüft sie noch einmal.</li>
+<li>Nach der Freigabe bekommt das Plugin eine eigene Seite in der Liste.</li>
 </ol>
-<p><a class="btn main" href="https://github.com/BetterPMMP/Betterpmmp/issues/new?template=plugin-submission.yml">Formular öffnen</a></p>
+<h2>Unterplugins</h2>
+<p>Erweitert dein Plugin ein anderes? Trag es als <b>Main plugin</b> (Hauptplugin) ein. Dann erscheint deins in der Liste darunter. Plugins, ohne die deins nicht läuft, kommen zu <b>Required plugins</b> (benötigte Plugins).</p>
+<h2>Was geprüft wird</h2>
+<ul>
+<li>Ist die <code>.phar</code> vollständig, und passen Name, Version, API und Hauptklasse in der <code>plugin.yml</code>?</li>
+<li>Sind alle benötigten Plugins angegeben?</li>
+<li>Gibt es Stellen, die sich ein Mensch ansehen sollte, zum Beispiel gestartete Programme, Webadressen oder versteckten Code?</li>
+</ul>
+<p>Die Prüfung liest die Datei nur und startet sie nie. Sie kann nicht beweisen, dass ein Plugin sicher ist.</p>
 <h2>Für Entwickler</h2>
-<p>Die Plugin-Liste gibt es auch als JSON, für Tools und Launcher: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>.</p>
+<p>Die Plugin-Liste gibt es auch als JSON, für Tools und Launcher: <a href="hub/plugins.json"><code>hub/plugins.json</code></a>. <code>parent</code> ist das Hauptplugin, <code>requires</code> sind die benötigten Plugins.</p>
+<p>Dieselbe Prüfung geht auch bei dir zu Hause: <code>python3 tools/hub.py phar MeinPlugin.phar</code></p>
 </div></article></main>
 <footer><div class="wrap cols">
   <div><b style="color:var(--text)">BetterPMMP</b> © Leon Development<br>
@@ -83,6 +105,6 @@
     <a href="https://github.com/BetterPMMP/Betterpmmp/issues"><span data-lang-block="en">Report a bug</span><span data-lang-block="de">Fehler melden</span></a>
   </nav>
 </div></footer>
-<script src="assets/site.js?v=592"></script>
+<script src="assets/site.js?v=593"></script>
 </body>
 </html>

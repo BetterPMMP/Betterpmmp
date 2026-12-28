@@ -1,0 +1,53 @@
+name: Plugin check
+
+# Reads submitted plugins and answers in the issue. The plugins are never run.
+on:
+  issues:
+    types: [opened, edited, reopened]
+  pull_request:
+    paths: ["docs/hub/**", "tools/hub.py", ".github/workflows/plugin-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  submission:
+    if: github.event_name == 'issues' && github.event.issue.state == 'open' && startsWith(github.event.issue.title, '[Plugin')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: plugin-check-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --user --break-system-packages pyyaml==6.0.2
+      - name: Check the submission
+        run: python3 tools/hub.py issue "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/report.md"
+      - name: Answer in the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- plugin-check -->"))) | .id' | head -n 1)
+          if [ -n "$old" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F body=@"$RUNNER_TEMP/report.md" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$RUNNER_TEMP/report.md" --silent
+          fi
+
+  list:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --user --break-system-packages pyyaml==6.0.2
+      - run: python3 tools/hub.py list
