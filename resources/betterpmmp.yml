@@ -126,3 +126,22 @@ java-bridge:
   all-java-versions: true           # Java 1.7.2 bis neueste: kleine Übersetzungsfehler alter Versionen kicken den Spieler nicht
   tab-branding: true                # Tab-Liste der Java-Spieler: "Java via BetterViaBedrock" und GitHub-Link, false = aus
   console: true                     # Ausgaben von BetterViaBedrock (ViaProxy) in der Server-Konsole zeigen, false = nur java-bridge/proxy.log
+
+# ---------------------------------------------------------------
+# KI-Schnittstelle (MCP): eine KI wie Claude sieht den Server und baut darauf
+# ---------------------------------------------------------------
+# Ab Werk aus. Nach dem Einschalten und einem Neustart stehen Schlüssel und
+# Anleitung in ai-access.txt im Serverordner. Diese Datei niemandem geben.
+# Stufen:
+#   read  = nur ansehen (Welten, Spieler, Log)
+#   build = auch bauen, rückgängig machen, Zeit und Wetter
+#   full  = auch alle Befehle der Konsole (bannen, stoppen, Plugins ...)
+# In der Konsole: /ai (Status), /ai pause, /ai resume, /ai undo, /ai newkey
+ai-connection:
+  enabled: false                    # true = einschalten
+  level: "build"                    # read, build oder full
+  worlds: ["*"]                     # Welten, in denen die KI bauen darf, z. B. ["testwelt"]. "*" = alle
+  address: "127.0.0.1"              # nur dieser Rechner. Für andere Rechner besser einen SSH-Tunnel nehmen
+  port: 19140                       # TCP, nicht in Firewall/Router freigeben
+  max-blocks: 100000                # so viele Blöcke darf ein Auftrag höchstens ändern
+  ms-per-tick: 12                   # Rechenzeit pro Tick (ein Tick hat 50 ms). Weniger = langsamer bauen, weniger Last

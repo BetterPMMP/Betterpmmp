@@ -51,6 +51,10 @@ Aus dem Code ermittelt: Mobs, Blöcke und Items, die registriert sind, aber noch
 | Abweichungen | Seit 5.89 Mojangs Baupläne; nachgebaut (seit 5.92 nach den Maßen des Spiels) sind Netherfestung, Mine, Festung, Ozeanmonument, Wüsten- und Dschungeltempel, Hexenhütte; frei bleibt der Grundriss des Waldanwesens; Welt nicht seedgleich; Kolben-Startverzögerung (in Bedrock selbst uneinheitlich) |
 | Protokoll | 1.26.70 (Protokoll 2259), dazu 1.26.60 (2225) und 1.26.50 (2193) über Multi-Version. Block-IDs sind Netzwerk-Hashes (gleiche ID in allen Versionen) |
 
+## Neu in 5.93 (noch nicht veröffentlicht)
+
+- KI-Schnittstelle (MCP): `ai-connection` in der betterpmmp.yml, Befehl `/ai`, Werkzeuge zum Ansehen, Bauen und Rückgängigmachen, eigene Werkzeuge für Plugins. In der Simulation und mit Claude Code geprüft, nicht auf einem echten Server
+
 ## Neu in 5.92
 
 | System | Stand |

@@ -24,6 +24,7 @@ DOCS = [
     ("java.html", "Java players", "Java-Spieler"),
     ("custom-content.html", "Custom content", "Eigene Inhalte"),
     ("commands.html", "Commands", "Befehle"),
+    ("ai.html", "AI connection", "KI-Schnittstelle"),
     ("plugins.html", "Plugin development", "Plugins entwickeln"),
 ]
 
@@ -238,10 +239,10 @@ def doclinks(lang):
     desc = {
         "en": {"install.html": "PHP binary, first start, moving from PocketMine.", "configuration.html": "Every option in betterpmmp.yml explained.",
                "java.html": "Let Java Edition players join your server.", "custom-content.html": "Items, blocks and creatures from YAML files.",
-               "commands.html": "Selectors, /execute, /scoreboard, game rules.", "plugins.html": "Write your first plugin and use the BetterPMMP APIs."},
+               "commands.html": "Selectors, /execute, /scoreboard, game rules.", "ai.html": "Let Claude or another AI look at your server and build on it.", "plugins.html": "Write your first plugin and use the BetterPMMP APIs."},
         "de": {"install.html": "PHP-Binary, erster Start, Umstieg von PocketMine.", "configuration.html": "Alle Einstellungen in betterpmmp.yml erklärt.",
                "java.html": "Java-Edition-Spieler auf deinen Server lassen.", "custom-content.html": "Items, Blöcke und Wesen aus YAML-Dateien.",
-               "commands.html": "Zielauswahl, /execute, /scoreboard, Spielregeln.", "plugins.html": "Dein erstes Plugin und die BetterPMMP-Schnittstellen."},
+               "commands.html": "Zielauswahl, /execute, /scoreboard, Spielregeln.", "ai.html": "Claude oder eine andere KI sieht deinen Server und baut darauf.", "plugins.html": "Dein erstes Plugin und die BetterPMMP-Schnittstellen."},
     }[lang]
     more = "Read more →" if lang == "en" else "Weiterlesen →"
     return '<div class="grid">' + "".join(f'<a class="card" href="{h}"><h3>{a if lang == "en" else b}</h3><p>{desc[h]}</p><span class="more">{more}</span></a>' for h, a, b in DOCS) + '</div>'

@@ -1118,6 +1118,7 @@ class Server{
 				return;
 			}
 			\pocketmine\network\JavaBridge::start($this); //BetterPMMP: Java Edition players via ViaProxy
+			\pocketmine\ai\AiServer::start($this);
 
 			if($this->configGroup->getPropertyBool(Yml::ANONYMOUS_STATISTICS_ENABLED, true)){
 				$this->sendUsageTicker = self::TICKS_PER_STATS_REPORT;
@@ -1614,6 +1615,7 @@ class Server{
 			}
 
 			\pocketmine\network\JavaBridge::stop();
+			\pocketmine\ai\AiServer::stop();
 
 			if(isset($this->network)){
 				$this->network->getSessionManager()->close($this->configGroup->getPropertyString(Yml::SETTINGS_SHUTDOWN_MESSAGE, "Server closed"));
@@ -1962,6 +1964,7 @@ class Server{
 		\pocketmine\command\defaults\TickingareaCommand::tick($this);
 		\pocketmine\network\mcpe\MusicPlayer::tick($this);
 		\pocketmine\world\StructurePlacer::tick($this);
+		\pocketmine\ai\AiServer::tick();
 
 		Timings::$scheduler->startTiming();
 		$this->pluginManager->tickSchedulers($this->tickCounter);

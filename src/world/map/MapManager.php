@@ -257,8 +257,8 @@ final class MapManager{
 		return false;
 	}
 
-	/** Base colour of a block on maps (vanilla MapColor palette). */
-	private static function blockColor(int $stateId) : int{
+	/** Base colour of a block on maps (vanilla MapColor palette), -1 = nothing to see. */
+	public static function blockColor(int $stateId) : int{
 		if(isset(self::$colorCache[$stateId])){
 			return self::$colorCache[$stateId];
 		}

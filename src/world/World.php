@@ -1509,6 +1509,17 @@ class World implements ChunkManager{
 		}
 	}
 
+	/**
+	 * BetterPMMP: calculates the light of a chunk again, for example after many blocks were set without updates.
+	 */
+	public function recalculateLight(int $chunkX, int $chunkZ) : void{
+		$chunk = $this->getChunk($chunkX, $chunkZ);
+		if($chunk !== null && $chunk->isLightPopulated() === true){
+			$chunk->setLightPopulated(false);
+			$this->markTickingChunkForRecheck($chunkX, $chunkZ);
+		}
+	}
+
 	private function orderLightPopulation(int $chunkX, int $chunkZ) : void{
 		$chunkHash = World::chunkHash($chunkX, $chunkZ);
 		$lightPopulatedState = $this->chunks[$chunkHash]->isLightPopulated();

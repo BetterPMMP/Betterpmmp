@@ -188,6 +188,7 @@ class SimpleCommandMap implements CommandMap{
 			new \pocketmine\command\defaults\TitlerawCommand(),
 			new \pocketmine\command\defaults\SetmaxplayersCommand(),
 			new \pocketmine\command\defaults\ReloadCommand(),
+			new \pocketmine\command\defaults\AiCommand(),
 		]);
 	}
 

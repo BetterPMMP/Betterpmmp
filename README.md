@@ -212,7 +212,18 @@ Give or place them like any other item: `/give @s myserver:ruby_sword`, `/setblo
 Don't rename or remove a block or creature that already exists in a world. It would turn into an unknown block
 or be deleted.
 
+## AI connection
+
+An AI such as Claude can look at your running server and build on it through MCP (from version 5.93). It is off by
+default: set `ai-connection` -> `enabled: true` in `betterpmmp.yml`, restart, and follow `ai-access.txt` in the server
+folder. You choose what it may do (`read`, `build` or `full`), `/ai pause` stops it and `/ai undo` takes back its last
+change. [How it works](https://betterpmmp.github.io/Betterpmmp/ai.html)
+
 ## What's new
+
+**5.93** (in development)
+- AI connection: Claude and other MCP clients can look at worlds, build, undo and, if you allow it, run commands.
+  Plugins can add tools of their own
 
 **5.92**
 - New biomes in new areas: dappled forest with wide poplars, sulfur caves with geysers and sulfur cubes, ice caves
@@ -297,6 +308,7 @@ Every version since the start is listed in [`VANILLA-PARITY.md`](VANILLA-PARITY.
 - In worlds from before 5.92, eyes of ender may miss a stronghold that was already generated
 - New biomes only appear in areas nobody has visited yet; the border to old areas can be visible
 - Achievements are kept on the server; the game does not let servers give Xbox achievements
+- The AI connection is new and has only been tested in a simulation and with Claude Code
 - How Java players see custom blocks, items and mobs has not been tested much
 
 [`AUDIT-ITEMS-BLOCKS.md`](AUDIT-ITEMS-BLOCKS.md) lists the blocks and items that have no

@@ -163,6 +163,23 @@ final class BetterPMMPConfig{
 		return is_scalar($v) ? (string) $v : $default;
 	}
 
+	/**
+	 * A list of names from betterpmmp.yml in lower case (missing keys use the default).
+	 *
+	 * @param list<string> $default
+	 * @return list<string>
+	 */
+	public static function list(string $section, string $key, array $default) : array{
+		$v = self::get($section, $key, $default);
+		$result = [];
+		foreach(is_array($v) ? $v : [$v] as $entry){
+			if(is_scalar($entry)){
+				$result[] = strtolower((string) $entry);
+			}
+		}
+		return $result;
+	}
+
 	public static function pathfindingSecondsPerTick() : float{
 		return max(1, self::int("mob-ai", "pathfinding-ms-per-tick", 6)) / 1000;
 	}

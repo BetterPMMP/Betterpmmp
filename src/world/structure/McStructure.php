@@ -177,24 +177,24 @@ final class McStructure{
 	}
 
 	/**
-	 * Places the structure with its minimum corner at $at, turned clockwise by quarter turns and mirrored
-	 * ("x", "z", "xz"). integrity < 1 leaves blocks out at random (seeded).
+	 * The blocks as they are to be placed: turned clockwise by quarter turns and mirrored ("x", "z", "xz").
+	 * integrity < 1 leaves blocks out at random (seeded).
+	 *
+	 * @return \Generator<int, array{int, int, int, Block, ?CompoundTag}, void, void> x, y, z from the minimum corner, block, block entity
 	 */
-	public function place(World $world, Vector3 $at, int $turns, string $mirror, bool $entities, bool $blocks, float $integrity, int $seed) : int{
+	public function blocks(int $turns, string $mirror, float $integrity = 1.0, int $seed = 0) : \Generator{
 		$turns &= 3;
 		$deserializer = GlobalBlockStateHandlers::getDeserializer();
 		$upgrader = GlobalBlockStateHandlers::getUpgrader();
 		$registry = RuntimeBlockStateRegistry::getInstance();
 		$blocksByIndex = [];
 		$random = new \pocketmine\utils\Random($seed);
-		$placed = 0;
 		$i = 0;
-		[$rx, , $rz] = $this->rotatedSize($turns);
 		for($x = 0; $x < $this->sizeX; ++$x){
 			for($y = 0; $y < $this->sizeY; ++$y){
 				for($z = 0; $z < $this->sizeZ; ++$z, ++$i){
 					$p = $this->indices[$i] ?? -1;
-					if(!$blocks || $p < 0 || ($integrity < 1.0 && $random->nextFloat() > $integrity)){
+					if($p < 0 || ($integrity < 1.0 && $random->nextFloat() > $integrity)){
 						continue;
 					}
 					if(!array_key_exists($p, $blocksByIndex)){
@@ -214,36 +214,47 @@ final class McStructure{
 						continue;
 					}
 					[$tx, $tz] = self::transformPoint($x, $z, $this->sizeX, $this->sizeZ, $turns, $mirror);
-					$wx = (int) $at->x + $tx;
-					$wy = (int) $at->y + $y;
-					$wz = (int) $at->z + $tz;
-					if(!$world->isInWorld($wx, $wy, $wz)){
-						continue;
-					}
-					$old = $world->getTileAt($wx, $wy, $wz);
-					if($old instanceof \pocketmine\block\tile\Container){
-						$old->getRealInventory()->clearAll(); //replaced, not dropped
-					}
-					$world->setBlockAt($wx, $wy, $wz, $block, false);
-					if(isset($this->tiles[$i])){
-						$created = $world->getTileAt($wx, $wy, $wz);
-						if($created !== null){
-							$world->removeTile($created);
-							$created->close();
-						}
-						$nbt = clone $this->tiles[$i];
-						$nbt->setInt(Tile::TAG_X, $wx)->setInt(Tile::TAG_Y, $wy)->setInt(Tile::TAG_Z, $wz);
-						try{
-							$tile = TileFactory::getInstance()->createFromData($world, $nbt);
-							if($tile !== null){
-								$world->addTile($tile);
-							}
-						}catch(\Throwable){
-						}
-					}
-					++$placed;
+					yield [$tx, $y, $tz, $block, $this->tiles[$i] ?? null];
 				}
 			}
+		}
+	}
+
+	/**
+	 * Places the structure with its minimum corner at $at, see blocks().
+	 */
+	public function place(World $world, Vector3 $at, int $turns, string $mirror, bool $entities, bool $blocks, float $integrity, int $seed) : int{
+		$turns &= 3;
+		$placed = 0;
+		foreach($blocks ? $this->blocks($turns, $mirror, $integrity, $seed) : [] as [$tx, $y, $tz, $block, $tileNbt]){
+			$wx = (int) $at->x + $tx;
+			$wy = (int) $at->y + $y;
+			$wz = (int) $at->z + $tz;
+			if(!$world->isInWorld($wx, $wy, $wz)){
+				continue;
+			}
+			$old = $world->getTileAt($wx, $wy, $wz);
+			if($old instanceof \pocketmine\block\tile\Container){
+				$old->getRealInventory()->clearAll(); //replaced, not dropped
+			}
+			$world->setBlockAt($wx, $wy, $wz, $block, false);
+			if($tileNbt !== null){
+				$created = $world->getTileAt($wx, $wy, $wz);
+				if($created !== null){
+					$world->removeTile($created);
+					$created->close();
+				}
+				$nbt = clone $tileNbt;
+				$nbt->setInt(Tile::TAG_X, $wx)->setInt(Tile::TAG_Y, $wy)->setInt(Tile::TAG_Z, $wz);
+				try{
+					$tile = TileFactory::getInstance()->createFromData($world, $nbt);
+					if($tile !== null){
+						$world->addTile($tile);
+					}
+				}catch(\Throwable){
+				}
+			}
+			++$placed;
 		}
 		if($entities){
 			foreach($this->entities as $nbt){

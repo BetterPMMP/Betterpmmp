@@ -90,6 +90,7 @@ abstract class DefaultPermissions{
 		self::registerPermission(new Permission(Names::COMMAND_CAMERA, "Allows the user to send camera instructions"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_SCHEDULE, "Allows the user to schedule functions"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_TICKINGAREA, "Allows the user to manage ticking areas"), [$operatorRoot]);
+		self::registerPermission(new Permission(Names::COMMAND_AI, "Allows the user to control the AI connection"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_STRUCTURE, "Allows the user to save and load structures"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_GAMERULE, "Allows the user to change game rules"), [$operatorRoot]);
 		self::registerPermission(new Permission(Names::COMMAND_SETBLOCK, "Allows the user to change a block"), [$operatorRoot]);

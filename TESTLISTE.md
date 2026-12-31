@@ -128,6 +128,9 @@ Für Bedrock **und** Java testen, wo „B/J“ steht.
 - [ ] 5.92: Riesenschnecke mit Apfel zähmen, reiten, mit Schleichen hinsetzen, mit Weizen züchten
 - [ ] 5.92: Spawn-Eier eigener Mobs funktionieren, auch auf einem Spawner; Mobs sind nach Neustart noch da
 - [ ] 5.92, Java: eigene Blöcke und Items – was wird angezeigt, bleibt die Verbindung stehen?
+- [ ] 5.93: `ai-connection` einschalten (Stufe build, nur eine Testwelt), Befehl aus `ai-access.txt` in Claude Code eingeben, ein Haus bauen lassen
+- [ ] 5.93: Dabei im Spiel zusehen – kommen die Blöcke an, ruckelt es, stimmt das Licht (Bedrock und Java)?
+- [ ] 5.93: `/ai undo` nimmt den Bau zurück, `/ai pause` stoppt mitten im Bauen
 - [ ] 5.91: vier Endkristalle auf dem Portal beschwören den Drachen neu, die Säulen stehen wieder
 - [ ] 5.91: Gateway führt zu den äußeren Inseln, dort gibt es End-Städte
 - [ ] 5.91, neuer Nether: Lavameere, Basaltdelta, Pilzwälder; keine Ruckler beim Fliegen
